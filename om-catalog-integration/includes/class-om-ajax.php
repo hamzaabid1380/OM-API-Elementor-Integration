@@ -178,6 +178,8 @@ class OM_Ajax {
 		if ( '' === $line || ! $styles ) {
 			wp_send_json_error( array( 'message' => 'Nothing to price.' ) );
 		}
+		// Prices are a nicety: a few seconds at most, the rest are asked on the next visit.
+		OM_API_Client::set_time_budget( (float) apply_filters( 'om_card_prices_time_budget', 8 ) );
 
 		// "Complete the set": also price each design together with this
 		// one ("line|style"), e.g. the ring being viewed plus each band.

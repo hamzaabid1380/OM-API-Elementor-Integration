@@ -24,6 +24,12 @@ class OM_Warmer {
 	const MAX_QUERIES = 60;
 	/** Most API calls one run may make. */
 	const BUDGET     = 25;
+	/**
+	 * Seconds one run may spend in all. WP-Cron runs every due job in one request, and hosts
+	 * stop a request after a minute or so (WP Engine at 60 seconds); what's left waits for the
+	 * next run, 10 minutes later.
+	 */
+	const TIME_BUDGET = 30;
 
 	private static $instance = null;
 	private static $queries  = null;
@@ -88,7 +94,8 @@ class OM_Warmer {
 	 * per page, so this costs nothing on a normal page view.
 	 */
 	public static function remember( $line, $args ) {
-		if ( ! self::enabled() ) {
+		// Crawlers can follow every filter combination; only pages people use are kept fresh.
+		if ( ! self::enabled() || ( class_exists( 'OM_Insights' ) && OM_Insights::is_bot() ) ) {
 			return;
 		}
 		$queries = self::load();
@@ -119,6 +126,14 @@ class OM_Warmer {
 		if ( ! self::enabled() ) {
 			return;
 		}
+		OM_API_Client::set_time_budget( self::TIME_BUDGET );
+		if ( OM_API_Client::paused() ) {
+			// Overnight Mountings didn't answer a moment ago: pages keep their saved copies until the next run.
+			$status            = (array) get_option( self::STATUS, array() );
+			$status['skipped'] = time();
+			update_option( self::STATUS, $status, false );
+			return;
+		}
 		$budget  = self::BUDGET;
 		$done    = 0;
 		$now     = time();
@@ -139,7 +154,7 @@ class OM_Warmer {
 				continue;
 			}
 			$lines[ $query['line'] ] = true;
-			if ( $budget <= 0 || $now - (int) $query['fetched'] < $stale ) {
+			if ( $budget <= 0 || $now - (int) $query['fetched'] < $stale || ! self::time_ok() ) {
 				continue;
 			}
 			$result = OM_Shortcodes::fetch_listing( $query['line'], (array) $query['args'], true );
@@ -156,34 +171,38 @@ class OM_Warmer {
 		// rebuilt every 6 hours (they are cached for 12).
 		$built = get_option( 'om_warm_built', array() );
 		$built = is_array( $built ) ? $built : array();
-		if ( $budget > 0 && $now - (int) ( $built['lines'] ?? 0 ) > 6 * HOUR_IN_SECONDS ) {
+		if ( $budget > 0 && self::time_ok() && $now - (int) ( $built['lines'] ?? 0 ) > 6 * HOUR_IN_SECONDS ) {
+			$old_lines = get_transient( OM_API_Client::LINES_TRANSIENT );
 			delete_transient( OM_API_Client::LINES_TRANSIENT );
-			OM_API_Client::get_product_lines_map( true );
+			// No answer (or no time left): keep the list of product lines it had.
+			if ( ! OM_API_Client::get_product_lines_map( true ) && is_array( $old_lines ) && $old_lines ) {
+				set_transient( OM_API_Client::LINES_TRANSIENT, $old_lines, 12 * HOUR_IN_SECONDS );
+			}
 			$built['lines'] = $now;
 			$budget--;
 		}
 		foreach ( array_keys( $lines ) as $line ) {
-			if ( $budget <= 0 ) {
+			if ( $budget <= 0 || ! self::time_ok() ) {
 				break;
 			}
 			if ( $now - (int) ( $built[ 'col_' . $line ] ?? 0 ) > 6 * HOUR_IN_SECONDS ) {
-				delete_transient( 'om_line_collections_' . md5( $line ) );
-				OM_API_Client::get_line_collections( $line, true );
+				$col_key = 'om_line_collections_' . md5( $line );
+				$old     = get_transient( $col_key );
+				delete_transient( $col_key );
+				// No answer (or no time left): the filters keep the list they had.
+				if ( ! OM_API_Client::get_line_collections( $line, true ) && is_array( $old ) && $old ) {
+					set_transient( $col_key, $old, 12 * HOUR_IN_SECONDS );
+				}
 				$built[ 'col_' . $line ] = $now;
 				$budget--;
 			}
-			if ( $budget > 3 && $now - (int) ( $built[ 'idx_' . $line ] ?? 0 ) > 6 * HOUR_IN_SECONDS ) {
-				// Build the new index before dropping the old one isn't
-				// possible with a single key, so rebuild in place: the old
-				// index stays served until this request finishes.
-				$key = 'om_index_' . md5( $line );
-				$old = get_transient( $key );
-				delete_transient( $key );
-				$index = OM_Search::get_index( $line );
-				if ( is_wp_error( $index ) && is_array( $old ) ) {
-					set_transient( $key, $old, 12 * HOUR_IN_SECONDS );
+			// The search index, every 6 hours: built a few pages per run (the old one stays in use
+			// until the new one is complete), so no run takes long.
+			if ( $budget > 3 && self::time_ok( 10 ) && ( OM_Search::building( $line ) || $now - (int) ( $built[ 'idx_' . $line ] ?? 0 ) > 6 * HOUR_IN_SECONDS ) ) {
+				$index_done = OM_Search::continue_build( $line );
+				if ( true === $index_done || is_wp_error( $index_done ) ) {
+					$built[ 'idx_' . $line ] = $now;
 				}
-				$built[ 'idx_' . $line ] = $now;
 				$budget -= 4;
 			}
 		}
@@ -194,9 +213,15 @@ class OM_Warmer {
 				'time'    => $now,
 				'pages'   => $done,
 				'tracked' => count( $queries ),
+				'secs'    => time() - $now,
 			),
 			false
 		);
+	}
+
+	/** Time for another call in this run (and OM still answering). */
+	private static function time_ok( $need = 3 ) {
+		return OM_API_Client::time_left() >= $need && ! OM_API_Client::paused();
 	}
 
 	/** One line for the settings page. */

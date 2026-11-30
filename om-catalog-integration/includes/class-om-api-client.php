@@ -36,12 +36,92 @@ class OM_API_Client {
 	const STATUS_OPTION = 'om_api_status';
 
 	/**
+	 * Time limits. Hosts stop a request that runs too long (WP Engine after 60 seconds, with a
+	 * "504" error) and every waiting request holds one of the server's few PHP workers, so:
+	 * one call waits at most CALL_TIMEOUT seconds, one page or request waits on Overnight
+	 * Mountings at most REQUEST_BUDGET seconds in all (counted from its first call; jobs set
+	 * their own with set_time_budget()), and once OM doesn't answer, no calls are made for
+	 * PAUSE_SECONDS: pages use the last saved copy straight away instead of each waiting again.
+	 */
+	const CALL_TIMEOUT    = 15;
+	const REQUEST_BUDGET  = 20;
+	const PAUSE_SECONDS   = 120;
+	const PAUSE_TRANSIENT = 'om_api_pause';
+
+	/** When this request stops waiting on OM (microtime; 0 = from its first call). */
+	private static $deadline = 0.0;
+
+	/**
 	 * Forget the cached token and any cached auth failure. Called when the
 	 * credentials are saved, so new credentials take effect immediately.
 	 */
 	public static function clear_auth_cache() {
 		delete_transient( self::TOKEN_TRANSIENT );
 		delete_transient( self::AUTH_FAIL_TRANSIENT );
+		self::resume();
+	}
+
+	/**
+	 * How long this request (or the job running in it) may wait on Overnight Mountings in all,
+	 * from now. Calls past it are skipped: listings use their saved copy, prices wait for the
+	 * next visit.
+	 */
+	public static function set_time_budget( $seconds ) {
+		self::$deadline = microtime( true ) + max( 1.0, (float) $seconds );
+	}
+
+	/** Seconds this request may still wait on Overnight Mountings. */
+	public static function time_left() {
+		if ( ! self::$deadline ) {
+			self::$deadline = microtime( true ) + max( 1.0, (float) apply_filters( 'om_api_time_budget', self::REQUEST_BUDGET ) );
+		}
+		return self::$deadline - microtime( true );
+	}
+
+	/** Overnight Mountings didn't answer a moment ago: no calls until the pause ends. */
+	public static function paused() {
+		return false !== get_transient( self::PAUSE_TRANSIENT );
+	}
+
+	/** Calls may go out again (Test connection, new credentials). */
+	public static function resume() {
+		delete_transient( self::PAUSE_TRANSIENT );
+	}
+
+	private static function pause( $why ) {
+		set_transient( self::PAUSE_TRANSIENT, mb_substr( (string) $why, 0, 200 ), self::PAUSE_SECONDS );
+	}
+
+	/** A call this plugin skipped itself (paused, or out of time), as opposed to an answer from OM. */
+	public static function skipped( $error ) {
+		return is_wp_error( $error ) && in_array( $error->get_error_code(), array( 'om_api_paused', 'om_api_time' ), true );
+	}
+
+	/** Why a call was skipped, or false when it may go out, with the seconds it may take. */
+	private static function gate() {
+		if ( self::paused() ) {
+			return new WP_Error( 'om_api_paused', __( 'Overnight Mountings didn’t answer a moment ago, so calls wait a couple of minutes and the last saved copy is used.', 'om-catalog' ), array( 'status' => 0 ) );
+		}
+		if ( self::time_left() < 2 ) {
+			return new WP_Error( 'om_api_time', __( 'This request already waited long enough on Overnight Mountings; the rest waits for the next visit.', 'om-catalog' ), array( 'status' => 0 ) );
+		}
+		return false;
+	}
+
+	/** The time one call may take now: CALL_TIMEOUT, or less when this request's time is nearly up. */
+	private static function call_timeout() {
+		return max( 1.0, min( (float) self::CALL_TIMEOUT, self::time_left() ) );
+	}
+
+	/**
+	 * A call that got no answer (cut off, network down) or a server error: pause calls, unless it
+	 * was this request's own short time limit that cut it off.
+	 */
+	private static function note_no_answer( $why, $timeout, $started ) {
+		$cut_short = $timeout < self::CALL_TIMEOUT && microtime( true ) - $started >= $timeout - 0.5;
+		if ( ! $cut_short ) {
+			self::pause( $why );
+		}
 	}
 
 	/**
@@ -91,10 +171,16 @@ class OM_API_Client {
 			return new WP_Error( 'om_missing_credentials', __( 'Overnight Mountings API credentials are not set. Go to Settings > OM Catalog to add them.', 'om-catalog' ) );
 		}
 
+		$skip = self::gate();
+		if ( $skip ) {
+			return $skip;
+		}
+		$timeout  = self::call_timeout();
+		$started  = microtime( true );
 		$response = wp_remote_post(
 			self::AUTH_URL,
 			array(
-				'timeout'    => 15,
+				'timeout'    => $timeout,
 				'user-agent' => self::user_agent(),
 				'headers'    => array(
 					'Content-Type' => 'application/x-www-form-urlencoded',
@@ -108,11 +194,18 @@ class OM_API_Client {
 		);
 
 		if ( is_wp_error( $response ) ) {
+			self::note_no_answer( $response->get_error_message(), $timeout, $started );
 			return $response;
 		}
 
 		$code = wp_remote_retrieve_response_code( $response );
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( (int) $code >= 500 || 429 === (int) $code ) {
+			// OM's sign-in is down or busy: an outage, not wrong credentials.
+			self::pause( 'sign-in HTTP ' . (int) $code );
+			return new WP_Error( 'om_api_error', sprintf( 'Overnight Mountings sign-in is not answering right now (HTTP %d).', (int) $code ), array( 'status' => (int) $code ) );
+		}
 
 		if ( 200 !== (int) $code || empty( $body['access_token'] ) ) {
 			$message = self::auth_error_message( (int) $code, is_array( $body ) ? $body : array(), (string) wp_remote_retrieve_body( $response ) ) . self::firewall_details( $response );
@@ -247,7 +340,8 @@ class OM_API_Client {
 		$status = (int) ( $result->get_error_data()['status'] ?? 0 );
 		// A real "no such thing" (404) is an answer, not an outage.
 		if ( 404 !== $status && 'om_missing_credentials' !== $result->get_error_code() ) {
-			if ( 'om_auth_failed' !== $result->get_error_code() ) {
+			// Skipped calls (paused, out of time) aren't new problems: the one that started the pause was noted.
+			if ( 'om_auth_failed' !== $result->get_error_code() && ! self::skipped( $result ) ) {
 				self::note_problem( $path, $result->get_error_message(), $status );
 			}
 			if ( $backup ) {
@@ -275,6 +369,10 @@ class OM_API_Client {
 		if ( is_wp_error( $token ) ) {
 			return $token;
 		}
+		$skip = self::gate();
+		if ( $skip ) {
+			return $skip;
+		}
 
 		$url = self::API_BASE . ltrim( $path, '/' );
 		if ( ! empty( $query ) ) {
@@ -286,10 +384,12 @@ class OM_API_Client {
 			$url .= '?' . http_build_query( $query, '', '&' );
 		}
 
+		$timeout  = self::call_timeout();
+		$started  = microtime( true );
 		$response = wp_remote_get(
 			$url,
 			array(
-				'timeout'    => 15,
+				'timeout'    => $timeout,
 				'user-agent' => self::user_agent(),
 				'headers'    => array(
 					'Authorization' => 'Bearer ' . $token,
@@ -298,6 +398,7 @@ class OM_API_Client {
 		);
 
 		if ( is_wp_error( $response ) ) {
+			self::note_no_answer( $response->get_error_message(), $timeout, $started );
 			return $response;
 		}
 
@@ -310,9 +411,14 @@ class OM_API_Client {
 		}
 
 		// Per the API guide, a 503 means the pricing system was briefly
-		// unreachable and should be retried.
-		if ( 503 === (int) $code && $retry_503 ) {
+		// unreachable and should be retried (once, when there's time for it).
+		if ( 503 === (int) $code && $retry_503 && self::time_left() > 5 ) {
 			return self::request_live( $path, $query, $retry_auth, false );
+		}
+
+		// Down or overloaded: give it a couple of minutes.
+		if ( (int) $code >= 500 || 429 === (int) $code ) {
+			self::pause( 'HTTP ' . (int) $code . ' on ' . $path );
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -465,6 +571,9 @@ class OM_API_Client {
 
 		$meta = self::get_line_metadata( $product_line );
 
+		if ( self::skipped( $meta ) ) {
+			return array();
+		}
 		if ( is_wp_error( $meta ) || empty( $meta['collections'] ) || ! is_array( $meta['collections'] ) ) {
 			set_transient( $cache_key, 'none', 10 * MINUTE_IN_SECONDS );
 			return array();
@@ -525,6 +634,20 @@ class OM_API_Client {
 	}
 
 	/**
+	 * The card's price when it's already known (false = not known yet, null = none), without
+	 * calling OM: catalog pages print it straight away and only ask for the rest.
+	 *
+	 * @return float|null|false
+	 */
+	public static function cached_card_price( $product_line, $style_number ) {
+		$cached = get_transient( 'om_cardprice_' . md5( $product_line . '|' . $style_number ) );
+		if ( false === $cached ) {
+			return false;
+		}
+		return 'none' === $cached ? null : (float) $cached;
+	}
+
+	/**
 	 * Starting price of a product in its default configuration, for listing
 	 * cards ("From $1,188"). Cached for 12 hours — it is an indication, the
 	 * product page always re-quotes live.
@@ -538,6 +661,10 @@ class OM_API_Client {
 			return 'none' === $cached ? null : (float) $cached;
 		}
 		$quote = self::request( 'products/' . $product_line . '/quotation', array( 'styleNumber' => $style_number ) );
+		if ( self::skipped( $quote ) ) {
+			// Not asked this time (OM paused, or this request's time is up): the next visit asks.
+			return null;
+		}
 		if ( is_wp_error( $quote ) || ! isset( $quote['price'] ) ) {
 			// Remember "no price" briefly so a broken product isn't re-quoted on every view.
 			set_transient( $cache_key, 'none', 30 * MINUTE_IN_SECONDS );

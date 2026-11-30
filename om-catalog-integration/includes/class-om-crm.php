@@ -27,6 +27,15 @@ class OM_CRM {
 	const FIELDS_OPTION = 'om_crm_ghl_fields';
 	const SRC_COOKIE    = 'om_src';
 
+	/**
+	 * Seconds one lead's sending may take in all (several GoHighLevel calls). Hosts stop a request
+	 * after a minute or so (WP Engine at 60 seconds); what doesn't go in time is tried again later.
+	 */
+	const SEND_BUDGET = 30;
+
+	/** When this lead's sending must stop (microtime; 0 = no limit set). */
+	private static $deadline = 0.0;
+
 	private static $instance = null;
 
 	/** Leads collected during this request, sent at its end. */
@@ -455,7 +464,8 @@ class OM_CRM {
 	 * @return array [ target => true|error message ]
 	 */
 	public static function deliver( $lead, $attempt = 1, $only = null ) {
-		$results = array();
+		self::$deadline = microtime( true ) + self::SEND_BUDGET;
+		$results        = array();
 		$targets = $only ? $only : array_keys( array_filter( array( 'ghl' => self::ghl_ready(), 'webhook' => self::webhook_ready() ) ) );
 		foreach ( $targets as $target ) {
 			$res               = 'ghl' === $target ? self::send_ghl( $lead ) : self::send_webhook( $lead );
@@ -470,6 +480,7 @@ class OM_CRM {
 			set_transient( $key, $lead + array( '_only' => $failed ), DAY_IN_SECONDS * 2 );
 			wp_schedule_single_event( time() + $delays[ $attempt ], 'om_crm_retry', array( $key, $attempt + 1 ) );
 		}
+		self::$deadline = 0.0;
 		return $results;
 	}
 
@@ -591,10 +602,19 @@ class OM_CRM {
 	}
 
 	/** One GoHighLevel API call. */
+	/** The time one call may take now (15 seconds, or what's left of this lead's time). */
+	private static function call_timeout() {
+		return self::$deadline ? min( 15.0, self::$deadline - microtime( true ) ) : 15.0;
+	}
+
 	private static function ghl( $method, $path, $body, $token ) {
+		$timeout = self::call_timeout();
+		if ( $timeout < 2 ) {
+			return new WP_Error( 'om_crm_time', __( 'GoHighLevel was slow; this is tried again later.', 'om-catalog' ) );
+		}
 		$args = array(
 			'method'  => $method,
-			'timeout' => 15,
+			'timeout' => $timeout,
 			'headers' => array(
 				'Authorization' => 'Bearer ' . $token,
 				'Version'       => self::GHL_VERSION,
@@ -825,7 +845,11 @@ class OM_CRM {
 		if ( '' !== $secret ) {
 			$headers['X-OM-Signature'] = 'sha256=' . hash_hmac( 'sha256', $json, $secret );
 		}
-		$response = wp_remote_post( $url, array( 'timeout' => 15, 'headers' => $headers, 'body' => $json ) );
+		$timeout = self::call_timeout();
+		if ( $timeout < 2 ) {
+			return __( 'the webhook was not tried in time; tried again later', 'om-catalog' );
+		}
+		$response = wp_remote_post( $url, array( 'timeout' => $timeout, 'headers' => $headers, 'body' => $json ) );
 		if ( is_wp_error( $response ) ) {
 			return $response->get_error_message();
 		}

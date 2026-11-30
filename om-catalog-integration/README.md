@@ -104,6 +104,37 @@ template via the `om_single_product_template` filter.
   on Elementor-built pages (WordPress's pretty `/page/2/` URLs get redirected
   away on static pages).
 
+## Time limits: never a slow page because of a slow service (1.50.1)
+
+Hosts stop a request that runs too long (WP Engine after 60 seconds, shown as a
+"504 Gateway Timeout") and every request that waits holds one of the server's
+few PHP workers, so other visitors queue behind it. The plugin keeps every wait
+short:
+
+- **Overnight Mountings:** one call waits at most 15 seconds, and one page or
+  request at most 20 seconds in all. When OM doesn't answer (a call times out,
+  the network fails, a server error), calls pause for 2 minutes: pages show the
+  last saved copy straight away instead of each waiting again. *Test
+  connection* always asks. Filters: `om_api_time_budget` (seconds per request).
+- **AI chat:** one reply gets 25 seconds, all tries included (the catalog part
+  of a chat request gets 6). Past that, the visitor gets the designs found and
+  "Talk to our team". Filter: `om_assistant_time_budget`.
+- **Background refresh:** 30 seconds per run (WP-Cron runs every due job in one
+  request), skipped while OM is paused. The rest waits 10 minutes. A line's
+  search index (up to 12 large calls) is rebuilt a few pages per run, and a
+  search carries on from where the last one stopped; the current index stays in
+  use until the new one is complete.
+- **Card prices:** a price already known is printed in the page, so the browser
+  only asks for the rest (before, every catalog page sent 3 to 6 extra requests
+  for prices, each one loading the whole site). Those asks get 8 seconds each
+  (`om_card_prices_time_budget`); prices not reached show on the next visit.
+- **CRM:** one lead gets 30 seconds of GoHighLevel or webhook calls; what didn't
+  go is tried again 5 minutes later.
+- **Crawlers:** links into two or more catalog choices at once (a filter on a
+  filter, a page of a filtered list) are `rel="nofollow"`, and pages crawlers
+  open aren't added to the background refresh. Single filters and plain pages
+  stay followable.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
@@ -1520,6 +1551,22 @@ webhook or both; emails and the Inquiries list carry on as before.
   the setup.
 
 ## Changelog
+
+### 1.50.1
+- **Time limits, so a slow service can't slow the site.** Overnight Mountings:
+  15 seconds per call, 20 per page, and a 2-minute pause with the saved copy
+  after it doesn't answer (before, every page view waited again, 15 to 30
+  seconds each). AI chat: 25 seconds per reply (before, up to 60 to 65, past
+  WP Engine's 60-second limit). Background refresh: 30 seconds per run, with
+  the search index rebuilt across runs. CRM: 30 seconds per lead, the rest
+  retried. See *Time limits* above.
+- **Fewer requests per catalog page.** Card prices already known are printed
+  in the page instead of asked for by the browser (3 to 6 requests per page
+  before, each loading the whole site).
+- **Crawlers:** links into two or more filters at once are `rel="nofollow"`,
+  and pages crawlers open no longer join the background refresh.
+- **Fixed:** a PHP warning (missing "placeholder") on every page with the
+  inquiry form.
 
 ### 1.50.0
 - **Chat questions stay readable on hover.** The starter bubble's question

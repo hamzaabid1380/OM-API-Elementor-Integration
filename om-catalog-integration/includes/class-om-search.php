@@ -44,28 +44,60 @@ class OM_Search {
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
+		$done = self::continue_build( $line );
+		if ( true === $done ) {
+			$built = get_transient( $key );
+			if ( is_array( $built ) ) {
+				return $built;
+			}
+		}
+		return is_wp_error( $done ) ? $done : new WP_Error( 'om_index_building', __( 'Search is warming up, please try again in a moment.', 'om-catalog' ) );
+	}
 
-		// Another request is already building this index: don't start a
-		// second walk of the catalog, just report "not ready" briefly.
+	/** A new index for the line is part-way built (the background refresh carries on with it). */
+	public static function building( $line ) {
+		return is_array( get_transient( 'om_index_' . md5( $line ) . '_wip' ) );
+	}
+
+	/**
+	 * Build (or rebuild) the line's index as far as this request's time for Overnight Mountings
+	 * allows (see OM_API_Client::time_left()). Progress is kept, so the next search or background
+	 * refresh carries on where this one stopped instead of starting again, and the current index
+	 * stays in use until the new one is complete. A big line takes up to 12 calls of 500
+	 * designs: in one request that can be longer than hosts allow (WP Engine stops requests at
+	 * 60 seconds).
+	 *
+	 * @return true|false|WP_Error True when complete, false when not yet (or another request is
+	 *                             building it), a WP_Error when Overnight Mountings said no.
+	 */
+	public static function continue_build( $line ) {
+		$key = 'om_index_' . md5( $line );
+		// Another request is building this index: don't walk the catalog twice at once.
 		if ( get_transient( $key . '_lock' ) ) {
-			return new WP_Error( 'om_index_building', __( 'Search is warming up, please try again in a moment.', 'om-catalog' ) );
+			return false;
 		}
 		set_transient( $key . '_lock', 1, MINUTE_IN_SECONDS );
 
-		$index  = array();
-		$offset = 0;
-		$limit  = 500;
+		$wip = get_transient( $key . '_wip' );
+		$wip = is_array( $wip ) && isset( $wip['offset'], $wip['index'] ) ? $wip : array( 'offset' => 0, 'index' => array() );
+		$limit = 500;
 		do {
-			$page = OM_API_Client::get_products( $line, array( 'limit' => $limit, 'offset' => $offset ) );
-			if ( is_wp_error( $page ) ) {
+			if ( OM_API_Client::time_left() < 8 ) {
+				set_transient( $key . '_wip', $wip, 6 * HOUR_IN_SECONDS );
 				delete_transient( $key . '_lock' );
-				return $page;
+				return false;
+			}
+			$page = OM_API_Client::get_products( $line, array( 'limit' => $limit, 'offset' => (int) $wip['offset'] ) );
+			if ( is_wp_error( $page ) ) {
+				set_transient( $key . '_wip', $wip, 6 * HOUR_IN_SECONDS );
+				delete_transient( $key . '_lock' );
+				return OM_API_Client::skipped( $page ) ? false : $page;
 			}
 			foreach ( (array) ( $page['products'] ?? array() ) as $product ) {
 				if ( empty( $product['style_number'] ) ) {
 					continue;
 				}
-				$index[] = array(
+				$wip['index'][] = array(
 					's' => (string) $product['style_number'],
 					't' => (string) ( $product['title'] ?? '' ),
 					'v' => (string) ( $product['variant_name'] ?? '' ),
@@ -73,13 +105,14 @@ class OM_Search {
 					'i' => function_exists( 'om_card_images' ) ? (string) om_card_images( $product )[0] : ( ! empty( $product['images'][0] ) ? om_image_url( $product['images'][0] ) : '' ),
 				);
 			}
-			$total   = (int) ( $page['total_count'] ?? 0 );
-			$offset += $limit;
-		} while ( $offset < $total && $offset < self::MAX_INDEXED );
+			$total          = (int) ( $page['total_count'] ?? 0 );
+			$wip['offset'] += $limit;
+		} while ( $wip['offset'] < $total && $wip['offset'] < self::MAX_INDEXED );
 
-		set_transient( $key, $index, 12 * HOUR_IN_SECONDS );
+		set_transient( $key, $wip['index'], 12 * HOUR_IN_SECONDS );
+		delete_transient( $key . '_wip' );
 		delete_transient( $key . '_lock' );
-		return $index;
+		return true;
 	}
 
 	/** Lower-case, accent-free, single-spaced text for matching. */

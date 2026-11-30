@@ -787,7 +787,7 @@ class OM_Shortcodes {
 			echo '<span class="om-st-chips">';
 			foreach ( $s['chips'] as $chip ) {
 				/* translators: %s: filter name. */
-				printf( '<a class="om-chip om-st-chip" href="%s" aria-label="%s">%s<span aria-hidden="true">&times;</span></a>', esc_url( $chip['url'] ), esc_attr( sprintf( __( 'Remove filter: %s', 'om-catalog' ), $chip['label'] ) ), esc_html( $chip['label'] ) );
+				printf( '<a class="om-chip om-st-chip" href="%s"%s aria-label="%s">%s<span aria-hidden="true">&times;</span></a>', esc_url( $chip['url'] ), self::rel( $chip['url'] ), esc_attr( sprintf( __( 'Remove filter: %s', 'om-catalog' ), $chip['label'] ) ), esc_html( $chip['label'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- rel is a fixed attribute.
 			}
 			echo '</span>';
 		}
@@ -1071,12 +1071,35 @@ class OM_Shortcodes {
 
 	private function pill( $item ) {
 		printf(
-			'<a class="om-filter-pill%s" href="%s"%s>%s</a>',
+			'<a class="om-filter-pill%s" href="%s"%s%s>%s</a>',
 			$item['active'] ? ' is-active' : '',
 			esc_url( $item['url'] ),
 			$item['active'] ? ' aria-current="true"' : '',
+			self::rel( $item['url'] ), // phpcs:ignore WordPress.Security.EscapeOutput -- fixed attribute.
 			esc_html( $item['label'] )
 		);
+	}
+
+	/**
+	 * rel="nofollow" for a link into two or more catalog choices at once (a filter on a filter,
+	 * a page of a filtered list). Crawlers following every combination of styles, shapes and
+	 * metals ask Overnight Mountings for hundreds of lists nobody looks at, each one keeping a
+	 * server worker busy; single filters and plain pages stay followable.
+	 */
+	public static function rel( $url ) {
+		$query = (string) wp_parse_url( html_entity_decode( (string) $url, ENT_QUOTES ), PHP_URL_QUERY );
+		if ( '' === $query ) {
+			return '';
+		}
+		parse_str( $query, $params );
+		$picked = 0;
+		foreach ( array_keys( $params ) as $key ) {
+			// The product line of a several-line catalog is where a list starts, not a choice in it.
+			if ( 0 === strpos( (string) $key, 'om_' ) && 'om_line' !== $key ) {
+				$picked++;
+			}
+		}
+		return $picked >= 2 ? ' rel="nofollow"' : '';
 	}
 
 	/** Filters as a row of compact dropdowns above the grid. */
@@ -1210,11 +1233,12 @@ class OM_Shortcodes {
 			$swatch = '<span class="om-shape-icon om-shape-icon--' . esc_attr( $icon ) . '" aria-hidden="true"></span>' . $swatch;
 		}
 		printf(
-			'<li%s><a class="%s" href="%s"%s>%s<span class="om-filter-link-text">%s</span></a></li>',
+			'<li%s><a class="%s" href="%s"%s%s>%s<span class="om-filter-link-text">%s</span></a></li>',
 			$extra ? ' class="om-more-item"' : '',
 			esc_attr( $classes ),
 			esc_url( $item['url'] ),
 			$item['active'] ? ' aria-current="true"' : '',
+			self::rel( $item['url'] ), // phpcs:ignore WordPress.Security.EscapeOutput -- fixed attribute.
 			$swatch, // phpcs:ignore WordPress.Security.EscapeOutput -- built from esc_attr above.
 			esc_html( $item['label'] )
 		);
@@ -1521,10 +1545,12 @@ class OM_Shortcodes {
 			// A real link, so it works without JavaScript too; the script
 			// appends the next page instead of navigating.
 			if ( $paged < $total_pages ) {
+				$next = $url( array( 'page' => $paged + 1, 'q' => $state['q'] ) );
 				printf(
-					'<div class="om-load-more%s"><a class="om-load-more-btn" href="%s" data-om-upto="%s">%s</a></div>',
+					'<div class="om-load-more%s"><a class="om-load-more-btn" href="%s"%s data-om-upto="%s">%s</a></div>',
 					'infinite' === $atts['pagination_style'] ? ' is-infinite' : '',
-					esc_url( $url( array( 'page' => $paged + 1, 'q' => $state['q'] ) ) ),
+					esc_url( $next ),
+					self::rel( $next ), // phpcs:ignore WordPress.Security.EscapeOutput -- fixed attribute.
 					esc_url( add_query_arg( 'om_upto', $paged + 1, $url( array( 'page' => 1, 'q' => $state['q'] ) ) ) ),
 					/* translators: %s: number of designs. */
 					esc_html( sprintf( __( 'Show %s more', 'om-catalog' ), number_format_i18n( min( $per_page, $total - $paged * $per_page ) ) ) )
@@ -1534,7 +1560,7 @@ class OM_Shortcodes {
 		}
 		if ( $total_pages > 1 ) {
 			echo '<nav class="om-pagination" aria-label="' . esc_attr__( 'Pages', 'om-catalog' ) . '">';
-			echo paginate_links( // phpcs:ignore WordPress.Security.EscapeOutput -- core function, escaped internally.
+			$pages = (string) paginate_links(
 				array(
 					'base'      => str_replace( '999999999', '%#%', $url( array( 'page' => 999999999, 'q' => $state['q'] ) ) ),
 					'format'    => '',
@@ -1545,6 +1571,11 @@ class OM_Shortcodes {
 					'next_text' => '&rsaquo;',
 				)
 			);
+			// Pages of a filtered list: not for crawlers (see rel()).
+			if ( '' !== self::rel( $url( array( 'page' => 2, 'q' => $state['q'] ) ) ) ) {
+				$pages = str_replace( '<a class="', '<a rel="nofollow" class="', $pages );
+			}
+			echo $pages; // phpcs:ignore WordPress.Security.EscapeOutput -- core function, escaped internally.
 			echo '</nav>';
 		}
 	}

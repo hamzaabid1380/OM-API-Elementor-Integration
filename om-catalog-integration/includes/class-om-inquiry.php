@@ -323,6 +323,8 @@ class OM_Inquiry {
 
 	/** One field's markup. */
 	private static function render_field( $field, $prefix ) {
+		// Fields saved before placeholders existed have none (a PHP warning on every page with the form).
+		$field   += array( 'placeholder' => '' );
 		$id       = $prefix . '-' . $field['key'];
 		$name     = 'om_f[' . $field['key'] . ']';
 		$required = $field['required'] ? ' required' : '';

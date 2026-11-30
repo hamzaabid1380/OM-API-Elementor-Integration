@@ -1460,7 +1460,8 @@ class OM_Settings {
 	private function run_connection_test( $line ) {
 		$rows = array();
 
-		OM_API_Client::clear_auth_cache();
+		OM_API_Client::clear_auth_cache(); // Also ends a pause after OM didn't answer: the test always asks.
+		OM_API_Client::set_time_budget( 45 );
 		$token = OM_API_Client::get_token();
 		if ( is_wp_error( $token ) ) {
 			$rows[] = array( false, 'Login to Overnight Mountings failed: ' . $token->get_error_message() );

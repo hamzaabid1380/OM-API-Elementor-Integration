@@ -1259,12 +1259,29 @@ function om_quick_view_attr( $atts ) {
  *                        body, inside the cell), plus om_card_options().
  * @return string HTML.
  */
+/**
+ * A card's "From $X" line. A price already saved (12 hours) is printed straight away; only an
+ * unknown one is left for the browser to ask for (each of those asks is a full request to the
+ * server, several per catalog page, so printing the known ones saves most of them).
+ */
+function om_card_price_html( $line, $style_number, $now = true ) {
+	$known = $now && class_exists( 'OM_API_Client' ) ? OM_API_Client::cached_card_price( $line, $style_number ) : false;
+	if ( false === $known ) {
+		return '<p class="om-card-price" data-om-style="' . esc_attr( $style_number ) . '"><span class="om-card-price-skeleton" aria-hidden="true"></span></p>';
+	}
+	/* translators: %s: price. */
+	$text = null === $known ? '' : sprintf( __( 'From %s', 'om-catalog' ), om_format_price_short( om_apply_markup( $known ) ) );
+	return '<p class="om-card-price is-loaded" data-om-style="' . esc_attr( $style_number ) . '">' . esc_html( $text ) . '</p>';
+}
+
 function om_render_card( $product, $line, $o ) {
 	$o = wp_parse_args(
 		$o,
 		om_card_options( array() ) + array(
 			'link'   => '',
 			'prices' => false,
+			// Print a price already known (saved) in the page, so the browser only asks for the rest.
+			'price_now' => true,
 			'badges'  => array(),
 			'color'   => '',
 			'compare' => false,
@@ -1340,7 +1357,7 @@ function om_render_card( $product, $line, $o ) {
 					<p class="om-card-sub"><?php echo esc_html( implode( ' · ', $sub ) ); ?></p>
 				<?php endif; ?>
 				<?php if ( $o['prices'] ) : ?>
-					<p class="om-card-price" data-om-style="<?php echo esc_attr( $style_number ); ?>"><span class="om-card-price-skeleton" aria-hidden="true"></span></p>
+					<?php echo om_card_price_html( $line, $style_number, $o['price_now'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the function. ?>
 				<?php endif; ?>
 			</div>
 		</a>
@@ -1353,7 +1370,7 @@ function om_render_card( $product, $line, $o ) {
 					$class = 'om-badge om-badge--' . sanitize_title( $label );
 					if ( '' !== $href ) {
 						/* translators: %s: badge, e.g. Oval. */
-						printf( '<a class="%s om-badge--link" href="%s" title="%s">%s</a>', esc_attr( $class ), esc_url( $href ), esc_attr( sprintf( __( 'Show all: %s', 'om-catalog' ), $label ) ), esc_html( $label ) );
+						printf( '<a class="%s om-badge--link" href="%s"%s title="%s">%s</a>', esc_attr( $class ), esc_url( $href ), class_exists( 'OM_Shortcodes' ) ? OM_Shortcodes::rel( $href ) : '', esc_attr( sprintf( __( 'Show all: %s', 'om-catalog' ), $label ) ), esc_html( $label ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- rel is a fixed attribute.
 					} else {
 						printf( '<span class="%s">%s</span>', esc_attr( $class ), esc_html( $label ) );
 					}

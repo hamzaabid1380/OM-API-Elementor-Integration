@@ -439,6 +439,8 @@ class OM_Related {
 				array(
 					'link'         => $link,
 					'prices'       => $prices,
+					// Set prices are asked together with the card's, so the card asks too.
+					'price_now'    => '' === $with,
 					'color'        => $color,
 					'color_images' => true,
 					'after'        => implode( '', $extra ),

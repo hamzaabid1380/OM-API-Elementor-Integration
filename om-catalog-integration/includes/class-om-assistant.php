@@ -17,6 +17,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class OM_Assistant {
 
+	/**
+	 * Seconds the AI may take for one reply, all tries included. Hosts stop a request after a
+	 * minute or so (WP Engine at 60 seconds, with a "504" error) and a waiting request holds one
+	 * of the server's few PHP workers; past this, the visitor gets the designs found and "Talk to
+	 * our team" instead. The catalog part of a chat request gets CATALOG_BUDGET seconds.
+	 */
+	const AI_BUDGET      = 25;
+	const CATALOG_BUDGET = 6;
+
+	/** When the AI must have answered (microtime; 0 = not asking). */
+	private static $ai_deadline = 0.0;
+
 	const USAGE = 'om_ai_usage';
 
 	/** Claude models offered in Settings (most capable first). */
@@ -125,7 +137,9 @@ class OM_Assistant {
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
-		$response = wp_remote_get( 'https://openrouter.ai/api/v1/models', array( 'timeout' => 15, 'headers' => array( 'Authorization' => 'Bearer ' . $key ) ) );
+		// Inside a reply's time (see AI_BUDGET), leaving most of it for the answer.
+		$timeout  = self::$ai_deadline ? max( 1.0, min( 6.0, self::ai_left() - 10 ) ) : 15;
+		$response = wp_remote_get( 'https://openrouter.ai/api/v1/models', array( 'timeout' => $timeout, 'headers' => array( 'Authorization' => 'Bearer ' . $key ) ) );
 		$data     = is_wp_error( $response ) ? null : json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		$models   = array();
 		foreach ( (array) ( $data['data'] ?? array() ) as $m ) {
@@ -296,6 +310,9 @@ class OM_Assistant {
 			wp_send_json_error( array( 'message' => __( 'Please type a question.', 'om-catalog' ) ), 400 );
 		}
 		$turns = self::clean_history( is_array( $history ) ? $history : array() );
+
+		// Catalog lookups get a few seconds; the rest of the request's time is the AI's.
+		OM_API_Client::set_time_budget( self::CATALOG_BUDGET );
 
 		$product = null;
 		if ( '' !== $line && '' !== $style && preg_match( '/^[A-Za-z0-9._\/-]{1,40}$/', $style ) ) {
@@ -1008,6 +1025,7 @@ class OM_Assistant {
 		if ( null !== $pre ) {
 			return $pre;
 		}
+		self::$ai_deadline = microtime( true ) + max( 5.0, (float) apply_filters( 'om_assistant_time_budget', self::AI_BUDGET ) );
 		if ( 'gemini' === $provider ) {
 			return self::ask_gemini( $system, $messages, $key );
 		}
@@ -1015,6 +1033,16 @@ class OM_Assistant {
 			return self::ask_claude( $system, $messages, $key );
 		}
 		return self::ask_openrouter( $system, $messages, $key );
+	}
+
+	/** Seconds left for the AI's reply. */
+	private static function ai_left() {
+		return self::$ai_deadline - microtime( true );
+	}
+
+	/** The time one AI call may take now (at most $max seconds). */
+	private static function ai_timeout( $max ) {
+		return max( 1.0, min( (float) $max, self::ai_left() ) );
 	}
 
 	private static function error_from( $response, $label ) {
@@ -1030,15 +1058,15 @@ class OM_Assistant {
 	/** OpenRouter: each listed model in turn until one answers. */
 	private static function ask_openrouter( $system, $messages, $key ) {
 		$last    = new WP_Error( 'om_ai_models', __( 'No OpenRouter model listed.', 'om-catalog' ) );
-		$started = microtime( true );
 		// Your models first, then OpenRouter's current free ones (so a
 		// retired model name can't stop the assistant), at most 6 tries.
 		$models = array_slice( array_values( array_unique( array_merge( self::openrouter_models(), self::openrouter_free_models( $key ) ) ) ), 0, 6 );
 		foreach ( $models as $model ) {
-			if ( microtime( true ) - $started > 45 ) {
-				break;
-			}
 			foreach ( array( false, true ) as $merge_system ) {
+				// Another model only while there's time for it to answer.
+				if ( self::ai_left() < 5 ) {
+					return is_wp_error( $last ) && 'om_ai_models' !== $last->get_error_code() ? $last : new WP_Error( 'om_ai_time', __( 'The AI took too long to answer.', 'om-catalog' ) );
+				}
 				// Some models take no "system" message: then it leads the first user turn.
 				$msgs = $merge_system ? $messages : array_merge( array( array( 'role' => 'system', 'content' => $system ) ), $messages );
 				if ( $merge_system && $msgs ) {
@@ -1047,7 +1075,7 @@ class OM_Assistant {
 				$response = wp_remote_post(
 					'https://openrouter.ai/api/v1/chat/completions',
 					array(
-						'timeout' => 25,
+						'timeout' => self::ai_timeout( 20 ),
 						'headers' => array(
 							'Authorization' => 'Bearer ' . $key,
 							'Content-Type'  => 'application/json',
@@ -1094,7 +1122,7 @@ class OM_Assistant {
 		$response = wp_remote_post(
 			'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode( $model ) . ':generateContent',
 			array(
-				'timeout' => 40,
+				'timeout' => self::ai_timeout( 25 ),
 				'headers' => array(
 					'x-goog-api-key' => $key,
 					'Content-Type'   => 'application/json',
@@ -1146,6 +1174,9 @@ class OM_Assistant {
 			$extra                 = array( 'fallbacks' => 'default' );
 		}
 		foreach ( array( true, false ) as $with_fallback ) {
+			if ( ! $with_fallback && self::ai_left() < 5 ) {
+				break;
+			}
 			$headers = array(
 				'x-api-key'         => $key,
 				'anthropic-version' => '2023-06-01',
@@ -1159,7 +1190,7 @@ class OM_Assistant {
 			$response = wp_remote_post(
 				'https://api.anthropic.com/v1/messages',
 				array(
-					'timeout' => 60,
+					'timeout' => self::ai_timeout( 25 ),
 					'headers' => $headers,
 					'body'    => wp_json_encode( $send ),
 				)
