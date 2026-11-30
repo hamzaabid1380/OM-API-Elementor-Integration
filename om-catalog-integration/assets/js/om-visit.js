@@ -13,6 +13,10 @@
 (function () {
 	'use strict';
 
+	// A person who has been on this site: the catalog's ring builder designs and filter combinations
+	// open straight away for them (the crawl guard; a plain flag, nothing about the visitor).
+	try { if (!/(?:^|;\s*)om_rb=/.test(document.cookie)) { document.cookie = 'om_rb=1; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } } catch (err) { /* cookies off */ }
+
 	var C = window.omVisit || {};
 	var nav = window.navigator || {};
 	if (!C.u || !window.JSON || !document.addEventListener) { return; }
@@ -48,7 +52,18 @@
 	var fresh = false;
 	if (C.vid && !vid) { vid = rid(12); fresh = true; }
 	var sid = cookie('om_sid');
-	var refHost = document.referrer ? host(document.referrer) : '';
+	// Opened through the crawl guard's small page (a design link without the site's cookie): the
+	// browser now names this site as the referrer, so use the one the small page kept.
+	function arrivedFrom() {
+		var r = document.referrer || '';
+		try {
+			var kept = JSON.parse(window.sessionStorage.getItem('om_rb_ref') || 'null');
+			if (kept && Date.now() - kept.t < 60000 && (!r || host(r) === OWN)) { r = String(kept.r || ''); }
+		} catch (e) { /* none kept */ }
+		return r;
+	}
+	var arrived = arrivedFrom();
+	var refHost = arrived ? host(arrived) : '';
 	var external = refHost && refHost !== OWN;
 	// A new campaign (an ad, an email) starts a new visit.
 	if (sid && external && /[?&](utm_source|gclid|gbraid|wbraid|fbclid|msclkid)=/.test(location.search)) { sid = ''; }

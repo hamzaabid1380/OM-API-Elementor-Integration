@@ -3,6 +3,10 @@
 
 	var cfg = window.omCatalog || {};
 	document.documentElement.classList.add('om-js');
+	// A person who has been on this site: the catalog's ring builder designs and filter combinations
+	// open straight away for them (the crawl guard; a plain flag, nothing about the visitor).
+	try { if (!/(?:^|;\s*)om_rb=/.test(document.cookie)) { document.cookie = 'om_rb=1; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } } catch (err) { /* cookies off */ }
+
 	var i18n = cfg.i18n || {};
 
 	function t(key, fallback) {
@@ -4557,7 +4561,13 @@
 				if (v) { src[k] = v.slice(0, 120); }
 			});
 			var tagged = Object.keys(src).length > 0;
-			var ref = document.referrer && document.referrer.indexOf(window.location.host) === -1 ? document.referrer.slice(0, 200) : '';
+			var from = document.referrer || '';
+			// Opened through the crawl guard's small page: the referrer it kept (see om-visit.js).
+			try {
+				var kept = JSON.parse(window.sessionStorage.getItem('om_rb_ref') || 'null');
+				if (kept && Date.now() - kept.t < 60000 && (!from || from.indexOf(window.location.host) > -1)) { from = String(kept.r || ''); }
+			} catch (err) { /* none kept */ }
+			var ref = from && from.indexOf(window.location.host) === -1 ? from.slice(0, 200) : '';
 			// A campaign visit always wins; otherwise only the first visit counts.
 			if (!tagged && (has || !ref)) { return; }
 			if (ref) { src.ref = ref; }

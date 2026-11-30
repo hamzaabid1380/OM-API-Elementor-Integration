@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Overnight Mountings Catalog Integration
  * Description: Pulls live product & diamond data from the Overnight Mountings Product Catalog API and displays it on the WordPress site via shortcodes and Elementor widgets. Includes an admin settings page for credentials, pricing markup, and brand colors/fonts.
- * Version: 1.50.1
+ * Version: 1.50.2
  * Author: Wulf Diamond Jewelers / Carpe Diem
  * Text Domain: om-catalog
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'OM_CATALOG_VERSION', '1.50.1' );
+define( 'OM_CATALOG_VERSION', '1.50.2' );
 define( 'OM_CATALOG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OM_CATALOG_URL', plugin_dir_url( __FILE__ ) );
 
@@ -42,6 +42,10 @@ require_once OM_CATALOG_DIR . 'includes/class-om-stats.php';
 require_once OM_CATALOG_DIR . 'includes/class-om-insights.php';
 require_once OM_CATALOG_DIR . 'includes/class-om-warmer.php';
 require_once OM_CATALOG_DIR . 'includes/class-om-elementor-widgets.php';
+require_once OM_CATALOG_DIR . 'includes/class-om-crawl-guard.php';
+
+// Crawlers and the catalog's endless addresses: checked first thing on every request.
+OM_Crawl_Guard::init();
 
 /**
  * Boot the plugin.

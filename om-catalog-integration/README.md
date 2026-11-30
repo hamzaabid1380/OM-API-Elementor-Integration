@@ -135,6 +135,41 @@ short:
   open aren't added to the background refresh. Single filters and plain pages
   stay followable.
 
+## Crawlers and endless addresses (1.50.2)
+
+Ring builder designs (`?rb_setting=…&rb_diamond=…`), diamond filters
+(`?od_…`) and catalog filter combinations (two or more `om_` choices) have an
+address for every combination: hundreds of thousands, none cached, each a full
+page that asks Overnight Mountings live. On 30 November 2026 the live site's
+logs showed a crawler spread over thousands of IP addresses (one request each,
+posing as Chrome and Firefox) asking for about 13 ring builder designs a
+second, far more than the server could build: pages everywhere timed out
+(504).
+
+- **The small page:** a visit to one of these addresses without any cookie
+  from the site gets a tiny page (under 1 KB, no Overnight Mountings calls, no
+  page build). Its script sets a cookie (`om_rb`, a plain flag) and reloads, so
+  a person opening a shared design sees it a moment later. A crawler that
+  doesn't run scripts gets only that page, with no links to follow. People
+  who have been on the site already carry the cookie (the catalog's scripts
+  set it), browsers that keep no cookies still get through, the referrer is
+  kept (Insights and the CRM still see "came from Gmail"), and the page is
+  never cached.
+- **Search engines:** these addresses send `X-Robots-Tag: noindex, nofollow`,
+  and robots.txt (the one WordPress makes) asks crawlers to leave them alone:
+  `Disallow: /*?*rb_`, `/*?rb=`, `/*&rb=`, `/*?*od_` and `/*?*om_*&om_`.
+  ClaudeBot, GPTBot, Bingbot and Google follow it. Plain catalog pages, single
+  filters, the ring builder itself and products stay open.
+- **Filters** (from a plugin or must-use plugin, as they run before the
+  theme loads): `om_crawl_guard` (false turns the small page off),
+  `om_crawl_guard_robots` (the robots.txt lines), `om_crawl_guard_text` (its
+  two lines of text).
+
+Crawlers that run scripts get through like people; for those, and to stop a
+flood before it reaches WordPress at all, a rule at the host or Cloudflare
+(for example, a challenge for `/ring-builder/` addresses with a query string,
+known search engines excepted) is the next step.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
@@ -1551,6 +1586,17 @@ webhook or both; emails and the Inquiries list carry on as before.
   the setup.
 
 ## Changelog
+
+### 1.50.2
+- **Crawl guard.** The live site's logs showed the 504s came from a crawler
+  asking for about 13 ring builder designs a second from thousands of IP
+  addresses. A visit to a ring builder design, diamond filters or a filter
+  combination without any cookie from the site now gets a tiny page that sets
+  a cookie and reloads: people see the design a moment later, crawlers that
+  don't run scripts cost almost nothing (60 logged designs replayed: 93
+  seconds and 175 Overnight Mountings calls before, 0.5 seconds and none
+  now). These addresses are also `noindex, nofollow`, and robots.txt asks
+  crawlers to leave them alone. See *Crawlers and endless addresses*.
 
 ### 1.50.1
 - **Time limits, so a slow service can't slow the site.** Overnight Mountings:
