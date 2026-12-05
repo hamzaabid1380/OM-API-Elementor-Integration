@@ -1372,12 +1372,12 @@ body:is(.wk-square, .wk-cut) :is(.om-card-image, .om-qv-btn, .om-badge, .om-chip
 	.om-quick-view, .om-qv-share, .om-hint-dialog, .om-hint-chip, .om-hint-send, .om-hint-field :is(input, select, textarea), .om-hint-preview, .om-hint-finish, .om-hint-item, .om-hint-thumb, .om-saved-btn, .om-saved-email input, .om-saved-photo, .om-saved-float, .om-toast, .om-toast-undo, .om-dcmp-dialog, .om-dcmp-strip, .om-dcmp-media, .om-dcmp-select, .om-rv-panel, .om-rv-more) { border-radius: 2px !important; }
 /* Cut: the pictures and the main buttons (no outlines to break at the cuts). */
 body.wk-cut :is(.om-card-image, .om-main-media, .om-btn--solid, .om-builder-btn, .om-sticky-cta, .om-inquiry-submit, .om-rb-next, .om-rb-continue, .om-rb-book, .om-qv-btn--bar, .om-rb-way) {
-	--c: 10px; border-radius: 0 !important;
+	--c: calc(10px * var(--cut, 1)); border-radius: 0 !important;
 	clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
 }
-body.wk-cut :is(.om-card-image, .om-rb-way) { --c: 14px; }
-body.wk-cut .om-main-media { --c: 20px; border-color: transparent !important; }
-body.wk-cut .om-qv-btn--bar { --c: 7px; }
+body.wk-cut :is(.om-card-image, .om-rb-way) { --c: calc(14px * var(--cut, 1)); }
+body.wk-cut .om-main-media { --c: calc(20px * var(--cut, 1)); border-color: transparent !important; }
+body.wk-cut .om-qv-btn--bar { --c: calc(7px * var(--cut, 1)); }
 body.wk-cut .om-rb-way { border-color: transparent !important; background-color: var(--paper, #f6f3ee) !important; }
 body.wk-cut :is(.om-btn--solid, .om-builder-btn, .om-sticky-cta, .om-inquiry-submit, .om-rb-next, .om-rb-continue, .om-rb-book):focus-visible { outline-offset: -4px; }
 
@@ -1452,6 +1452,11 @@ body.wk-day .wk:not(.hd-ink) .hd.hd .btn-book.btn-book:hover, body.wk-day .wk.hd
 body.wk-day .wk.hd-ink .hd:not(.solid):not(.mega-on) { box-shadow: 0 1px 0 rgba(214, 185, 127, .3); }
 body.wk-day .wk.hd-ink .hd:not(.solid):not(.mega-on) .btn-book { --bw: 1px; --bd: rgba(255, 255, 255, .55); border-width: 1px; border-color: rgba(255, 255, 255, .55); background-color: transparent; color: #fff; letter-spacing: .015em; }
 body.wk-day .wk.hd-ink .hd:not(.solid):not(.mega-on) .btn-book:is(:hover, :focus-visible) { --bd: #fff; border-color: #fff; background-color: #fff; color: var(--ink); }
+body.wk-day .wk.hd-ink .hd:not(.solid):not(.mega-on) .logo svg { color: var(--gold); }
+/* A black header (Settings › Header: Black, as in the Brand film design): every header is "Always dark" and the top
+   strip above it turns black too, one black band over the page. Colours set in the widgets' own Style tabs still win. */
+body.wk-hd-black .wk .announce { background-color: var(--night); color: #e4e7ec; border-bottom-color: var(--line-night); }
+body.wk-hd-black .wk .announce a { color: #fff; }
 /* Once the page scrolls the bar trims a little (it moves up a few pixels: no layout shift) and casts a soft shadow. */
 body.wk-day .wk .hd { transition: background .25s, color .25s, box-shadow .3s, transform .35s cubic-bezier(.2, .7, .2, 1); }
 body.wk-day .wk .hd .logo img { transform-origin: left center; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
@@ -1634,12 +1639,17 @@ body.wk-day .wk .legal { border-top-color: var(--line); color: var(--sub); }
 /* ================= Corner style (Settings › Corners, or one page's own choice) =================
    Square: crisp corners on buttons, cards, fields and frames. Cut: the corners cut away like a step-cut
    stone. Dots, metal swatches and faces stay round either way. */
+/* How deep the cuts go (Settings › Cut size): each cut below is written at its large depth and scaled by --cut.
+   Medium is the usual. Set on the body, so the shop's cuts (above) follow it too. */
+body.wk-cut { --cut: .6; }
+body.wk-cut.wk-cut-s { --cut: .4; }
+body.wk-cut.wk-cut-l { --cut: 1; }
 body.wk-square .wk :is(.btn, .opt, .seg, .seg button, .bkpill, .status, .sc-tag, .map-tag, .pgh-cap, .qz-picks button, .qz-back, .qz-why li, .qz-opt, .qz-alts button, .qz-mail, .qz-card, .qz-ph .qz-pic, .qz-alt-img, .spot-metals button, .spot-cards button, .spc-img, .spot-ring, .spot-save, .save, .spot-pick button, .spot-pick img, .path, .sc .path, .sc-arr, .sc .feat .path-go, .sc .wide .path-go, .path-ic, .v-ic, .bkbar, .bkbar select, .field input, .field select, .field textarea, .news input, .hd-search input, .sheet-search input, .dr-mail, .dr-mail-open, .dr-mail-row input, .qz-mail input, .studio-card, .preview, .preview .main, .alts button, .alts button img, .shape-opts .opt, .ctl-head b span, .tile, .card .slot, .card .badge, .svc, .svc-ph, .vals li, .rev, .tip, .viz, .reel-stage, .box, .after, .tray-card, .tray-card .thumbs div, .tl-img, .vs-media img, .vs-badge, .faq-help, .st-tease, .st-tease-img, .hero-media.slot, .hero-media .sc-thumbs button, .hero-media .sc-thumbs img, .om-ask-tabs, .om-ask-tab, .faq-list .pm, .mega-feature, .mega-shapes a, .post .slot, .pgh-media, .split-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .lists.boxed > div, .bk-panel, .bk.pop .bk-panel, .bk-day, .bk-ctx, .bk-ctx img, .bk .bk-topics .opt, .bk-sum, .bk-sum-v li, .toast, .actbar a:not(.ab-ic)) { border-radius: 2px !important; }
 body.wk-square .wk .vs-media::before { border-radius: 2px !important; }
 body.wk-square .wk .steps.tl .tl-dot { border-radius: 1px; }
 
 body.wk-cut .wk :where(.btn, .bkpill, .qz-alts button, .qz-mail, .qz-card, .qz-ph .qz-pic, .qz-alt-img, .spot-cards button, .spc-img, .spot-ring, .spot-pick button, .path, .sc .path, .sc .feat .path-go, .sc .wide .path-go, .bkbar, .dr-mail, .dr-mail-open, .studio-card, .preview .main, .alts button, .tile, .card .slot, .svc, .vals li, .rev, .tip, .viz, .reel-stage, .box, .after, .tray-card, .tray-card .thumbs div, .tl-img, .vs-media img, .vs-badge, .faq-help, .st-tease, .st-tease-img, .hero.lay-center .hero-media.slot, .hero.lay-vitrine .hero-media.slot, .hero-media .sc-thumbs button, .mega-feature, .post .slot, .pgh-media, .split-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .lists.boxed > div, .bk.pop .bk-panel, .bk-ctx, .bk-sum, .toast, .actbar a:not(.ab-ic)) {
-	--c: 10px; border-radius: 0 !important;
+	--c: calc(10px * var(--cut, 1)); border-radius: 0 !important;
 	clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
 }
 /* Cuts mean something only on what frames a piece: the cases, pictures, cards and main buttons. Fields, chips,
@@ -1648,26 +1658,26 @@ body.wk-cut .wk :is(.opt, .seg, .seg button, .status, .sc-tag, .map-tag, .pgh-ca
 body.wk-cut .wk :where(.alts button, .spot-pick button, .hero-media .sc-thumbs button, .spc-img) img { border-radius: 0 !important; }
 body.wk-cut .wk :where(.btn, .opt, .qz-opt, .spot-metals button, .spot-cards button, .qz-picks button, .path, .alts button, .spot-pick button, .hero-media .sc-thumbs button, .bkbar select, .field input, .field select, .field textarea, .news input, .save, .spot-save, .sc-arr):focus-visible { outline-offset: -4px; }
 /* Sizes: small tags and chips, buttons, cards, the large frames. */
-body.wk-cut .wk :is(.sc-tag, .status, .map-tag, .pgh-cap, .qz-why li, .bk-sum-v li, .ctl-head b span, .card .badge) { --c: 5px; }
-body.wk-cut .wk :is(.opt, .seg, .seg button, .om-ask-tabs, .om-ask-tab, .faq-list .pm, .qz-picks button, .qz-back, .spot-metals button, .sc-arr, .save, .spot-save, .alts button, .spot-pick button, .hero-media .sc-thumbs button, .qz-ph .qz-pic, .qz-alt-img, .spc-img, .tray-card .thumbs div, .bkbar select, .field input, .field select, .field textarea, .qz-mail input, .dr-mail-row input, .hd-search input, .sheet-search input) { --c: 7px; }
-body.wk-cut .wk :is(.btn, .bkpill, .actbar a:not(.ab-ic), .news input, .sc .feat .path-go, .sc .wide .path-go, .path-ic, .v-ic, .qz-opt, .shape-opts .opt, .bk .bk-topics .opt, .bk-day) { --c: 10px; }
-body.wk-cut .wk .btn.btn-sm { --c: 8px; }
+body.wk-cut .wk :is(.sc-tag, .status, .map-tag, .pgh-cap, .qz-why li, .bk-sum-v li, .ctl-head b span, .card .badge) { --c: calc(5px * var(--cut, 1)); }
+body.wk-cut .wk :is(.opt, .seg, .seg button, .om-ask-tabs, .om-ask-tab, .faq-list .pm, .qz-picks button, .qz-back, .spot-metals button, .sc-arr, .save, .spot-save, .alts button, .spot-pick button, .hero-media .sc-thumbs button, .qz-ph .qz-pic, .qz-alt-img, .spc-img, .tray-card .thumbs div, .bkbar select, .field input, .field select, .field textarea, .qz-mail input, .dr-mail-row input, .hd-search input, .sheet-search input) { --c: calc(7px * var(--cut, 1)); }
+body.wk-cut .wk :is(.btn, .bkpill, .actbar a:not(.ab-ic), .news input, .sc .feat .path-go, .sc .wide .path-go, .path-ic, .v-ic, .qz-opt, .shape-opts .opt, .bk .bk-topics .opt, .bk-day) { --c: calc(10px * var(--cut, 1)); }
+body.wk-cut .wk .btn.btn-sm.btn-sm { --c: calc(8px * var(--cut, 1)); } /* doubled: outweighs the list above */
 /* An outlined button: a border stops where its corner is cut away, so the outline is drawn along the cut, in the
    colour its Elementor style sets (--bd, given with the border colour). */
 body.wk-cut .wk .btn { position: relative; }
 body.wk-cut .wk .btn::before { content: ""; position: absolute; inset: calc(-1 * var(--bw, 1.5px)); pointer-events: none; background-color: var(--bd, transparent);
 	clip-path: polygon(evenodd, var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0, calc(var(--c) + var(--bw, 1.5px) * .4142) var(--bw, 1.5px), var(--bw, 1.5px) calc(var(--c) + var(--bw, 1.5px) * .4142), var(--bw, 1.5px) calc(100% - var(--c) - var(--bw, 1.5px) * .4142), calc(var(--c) + var(--bw, 1.5px) * .4142) calc(100% - var(--bw, 1.5px)), calc(100% - var(--c) - var(--bw, 1.5px) * .4142) calc(100% - var(--bw, 1.5px)), calc(100% - var(--bw, 1.5px)) calc(100% - var(--c) - var(--bw, 1.5px) * .4142), calc(100% - var(--bw, 1.5px)) calc(var(--c) + var(--bw, 1.5px) * .4142), calc(100% - var(--c) - var(--bw, 1.5px) * .4142) var(--bw, 1.5px), calc(var(--c) + var(--bw, 1.5px) * .4142) var(--bw, 1.5px)); }
-body.wk-cut .wk :is(.spot-cards button, .vs-badge, .tray-card, .dr-mail, .dr-mail-open, .toast, .qz-alts button, .qz-mail, .bk-ctx, .bk-sum, .mega-shapes a, .card .slot, .st-tease-img) { --c: 12px; }
-body.wk-cut .wk :is(.path, .sc .path, .bkbar, .faq-help, .box, .after, .tl-img, .st-tease, .tile, .svc, .vals li, .rev, .tip, .post .slot, .lists.boxed > div, .mega-feature, .preview .main) { --c: 16px; }
-body.wk-cut .wk :is(.qz-card, .studio-card, .spot-ring, .vs-media img, .split-media, .pgh-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .bk.pop .bk-panel, .viz, .reel-stage) { --c: 24px; }
-body.wk-cut .wk .sc .feat .path { --c: 22px; }
-body.wk-cut .wk .hero.lay-center .hero-media.slot { --c: 28px; }
+body.wk-cut .wk :is(.spot-cards button, .vs-badge, .tray-card, .dr-mail, .dr-mail-open, .toast, .qz-alts button, .qz-mail, .bk-ctx, .bk-sum, .mega-shapes a, .card .slot, .st-tease-img) { --c: calc(12px * var(--cut, 1)); }
+body.wk-cut .wk :is(.path, .sc .path, .bkbar, .faq-help, .box, .after, .tl-img, .st-tease, .tile, .svc, .vals li, .rev, .tip, .post .slot, .lists.boxed > div, .mega-feature, .preview .main) { --c: calc(16px * var(--cut, 1)); }
+body.wk-cut .wk :is(.qz-card, .studio-card, .spot-ring, .vs-media img, .split-media, .pgh-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .bk.pop .bk-panel, .viz, .reel-stage) { --c: calc(24px * var(--cut, 1)); }
+body.wk-cut .wk .sc .feat .path { --c: calc(22px * var(--cut, 1)); }
+body.wk-cut .wk .hero.lay-center .hero-media.slot { --c: calc(28px * var(--cut, 1)); }
 /* The display case and the values photo: a fine metal edge that follows the cut. */
 body.wk-cut .wk .hero.lay-center .hero-media.slot { background: linear-gradient(135deg, var(--wg), var(--yg) 50%, var(--rg)); }
-body.wk-cut .wk .hero.lay-center .hero-media.slot::before { --c: 27.1px; content: ""; position: absolute; inset: 1.5px; z-index: 0; background-color: #fff;
+body.wk-cut .wk .hero.lay-center .hero-media.slot::before { --c: calc(28px * var(--cut, 1) - .9px); content: ""; position: absolute; inset: 1.5px; z-index: 0; background-color: #fff;
 	clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
 body.wk-cut .wk .hero.lay-center .hero-media :is(.sc-stage, .sc-foot) { z-index: 1; }
-body.wk-cut .wk .vs-media::before { --c: 24px; inset: 16px -16px -16px 16px; border: 0; border-radius: 0; background: linear-gradient(135deg, var(--wg), var(--yg) 50%, var(--rg));
+body.wk-cut .wk .vs-media::before { --c: calc(24px * var(--cut, 1)); inset: 16px -16px -16px 16px; border: 0; border-radius: 0; background: linear-gradient(135deg, var(--wg), var(--yg) 50%, var(--rg));
 	clip-path: polygon(evenodd, var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0, calc(var(--c) + .5px) 1.2px, 1.2px calc(var(--c) + .5px), 1.2px calc(100% - var(--c) - .5px), calc(var(--c) + .5px) calc(100% - 1.2px), calc(100% - var(--c) - .5px) calc(100% - 1.2px), calc(100% - 1.2px) calc(100% - var(--c) - .5px), calc(100% - 1.2px) calc(var(--c) + .5px), calc(100% - var(--c) - .5px) 1.2px, calc(var(--c) + .5px) 1.2px); }
 /* The dark cases (films, the 4Cs): the metal edge follows the cut. */
 body.wk-cut .wk :is(.reel-stage, .viz)::after { padding: 0; border-radius: 0; -webkit-mask: none; mask: none;
@@ -1764,8 +1774,8 @@ body.wk-square .wk .hero.lay-vitrine .hero-media.slot { border: 0; border-radius
 body.wk-day.wk-cut .wk .steprows { display: block; }
 .wk .steprows svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--gold-deep); stroke-width: 1; }
 body.wk-cut .wk .lay-vitrine .hero-grid { --vt-rg: clamp(40px, 4.2vw, 62px); --vt-cg: clamp(56px, 5.4vw, 80px); }
-body.wk-cut .wk .hero.lay-vitrine .hero-media.slot { --c: 44px; background: linear-gradient(135deg, var(--wg), var(--yg) 50%, var(--rg)); }
-body.wk-cut .wk .hero.lay-vitrine .hero-media.slot::before { --c: 43.1px; content: ""; position: absolute; inset: 1.5px; z-index: 0; background-color: #fff;
+body.wk-cut .wk .hero.lay-vitrine .hero-media.slot { --c: calc(44px * var(--cut, 1)); background: linear-gradient(135deg, var(--wg), var(--yg) 50%, var(--rg)); }
+body.wk-cut .wk .hero.lay-vitrine .hero-media.slot::before { --c: calc(44px * var(--cut, 1) - .9px); content: ""; position: absolute; inset: 1.5px; z-index: 0; background-color: #fff;
 	clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
 body.wk-cut .wk .lay-vitrine .hero-media :is(.sc-stage, .glow, .sweep) { z-index: 1; }
 body.wk-cut .wk .lay-vitrine .vt-case { filter: drop-shadow(0 30px 36px rgba(15, 18, 23, .09)); }
@@ -1784,7 +1794,7 @@ body.wk-cut .wk .lay-vitrine .vt-case { filter: drop-shadow(0 30px 36px rgba(15,
 .wk .lay-vitrine .sc-thumbs button:hover { box-shadow: inset 0 0 0 1px var(--ink); transform: translateY(-2px); }
 .wk .lay-vitrine .sc-thumbs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .wk .lay-vitrine .sc-thumbs img { width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
-body.wk-cut .wk .lay-vitrine .sc-thumbs button { --c: 9px; border-radius: 0; box-shadow: none;
+body.wk-cut .wk .lay-vitrine .sc-thumbs button { --c: calc(9px * var(--cut, 1)); border-radius: 0; box-shadow: none;
 	clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
 body.wk-cut .wk .lay-vitrine .sc-thumbs button[aria-pressed="true"] { box-shadow: inset 0 -2.5px 0 var(--ink); }
 .wk .lay-vitrine .trust { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; margin: 30px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); }
@@ -1814,8 +1824,8 @@ body.wk-cut .wk .lay-vitrine .sc-thumbs button[aria-pressed="true"] { box-shadow
 	body .wk .lay-vitrine .hero-cta { align-items: stretch; gap: 10px; margin-top: 20px; }
 	.wk .lay-vitrine .hero-note { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 14px; font-size: 13.5px; }
 	.wk .lay-vitrine .steprows { --sr: 18px; }
-	body.wk-cut .wk .hero.lay-vitrine .hero-media.slot { --c: 26px; }
-	body.wk-cut .wk .hero.lay-vitrine .hero-media.slot::before { --c: 25.1px; }
+	body.wk-cut .wk .hero.lay-vitrine .hero-media.slot { --c: calc(26px * var(--cut, 1)); }
+	body.wk-cut .wk .hero.lay-vitrine .hero-media.slot::before { --c: calc(26px * var(--cut, 1) - .9px); }
 	.wk .vt-mk { width: 16px; height: 16px; }
 	.wk .vt-mk.tl, .wk .vt-mk.tr { top: 12px; }
 	.wk .vt-mk.tl, .wk .vt-mk.bl { left: 12px; }

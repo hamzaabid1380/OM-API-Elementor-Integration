@@ -2173,8 +2173,13 @@
 		function draw() {
 			if (!sr.getClientRects().length) { sr.textContent = ''; return; } // only shown with cut corners
 			var pad = parseFloat(getComputedStyle(sr).getPropertyValue('--sr')) || 50, W = frame.offsetWidth, H = frame.offsetHeight;
-			var c = parseFloat(getComputedStyle(frame).getPropertyValue('--c')) || 24;
 			if (!W || !H) return;
+			// The frame's cut in pixels: its --c is a calc() (scaled by Settings › Cut size), so measure it.
+			var probe = document.createElement('i');
+			probe.style.cssText = 'position:absolute;top:0;left:0;display:block;width:var(--c,24px);height:0;padding:0;border:0;visibility:hidden;pointer-events:none';
+			frame.appendChild(probe);
+			var c = parseFloat(getComputedStyle(probe).width) || 24;
+			frame.removeChild(probe);
 			var oct = function (d) { var x = pad - d, y = pad - d, w = W + 2 * d, h = H + 2 * d, k = c + d * (2 - Math.SQRT2); return [[x + k, y], [x + w - k, y], [x + w, y + k], [x + w, y + h - k], [x + w - k, y + h], [x + k, y + h], [x, y + h - k], [x, y + k]]; };
 			var rows = [[pad * 0.28, 0.55], [pad * 0.6, 0.34], [pad, 0.18]], out = '';
 			rows.forEach(function (r) { out += '<polygon opacity="' + r[1] + '" points="' + oct(r[0]).map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>'; });

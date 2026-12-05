@@ -536,6 +536,15 @@ class WK_Plugin {
 		if ( 'edge' === $l['frames'] ) {
 			$classes[] = 'wk-edge';
 		}
+		if ( 'black' === $l['header'] ) {
+			$classes[] = 'wk-hd-black';
+		}
+		if ( 'cut' === $l['corners'] ) {
+			$size = (string) WK_Settings::get( 'cut_size' );
+			if ( in_array( $size, array( 'small', 'large' ), true ) ) {
+				$classes[] = 'wk-cut-' . $size[0]; // wk-cut-s or wk-cut-l; medium is the usual.
+			}
+		}
 		return $classes;
 	}
 
@@ -543,10 +552,11 @@ class WK_Plugin {
 	 * A page's look (night or day) and corner shape (round, square or cut): its own choice in Elementor's
 	 * page settings, else Wulf Kit › Settings (or the design set an admin is previewing). "Automatic"
 	 * corners: rounded at night, square by day. Frames: how banner pictures are framed by day (the
-	 * display case, or the films' case with its fine metal edge), from the site's settings or set.
+	 * display case, or the films' case with its fine metal edge), from the site's settings or set. Header:
+	 * black (by day, the header and top strip stay black) or light.
 	 *
 	 * @param int $id Page ID, 0 for the site settings alone.
-	 * @return array look, corners, frames
+	 * @return array look, corners, frames, header
 	 */
 	public static function look( $id = 0 ) {
 		$ps      = $id ? get_post_meta( $id, '_elementor_page_settings', true ) : array();
@@ -562,7 +572,8 @@ class WK_Plugin {
 			$corners = 'square'; // Cut corners go with Daylight's cards without outlines; Night's outlines would break at the cuts.
 		}
 		$frames = 'day' === $look && 'edge' === ( $site['frames'] ?? '' ) ? 'edge' : 'case';
-		return array( 'look' => $look, 'corners' => $corners, 'frames' => $frames );
+		$header = 'day' === $look && 'light' !== ( $site['header'] ?? '' ) ? 'black' : 'light';
+		return array( 'look' => $look, 'corners' => $corners, 'frames' => $frames, 'header' => $header );
 	}
 
 	/**
@@ -577,6 +588,20 @@ class WK_Plugin {
 			$day[ $id ] = 'day' === $l['look'];
 		}
 		return $day[ $id ];
+	}
+
+	/**
+	 * Does the page being shown (or edited) keep its header black? Daylight with Wulf Kit › Settings ›
+	 * Header in Daylight on Black (or a design set with it being previewed). The Night look has its own.
+	 */
+	public static function black_header() {
+		static $black = array();
+		$id = did_action( 'wp' ) ? ( is_singular() ? (int) get_queried_object_id() : 0 ) : (int) get_the_ID();
+		if ( ! isset( $black[ $id ] ) ) {
+			$l            = self::look( $id );
+			$black[ $id ] = 'black' === $l['header'];
+		}
+		return $black[ $id ];
 	}
 
 	/** Elementor › page settings: this page's own look and corners (the rest of the site keeps the kit's settings). */

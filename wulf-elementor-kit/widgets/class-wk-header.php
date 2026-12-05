@@ -110,14 +110,15 @@ class WK_Header_Widget extends WK_Widget {
 		$this->start_controls_section( 'c_behave', array( 'label' => __( 'Behavior', 'wulf-kit' ) ) );
 		$this->add_control( 'sticky', array( 'label' => __( 'Stay at the top while scrolling', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'return_value' => 'yes' ) );
 		$this->add_control( 'mode', array(
-			'label'   => __( 'Look', 'wulf-kit' ),
-			'type'    => Controls_Manager::SELECT,
-			'default' => 'scroll',
-			'options' => array(
+			'label'       => __( 'Look', 'wulf-kit' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'scroll',
+			'options'     => array(
 				'scroll' => __( 'Dark at the top, white once scrolled', 'wulf-kit' ),
 				'light'  => __( 'Always white', 'wulf-kit' ),
 				'dark'   => __( 'Always dark', 'wulf-kit' ),
 			),
+			'description' => __( 'In the Daylight look, Wulf Kit › Settings › Header in Daylight on Black keeps it always dark (black).', 'wulf-kit' ),
 		) );
 		$this->end_controls_section();
 
@@ -347,6 +348,10 @@ class WK_Header_Widget extends WK_Widget {
 		$tel   = WK_Settings::tel();
 		$name  = WK_Settings::get( 'name' );
 		$coll  = max( 600, (int) $s['collapse'] );
+		// Daylight with Wulf Kit › Settings › Header in Daylight on Black: the bar stays black, as "Always dark".
+		if ( WK_Plugin::black_header() ) {
+			$s['mode'] = 'dark';
+		}
 		// A dark bar (Look "Always dark", a dark background chosen for it, or the Night look's own dark top when
 		// none is chosen): the Daylight look keeps it dark.
 		$top  = self::color_value( $s, 'top_bg' );

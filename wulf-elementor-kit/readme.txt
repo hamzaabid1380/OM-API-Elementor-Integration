@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.31.0
+Stable tag: 1.32.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -117,12 +117,13 @@ every other page, the header, the footer and the shop follow:
 
 * Brand film: Home (brand film) as the homepage (real pieces turning in the light in a dark case
   with a fine metal edge, what customers say, the ring style quiz and the film in five chapters), in
-  Daylight with cut corners. Every page banner holds its picture in the same case as the films, with
-  the same fine edge of white, yellow and rose gold (Settings > Banner pictures > Film case).
+  Daylight with cut corners and a black header (the header bar and the top strip above it). Every page
+  banner holds its picture in the same case as the films, with the same fine edge of white, yellow and
+  rose gold (Settings > Banner pictures > Film case).
 * Night: Home (conversion) as the homepage; the dark header, hero and footer, gold buttons and
   rounded corners. Every other page keeps its own design.
-* Daylight: Home (daylight) as the homepage; warm paper and white, ink buttons, square corners, and
-  every other page in Daylight too.
+* Daylight: Home (daylight) as the homepage; warm paper and white, a white header, ink buttons,
+  square corners, and every other page in Daylight too.
 * Daylight, cut corners: the same, with the corners of buttons, cards, fields and photos cut away
   like a step-cut diamond, and step-cut lines around the banner pictures.
 
@@ -145,7 +146,8 @@ Choose a set, then "Make this set live":
   move them to the trash, or leave them as they are.
 
 The set's homepage is built first if it isn't yet, and the Wulf header and footer are set up if they
-aren't. Look, Corners and Banner pictures in Wulf Kit > Settings change to match the set. After the switch, "Switch
+aren't. Look, Corners, Banner pictures and Header in Daylight in Wulf Kit > Settings change to match the
+set (Night leaves the Daylight header as it is; Cut size stays yours). After the switch, "Switch
 back" makes the previous set live again. Nothing is deleted for good: Pages > Trash keeps pages for
 30 days. Page caches from WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, SiteGround, WP Fastest
 Cache and Breeze are cleared for you; clear any other cache yourself.
@@ -167,6 +169,19 @@ Daylight look; on a Night page they show square. Dots, metal swatches and faces 
 cut corners reach the shop too (OM Catalog: catalog, product pages, ring builder, quick view, saved
 list): its buttons, fields, chips and cards turn square, and with cut corners its product pictures and
 main buttons are cut as well. Rounded corners leave the shop's own design.
+
+Settings > Cut size: how deep the cut corners go, on buttons, cards, photos, the films' cases and the
+shop's pictures alike. Medium (the usual) is about 60% of the size they had before version 1.32,
+Small about 40%, and Large is that earlier size. A button's outline, the fine metal edges and the
+step-cut lines around the banner pictures follow the cut at any size.
+
+Settings > Header in Daylight: Black (the default) keeps the header bar and the top strip above it
+black, with a fine gold line under the bar, the logo's diamond in gold and the "Book" button outlined
+in white (filling white on hover); the drop-down menus, search and the phone menu still open as
+before. It is the header of the Brand film design set. With Black, every header shows as Header >
+Behavior > Look "Always dark", whatever is chosen there; colours set in the header's or top strip's
+own Style tab still win. Light: the white header with a hairline, as in the Daylight sets. The Night
+look keeps its own header.
 
 One page can choose its own look and corners in Elementor: Page settings > Wulf look. Save, then
 reload to see the change.
@@ -590,6 +605,18 @@ AI assistant still wins: Look > Button icon (Your brand mark, Sparkle or Your lo
 The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
 
 == Changelog ==
+
+= 1.32.0 =
+* Black header: in the Brand film design the header bar and the top strip above it stay black, with
+  a fine gold line under the bar and the "Book" button outlined in white; the menus still open on
+  white. New setting: Wulf Kit > Settings > Header in Daylight (Black or Light). It starts on Black;
+  making the Brand film set live sets it to Black, and the Daylight sets set it to Light.
+* Finer cut corners: every cut (buttons, cards, photos, the films' cases, the hero's display case and
+  the shop's pictures and buttons) is about 60% as deep as before. New setting: Wulf Kit > Settings >
+  Cut size (Small, Medium or Large; Large is the earlier size). Outlines, metal edges and step-cut
+  lines follow the cut at every size.
+* Small buttons (the header's "Book a free consultation") get their own, smaller cut, as intended:
+  a stronger rule gave them the full-size button cut before.
 
 = 1.31.0 =
 * Home (brand film) is the site's design: a new design set, Brand film, makes it the homepage in

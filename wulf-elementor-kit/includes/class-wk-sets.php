@@ -1,9 +1,9 @@
 <?php
 /**
  * Design sets: the whole site in one look, switched in one go. A set is a homepage from the page
- * library plus the look, corners and banner frames that every other page, the header and the footer
- * follow: Brand film (Home (brand film), Daylight with cut corners, banner pictures in the films'
- * case), Night (Home (conversion), rounded corners), Daylight (Home (daylight), square corners) and
+ * library plus the look, corners, banner frames and header that every other page, the header and the
+ * footer follow: Brand film (Home (brand film), Daylight with cut corners and a black header, banner
+ * pictures in the films' case), Night (Home (conversion), rounded corners), Daylight (Home (daylight), square corners) and
  * Daylight with cut corners. Admins can preview a set on the real site first (only they see it),
  * then make it live, keeping the homepage it replaces as a draft or moving it to the trash.
  *
@@ -38,7 +38,7 @@ class WK_Sets {
 		add_submenu_page( 'wulf-kit', __( 'Design sets', 'wulf-kit' ), __( 'Design sets', 'wulf-kit' ), 'manage_options', 'wulf-kit-sets', array( __CLASS__, 'page' ) );
 	}
 
-	/** The sets: key => title, homepage (page library key), look, corners, banner frames, short name, what it is. */
+	/** The sets: key => title, homepage (page library key), look, corners, banner frames, Daylight header, short name, what it is. */
 	public static function all() {
 		return array(
 			'film'    => array(
@@ -48,7 +48,8 @@ class WK_Sets {
 				'look'    => 'day',
 				'corners' => 'cut',
 				'frames'  => 'edge',
-				'desc'    => __( 'Daylight with cut corners, told with your films. Home (brand film) is the homepage: real pieces turning in the light in a dark case with a fine metal edge, what customers say and the ring style quiz. Every other page follows, its banner picture in the same case with the same metal edge.', 'wulf-kit' ),
+				'header'  => 'black',
+				'desc'    => __( 'Daylight with cut corners and a black header, told with your films. Home (brand film) is the homepage: real pieces turning in the light in a dark case with a fine metal edge, what customers say and the ring style quiz. Every other page follows, its banner picture in the same case with the same metal edge.', 'wulf-kit' ),
 			),
 			'night'   => array(
 				'title'   => __( 'Night', 'wulf-kit' ),
@@ -66,6 +67,7 @@ class WK_Sets {
 				'look'    => 'day',
 				'corners' => 'auto',
 				'frames'  => 'case',
+				'header'  => 'light',
 				'desc'    => __( 'Warm paper and white instead of the dark header, hero and footer, ink buttons, gold kept for small accents, and square corners. Home (daylight) is the homepage, its headline centred above a display case, and every other page follows in Daylight.', 'wulf-kit' ),
 			),
 			'day-cut' => array(
@@ -75,6 +77,7 @@ class WK_Sets {
 				'look'    => 'day',
 				'corners' => 'cut',
 				'frames'  => 'case',
+				'header'  => 'light',
 				'desc'    => __( 'Daylight with the corners of buttons, cards, fields and photos cut away like a step-cut diamond. Home (daylight) is the homepage, and every other page follows.', 'wulf-kit' ),
 			),
 		);
@@ -100,14 +103,15 @@ class WK_Sets {
 		return self::set_for( (string) WK_Settings::get( 'look' ), (string) WK_Settings::get( 'corners' ), (string) WK_Settings::get( 'frames' ) );
 	}
 
-	/** The site's look, corners and banner frames: the settings, or the set this admin is previewing. */
+	/** The site's look, corners, banner frames and Daylight header: the settings, or the set this admin is previewing. */
 	public static function site_look() {
-		$set = self::preview();
+		$header = (string) WK_Settings::get( 'day_header' );
+		$set    = self::preview();
 		if ( $set ) {
 			$s = self::all()[ $set ];
-			return array( 'look' => $s['look'], 'corners' => $s['corners'], 'frames' => $s['frames'] );
+			return array( 'look' => $s['look'], 'corners' => $s['corners'], 'frames' => $s['frames'], 'header' => isset( $s['header'] ) ? $s['header'] : $header );
 		}
-		return array( 'look' => (string) WK_Settings::get( 'look' ), 'corners' => (string) WK_Settings::get( 'corners' ), 'frames' => (string) WK_Settings::get( 'frames' ) );
+		return array( 'look' => (string) WK_Settings::get( 'look' ), 'corners' => (string) WK_Settings::get( 'corners' ), 'frames' => (string) WK_Settings::get( 'frames' ), 'header' => $header );
 	}
 
 	/* ================================================================
@@ -383,12 +387,15 @@ class WK_Sets {
 		// 3. The Wulf header and footer on every page, when they aren't set up yet.
 		WK_Templates::run_selected( array( 'keys' => array(), 'sitewide' => true, 'menu' => false ) );
 
-		// 4. The look, corners and banner frames every page follows.
+		// 4. The look, corners, banner frames and header every page follows (the Night set leaves the Daylight header be).
 		$opt            = get_option( WK_Settings::OPTION, array() );
 		$opt            = wp_parse_args( is_array( $opt ) ? $opt : array(), WK_Settings::defaults() );
 		$opt['look']    = $s['look'];
 		$opt['corners'] = $s['corners'];
 		$opt['frames']  = $s['frames'];
+		if ( isset( $s['header'] ) ) {
+			$opt['day_header'] = $s['header'];
+		}
 		update_option( WK_Settings::OPTION, $opt );
 		WK_Settings::flush();
 		WK_Pages::built( true );
