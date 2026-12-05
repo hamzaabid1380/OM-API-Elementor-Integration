@@ -533,16 +533,20 @@ class WK_Plugin {
 		if ( 'round' !== $l['corners'] ) {
 			$classes[] = 'wk-' . $l['corners'];
 		}
+		if ( 'edge' === $l['frames'] ) {
+			$classes[] = 'wk-edge';
+		}
 		return $classes;
 	}
 
 	/**
 	 * A page's look (night or day) and corner shape (round, square or cut): its own choice in Elementor's
 	 * page settings, else Wulf Kit › Settings (or the design set an admin is previewing). "Automatic"
-	 * corners: rounded at night, square by day.
+	 * corners: rounded at night, square by day. Frames: how banner pictures are framed by day (the
+	 * display case, or the films' case with its fine metal edge), from the site's settings or set.
 	 *
 	 * @param int $id Page ID, 0 for the site settings alone.
-	 * @return array look, corners
+	 * @return array look, corners, frames
 	 */
 	public static function look( $id = 0 ) {
 		$ps      = $id ? get_post_meta( $id, '_elementor_page_settings', true ) : array();
@@ -557,7 +561,8 @@ class WK_Plugin {
 		if ( 'cut' === $corners && 'day' !== $look ) {
 			$corners = 'square'; // Cut corners go with Daylight's cards without outlines; Night's outlines would break at the cuts.
 		}
-		return array( 'look' => $look, 'corners' => $corners );
+		$frames = 'day' === $look && 'edge' === ( $site['frames'] ?? '' ) ? 'edge' : 'case';
+		return array( 'look' => $look, 'corners' => $corners, 'frames' => $frames );
 	}
 
 	/**

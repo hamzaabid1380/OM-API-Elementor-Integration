@@ -45,7 +45,7 @@ class WK_Reel_Widget extends WK_Widget {
 			'type'        => Controls_Manager::SELECT,
 			'default'     => 'shapes',
 			'options'     => WK_Films::clip_options(),
-			'description' => __( 'Parts of "Wulf Diamond Jewelers" (1:15) and "The Suitcase" (0:39). They play silently, on a loop.', 'wulf-kit' ),
+			'description' => __( 'Parts of "Wulf Diamond Jewelers" (1:15) and "The Suitcase" (0:39), and Fine jewelry: real pieces turning in the light. They play silently, on a loop.', 'wulf-kit' ),
 		) );
 		$this->add_control( 'video', array(
 			'label'       => __( 'Your video', 'wulf-kit' ),

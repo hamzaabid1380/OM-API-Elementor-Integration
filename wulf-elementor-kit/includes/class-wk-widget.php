@@ -645,6 +645,23 @@ abstract class WK_Widget extends Widget_Base {
 				return $src;
 			}
 		}
-		return ! empty( $media['url'] ) ? $media['url'] : $fallback;
+		return self::owner_photo( ! empty( $media['url'] ) ? (string) $media['url'] : (string) $fallback );
+	}
+
+	/**
+	 * The kit's own photos of Cullen. Pages built before 1.31 still name the old photo at his desk: it now
+	 * shows the photo with the showroom behind him (matched by its path, so a page copied from another
+	 * address, like a dev site, finds it too). Wulf Kit › Settings › Photo of Cullen, when set, replaces
+	 * each of them (not the small round face). Any other picture passes through.
+	 */
+	public static function owner_photo( $url ) {
+		if ( ! preg_match( '~/assets/media/(cullen(?:-desk|-store)?\.webp)$~', (string) wp_parse_url( $url, PHP_URL_PATH ), $m ) ) {
+			return $url;
+		}
+		$own = (string) WK_Settings::get( 'owner_img' );
+		if ( '' !== $own ) {
+			return $own;
+		}
+		return 'cullen-desk.webp' === $m[1] ? WK_URL . 'assets/media/cullen-store.webp' : $url;
 	}
 }

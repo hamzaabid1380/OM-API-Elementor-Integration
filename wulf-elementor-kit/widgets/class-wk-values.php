@@ -51,7 +51,7 @@ class WK_Values_Widget extends WK_Widget {
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'c_show', array( 'label' => __( 'Photo, badge & buttons (Showcase)', 'wulf-kit' ), 'condition' => array( 'look' => 'showcase' ) ) );
-		$this->add_control( 'image', array( 'label' => __( 'Photo', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA, 'default' => array( 'url' => WK_URL . 'assets/media/cullen-desk.webp' ) ) );
+		$this->add_control( 'image', array( 'label' => __( 'Photo', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA, 'default' => array( 'url' => WK_URL . 'assets/media/cullen-store.webp' ) ) );
 		$this->add_control( 'image_alt', array( 'label' => __( 'Photo description (for screen readers)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '' ) );
 		$this->add_control( 'badge_text', array( 'label' => __( 'Badge: small words', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'Independent since', 'wulf-kit' ), 'separator' => 'before' ) );
 		$this->add_control( 'badge_num', array( 'label' => __( 'Badge: big number', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '1971', 'description' => __( 'Empty hides the badge.', 'wulf-kit' ) ) );
@@ -137,7 +137,7 @@ class WK_Values_Widget extends WK_Widget {
 
 	/** Showcase: a photo with a "since" badge beside the promises, numbered, then the buttons. */
 	private function render_showcase( $s ) {
-		$img = $this->img_url( $s['image'] ?? array(), WK_URL . 'assets/media/cullen-desk.webp' );
+		$img = $this->img_url( $s['image'] ?? array(), WK_URL . 'assets/media/cullen-store.webp' );
 		$this->open( $s );
 		echo '<section class="' . esc_attr( $this->sec_class( $s ) ) . ' vals-sec look-showcase"' . $this->anchor_attr( $s ) . '><div class="wrap"><div class="vs-grid">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		if ( $img ) {

@@ -2,8 +2,9 @@
 /**
  * The brand films: "Wulf Diamond Jewelers" (1:15) and "The Suitcase" (0:39), both motion graphics on
  * black, with music. Each is cut into short silent loops for the page (one per chapter), and the full
- * films with sound play in the "Watch the film" window. Everything ships with the kit in
- * assets/media/film/, so no video service or account is needed.
+ * films with sound play in the "Watch the film" window. A further loop, "Fine jewelry", shows real
+ * pieces from the catalog turning in the light. Everything ships with the kit in assets/media/film/,
+ * so no video service or account is needed.
  *
  * Every loop comes as an AV1 copy (smaller; Chrome, Edge, Firefox and newer Apple devices) and an
  * H.264 copy that plays everywhere; the page picks the one the browser can play.
@@ -59,6 +60,27 @@ class WK_Films {
 	 */
 	public static function clips() {
 		return array(
+			// Real pieces from the catalog (Overnight Mountings' own photos and 360° turns), cut out onto
+			// black: five pieces of 3.6 s, each fading through the dark into the next. "Watch the film"
+			// still opens the brand film.
+			'showcase'   => array(
+				'label' => __( 'Fine jewelry: engagement rings, a tennis bracelet, a halo pendant, halo studs (18 s)', 'wulf-kit' ),
+				'file'  => 'reel-showcase',
+				'film'  => 'motion',
+				'from'  => 0,
+				'w'     => 1920,
+				'dur'   => 18,
+				'safe'  => array( 0.25, 0.75 ),
+				'alt'   => __( 'Film: fine jewelry turning in the light: a yellow gold solitaire engagement ring, a diamond tennis bracelet, a rose gold double halo pendant, halo stud earrings and a white gold halo engagement ring.', 'wulf-kit' ),
+				'style' => 'chips',
+				'cues'  => array(
+					array( 0, __( 'Engagement rings', 'wulf-kit' ), '' ),
+					array( 3.5, __( 'Tennis bracelets', 'wulf-kit' ), '' ),
+					array( 7.1, __( 'Halo pendants', 'wulf-kit' ), '' ),
+					array( 10.7, __( 'Stud earrings', 'wulf-kit' ), '' ),
+					array( 14.3, __( 'Halo rings', 'wulf-kit' ), '' ),
+				),
+			),
 			'highlights' => array(
 				'label' => __( 'Highlights: a diamond, four ring styles, then fine jewelry (17 s)', 'wulf-kit' ),
 				'file'  => 'reel-highlights',

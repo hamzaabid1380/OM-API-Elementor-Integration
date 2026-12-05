@@ -20,7 +20,7 @@
 .wk.wk .reel-stage .reel-v { opacity: 0; transition: opacity .7s ease; }
 .wk.wk .reel-stage .reel-poster { transition: opacity .45s ease; }
 .wk.wk .is-on > .reel-v { opacity: 1; }
-.wk.wk .is-on > .reel-poster { opacity: 0; }
+.wk.wk .is-on > .reel-poster { opacity: 0; transition-delay: .7s; } /* the still stays until the video is fully in: no dip while both fade */
 .wk.wk .fit-fill .reel-stage .reel-poster, .wk.wk .fit-fill .reel-stage .reel-v { object-fit: cover; }
 
 /* Pause / play: small in the corner while it plays; a large play button when it waits for a visitor. */

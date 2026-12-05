@@ -37,7 +37,7 @@ class WK_Pages {
 			'home-conversion'             => array( __( 'Home (conversion)', 'wulf-kit' ), 'home-conversion', 'main', __( 'The homepage built to turn visitors into booked visits: one clear promise, a booking bar right under it, "What brings you in?" choices that each lead somewhere, a ring style quiz that ends in three matching rings, the 360° spotlight and favorites, why Wulf, how a visit works, the ring designer, common questions, and booking. Each section is a showcase with one clear next step, and every "Book" button opens the booking popup.', 'wulf-kit' ) ),
 			'home-daylight'               => array( __( 'Home (daylight)', 'wulf-kit' ), 'home-daylight', 'main', __( 'The conversion homepage in the Daylight look, told as one story in seven sections: warm paper and white, ink buttons, gold kept for small accents. The first screen is a display case: the headline above, the turning piece large in the middle, the words and buttons on its left, the piece\'s name and the other pieces on its right, and the booking bar resting on its edge (phones: one tap per topic). Then "What brings you in?", what customers say (your reviews plugin\'s widget when one is set in Wulf Kit › Settings), the ring style quiz, "Since 1971" (The Suitcase beside your story, signed by Cullen: the one dark chapter), how a visit works, and booking with the map. "Design your ring" goes to the ring builder; the common questions live on the Free Consultation page. Square corners get fine gold corner marks on the case; cut corners, step-cut lines around it. Wulf Kit › Settings › Corners, or this page\'s own setting in Elementor (the cog › Wulf look).', 'wulf-kit' ) ),
 			'home-cinematic'              => array( __( 'Home (cinematic)', 'wulf-kit' ), 'home-cinematic', 'main', __( 'The conversion homepage told as a 3D film: a ring and a real-looking diamond, drawn live in the browser, build themselves as visitors scroll. The film comes in three parts between the conversion sections (the opening with the booking buttons, the shapes and metals, the hidden details and your story since 1971), with the booking bar, "What brings you in?", the ring style quiz, favorites, why Wulf, how a visit works, the ring designer, questions and booking in between. Phones get a lighter version, and a still picture shows wherever 3D cannot run.', 'wulf-kit' ) ),
-			'home-film'                   => array( __( 'Home (brand film)', 'wulf-kit' ), 'home-film', 'main', __( 'The homepage told with your two films. The first screen plays the brand film\'s highlights beside the headline, with "Watch our film" (with sound). Then the booking bar, "What brings you in?", the film in five chapters (shapes, ring styles, the ring builder, custom design and fine jewelry, each with its next step), the 360° favorites, The Suitcase beside your story since 1971 with its years lighting up as it plays, why Wulf, questions and booking.', 'wulf-kit' ) ),
+			'home-film'                   => array( __( 'Home (brand film)', 'wulf-kit' ), 'home-film', 'main', __( 'The homepage told with your films. The first screen plays real pieces turning in the light (engagement rings, a tennis bracelet, a halo pendant, halo studs) beside the headline, with "Watch our film" (with sound). Then the booking bar, "What brings you in?", what customers say, the ring style quiz, the film in five chapters (shapes, ring styles, the ring builder, custom design and fine jewelry, each with its next step), the 360° favorites, The Suitcase beside your story since 1971 with its years lighting up as it plays, why Wulf, questions and booking.', 'wulf-kit' ) ),
 			'home-simple'                 => array( __( 'Home (simpler)', 'wulf-kit' ), 'home-simple', 'main', __( 'A calmer homepage with a few big moments: the 360° spotlight, the ring that builds itself, the ring designer and the 4Cs. Fewer boxes and labels. Build it next to Home, compare, and "Go live" with the one you like.', 'wulf-kit' ) ),
 			'about-us'                    => array( __( 'About', 'wulf-kit' ), 'about-us', 'main', __( 'Your story since 1971, Cullen, concierge service, values, reviews, visit.', 'wulf-kit' ) ),
 			'contact-us'                  => array( __( 'Free Consultation', 'wulf-kit' ), 'contact-us', 'main', __( 'Contact and booking form, map, hours, common questions.', 'wulf-kit' ) ),
@@ -473,8 +473,9 @@ class WK_Pages {
 				return $b;
 
 			case 'home-film':
-				// The conversion page, told with the two films: the highlights as the first screen, the
-				// brand film in five chapters (each with its next step), and The Suitcase beside the story.
+				// The conversion page, told with the films: real pieces turning in the light as the first
+				// screen, the choices, what customers say and the ring style quiz, the brand film in five
+				// chapters (each with its next step), and The Suitcase beside the story.
 				if ( class_exists( '\Elementor\Widget_Base' ) ) {
 					require_once WK_DIR . 'includes/class-wk-widget.php';
 					require_once WK_DIR . 'widgets/class-wk-paths.php';
@@ -492,9 +493,11 @@ class WK_Pages {
 				}
 				$values              = $conv['values'];
 				$values[1]['tone']   = 'white';
+				$quiz                = $conv['quiz'];
+				$quiz[1]['tone']     = 'white';
 				return array(
 					array( 'reel', array(
-						'clip'       => 'highlights',
+						'clip'       => 'showcase',
 						'layout'     => 'hero',
 						'anchor'     => 'top',
 						'eyebrow'    => __( 'Crown Point, Indiana · Since 1971', 'wulf-kit' ),
@@ -511,6 +514,9 @@ class WK_Pages {
 					) ),
 					$conv['bookbar'],
 					$paths,
+					// What customers say (a reviews plugin's widget when one is set), then the ring style quiz.
+					self::reviews( array( 'title' => __( 'What our customers *say.*', 'wulf-kit' ) ) ),
+					$quiz,
 					array( 'filmtabs', class_exists( 'WK_Filmtabs_Widget' ) ? array( 'items' => WK_Filmtabs_Widget::default_items() ) : array() ),
 					$conv['spotlight'],
 					self::film( 'story', __( 'Our story · Independent since 1971', 'wulf-kit' ), __( 'It started with a *suitcase of gems.*', 'wulf-kit' ), __( 'In 1971 Tom Moriarty traded his tool belt for a suitcase of fine gems. Today Cullen Wulf, a GIA-certified jeweler, carries on the same promise from our showroom on Broadway in Crown Point: honest advice, and never a rushed decision.', 'wulf-kit' ), array( 'side' => 'left', 'anchor' => 'story', 'b2_text' => __( 'Read our story', 'wulf-kit' ), 'b2_link' => self::link( 'about-us' ), 'watch_text' => __( 'Watch our story', 'wulf-kit' ) ) ),
@@ -541,7 +547,7 @@ class WK_Pages {
 						),
 					) ),
 					array( 'story', array() ),
-					self::split( __( 'Concierge service', 'wulf-kit' ), __( 'We come to *you*.', 'wulf-kit' ), '<p>' . __( 'Our concierge service lets our jewelers come out to see you in person and make the most of your valuable time.', 'wulf-kit' ) . '</p><p>' . __( 'Whether you\'re celebrating an engagement, anniversary or birthday, or you just want the convenience of browsing quality jewelry from home, let us take care of you.', 'wulf-kit' ) . '</p>', array( 'image' => self::img( 'cullen-desk.webp' ), 'tone' => 'ivory', 'b1_text' => __( 'Ask about concierge service', 'wulf-kit' ), 'b1_link' => array( 'url' => '#visit' ) ) ),
+					self::split( __( 'Concierge service', 'wulf-kit' ), __( 'We come to *you*.', 'wulf-kit' ), '<p>' . __( 'Our concierge service lets our jewelers come out to see you in person and make the most of your valuable time.', 'wulf-kit' ) . '</p><p>' . __( 'Whether you\'re celebrating an engagement, anniversary or birthday, or you just want the convenience of browsing quality jewelry from home, let us take care of you.', 'wulf-kit' ) . '</p>', array( 'image' => self::img( 'cullen-store.webp' ), 'tone' => 'ivory', 'b1_text' => __( 'Ask about concierge service', 'wulf-kit' ), 'b1_link' => array( 'url' => '#visit' ) ) ),
 					array( 'values', array( 'image' => self::img( 'wear-ring.webp' ) ) ),
 					self::split( __( 'Indiana gold & diamond buyer', 'wulf-kit' ), __( 'Fair, honest offers for what you no longer wear.', 'wulf-kit' ), '<p>' . __( 'Over time we have become a premium buyer of gold, silver, diamonds and more for Indiana and beyond. We give fair and honest appraisals to help you get the best deal possible on your pieces.', 'wulf-kit' ) . '</p><p>' . __( 'Whether you\'re looking to sell a diamond engagement ring or unwanted gold and silver, Wulf Diamond is Northwest Indiana\'s trusted gold and diamond buyer.', 'wulf-kit' ) . '</p>', array( 'image' => self::img( 'rings-tray.webp' ), 'side' => 'left', 'rule' => 'yes', 'b1_text' => __( 'Sell gold & silver', 'wulf-kit' ), 'b1_link' => self::link( 'gold-silver-platinum' ), 'b2_text' => __( 'Sell a diamond', 'wulf-kit' ), 'b2_link' => self::link( 'diamond-buyers' ) ) ),
 					self::film( 'custom', __( 'Custom jewelry', 'wulf-kit' ), __( 'Inspired by *your* design.', 'wulf-kit' ), __( 'Beyond engagement rings and wedding bands, we create custom jewelry inspired by your design: drawn in 3D with you, made in wax, cast in your metal and set.', 'wulf-kit' ), array( 'b1_text' => __( 'See the custom process', 'wulf-kit' ), 'b1_link' => self::link( 'custom-jewelry' ), 'b1_topic' => '' ) ),

@@ -1,8 +1,9 @@
 <?php
 /**
  * Design sets: the whole site in one look, switched in one go. A set is a homepage from the page
- * library plus the look and corners that every other page, the header and the footer follow:
- * Night (Home (conversion), rounded corners), Daylight (Home (daylight), square corners) and
+ * library plus the look, corners and banner frames that every other page, the header and the footer
+ * follow: Brand film (Home (brand film), Daylight with cut corners, banner pictures in the films'
+ * case), Night (Home (conversion), rounded corners), Daylight (Home (daylight), square corners) and
  * Daylight with cut corners. Admins can preview a set on the real site first (only they see it),
  * then make it live, keeping the homepage it replaces as a draft or moving it to the trash.
  *
@@ -37,15 +38,25 @@ class WK_Sets {
 		add_submenu_page( 'wulf-kit', __( 'Design sets', 'wulf-kit' ), __( 'Design sets', 'wulf-kit' ), 'manage_options', 'wulf-kit-sets', array( __CLASS__, 'page' ) );
 	}
 
-	/** The sets: key => title, homepage (page library key), look, corners, short name, what it is. */
+	/** The sets: key => title, homepage (page library key), look, corners, banner frames, short name, what it is. */
 	public static function all() {
 		return array(
+			'film'    => array(
+				'title'   => __( 'Brand film', 'wulf-kit' ),
+				'short'   => __( 'Brand film', 'wulf-kit' ),
+				'home'    => 'home-film',
+				'look'    => 'day',
+				'corners' => 'cut',
+				'frames'  => 'edge',
+				'desc'    => __( 'Daylight with cut corners, told with your films. Home (brand film) is the homepage: real pieces turning in the light in a dark case with a fine metal edge, what customers say and the ring style quiz. Every other page follows, its banner picture in the same case with the same metal edge.', 'wulf-kit' ),
+			),
 			'night'   => array(
 				'title'   => __( 'Night', 'wulf-kit' ),
 				'short'   => __( 'Night', 'wulf-kit' ),
 				'home'    => 'home-conversion',
 				'look'    => 'night',
 				'corners' => 'auto',
+				'frames'  => 'case',
 				'desc'    => __( 'The look the site was designed in: a dark header, hero and footer, gold buttons and rounded corners. Home (conversion) is the homepage, and every other page keeps its own design.', 'wulf-kit' ),
 			),
 			'day'     => array(
@@ -54,6 +65,7 @@ class WK_Sets {
 				'home'    => 'home-daylight',
 				'look'    => 'day',
 				'corners' => 'auto',
+				'frames'  => 'case',
 				'desc'    => __( 'Warm paper and white instead of the dark header, hero and footer, ink buttons, gold kept for small accents, and square corners. Home (daylight) is the homepage, its headline centred above a display case, and every other page follows in Daylight.', 'wulf-kit' ),
 			),
 			'day-cut' => array(
@@ -62,16 +74,20 @@ class WK_Sets {
 				'home'    => 'home-daylight',
 				'look'    => 'day',
 				'corners' => 'cut',
+				'frames'  => 'case',
 				'desc'    => __( 'Daylight with the corners of buttons, cards, fields and photos cut away like a step-cut diamond. Home (daylight) is the homepage, and every other page follows.', 'wulf-kit' ),
 			),
 		);
 	}
 
-	/** Which set a look and corners make ('' for a mix that isn't one of the sets). */
-	public static function set_for( $look, $corners ) {
+	/** Which set a look, corners and banner frames make ('' for a mix that isn't one of the sets). */
+	public static function set_for( $look, $corners, $frames = 'case' ) {
 		$corners = in_array( $corners, array( 'round', 'square', 'cut' ), true ) ? $corners : 'auto';
 		if ( 'day' !== $look ) {
-			return in_array( $corners, array( 'auto', 'round' ), true ) ? 'night' : '';
+			return in_array( $corners, array( 'auto', 'round' ), true ) ? 'night' : ''; // Frames show by day only.
+		}
+		if ( 'edge' === $frames ) {
+			return 'cut' === $corners ? 'film' : '';
 		}
 		if ( 'cut' === $corners ) {
 			return 'day-cut';
@@ -79,19 +95,19 @@ class WK_Sets {
 		return in_array( $corners, array( 'auto', 'square' ), true ) ? 'day' : '';
 	}
 
-	/** The set visitors see now, from Wulf Kit › Settings ('' when its look and corners were mixed by hand). */
+	/** The set visitors see now, from Wulf Kit › Settings ('' when its look, corners and frames were mixed by hand). */
 	public static function live() {
-		return self::set_for( (string) WK_Settings::get( 'look' ), (string) WK_Settings::get( 'corners' ) );
+		return self::set_for( (string) WK_Settings::get( 'look' ), (string) WK_Settings::get( 'corners' ), (string) WK_Settings::get( 'frames' ) );
 	}
 
-	/** The site's look and corners: the settings, or the set this admin is previewing. */
+	/** The site's look, corners and banner frames: the settings, or the set this admin is previewing. */
 	public static function site_look() {
 		$set = self::preview();
 		if ( $set ) {
 			$s = self::all()[ $set ];
-			return array( 'look' => $s['look'], 'corners' => $s['corners'] );
+			return array( 'look' => $s['look'], 'corners' => $s['corners'], 'frames' => $s['frames'] );
 		}
-		return array( 'look' => (string) WK_Settings::get( 'look' ), 'corners' => (string) WK_Settings::get( 'corners' ) );
+		return array( 'look' => (string) WK_Settings::get( 'look' ), 'corners' => (string) WK_Settings::get( 'corners' ), 'frames' => (string) WK_Settings::get( 'frames' ) );
 	}
 
 	/* ================================================================
@@ -287,11 +303,12 @@ class WK_Sets {
 
 	/**
 	 * Put a set live: its homepage becomes the site's homepage (built first if needed), the other
-	 * homepage versions are unpublished, trashed or left alone, and Wulf Kit › Settings › Look and
-	 * Corners change, so every page, the header and the footer follow.
+	 * homepage versions are unpublished, trashed or left alone, and Wulf Kit › Settings › Look, Corners
+	 * and Banner pictures change, so every page, the header and the footer follow.
 	 *
 	 * @param string $set Set key.
 	 * @param array  $o   pages: keep (as they are) | missing (build what's missing, put every page live) | fresh (rebuild all);
+	 *                    home: keep | fresh (rebuild the set's own homepage, when built, with the library's newest sections);
 	 *                    others: draft | trash | keep (the other homepage versions).
 	 * @return array|false Report.
 	 */
@@ -301,7 +318,7 @@ class WK_Sets {
 			return false;
 		}
 		$s   = $sets[ $set ];
-		$o   = wp_parse_args( $o, array( 'pages' => 'keep', 'others' => 'draft' ) );
+		$o   = wp_parse_args( $o, array( 'pages' => 'keep', 'others' => 'draft', 'home' => 'keep' ) );
 		$r   = array( 'set' => $set, 'prev' => self::live(), 'built' => array(), 'fresh' => array(), 'live' => array(), 'others' => array(), 'others_to' => $o['others'], 'home' => 0 );
 		$was = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
 		if ( function_exists( 'set_time_limit' ) ) {
@@ -319,7 +336,7 @@ class WK_Sets {
 		}
 		foreach ( $keys as $key ) {
 			$have = WK_Pages::built( true )[ $key ] ?? 0;
-			if ( $have && 'fresh' === $o['pages'] ) {
+			if ( $have && ( 'fresh' === $o['pages'] || ( $key === $s['home'] && 'fresh' === $o['home'] ) ) ) {
 				if ( ! WK_Templates::build_page( $key, 'draft' ) ) {
 					continue;
 				}
@@ -366,11 +383,12 @@ class WK_Sets {
 		// 3. The Wulf header and footer on every page, when they aren't set up yet.
 		WK_Templates::run_selected( array( 'keys' => array(), 'sitewide' => true, 'menu' => false ) );
 
-		// 4. The look and corners every page follows.
+		// 4. The look, corners and banner frames every page follows.
 		$opt            = get_option( WK_Settings::OPTION, array() );
 		$opt            = wp_parse_args( is_array( $opt ) ? $opt : array(), WK_Settings::defaults() );
 		$opt['look']    = $s['look'];
 		$opt['corners'] = $s['corners'];
+		$opt['frames']  = $s['frames'];
 		update_option( WK_Settings::OPTION, $opt );
 		WK_Settings::flush();
 		WK_Pages::built( true );
@@ -413,6 +431,7 @@ class WK_Sets {
 			array(
 				'pages'  => in_array( $pages, array( 'keep', 'missing', 'fresh' ), true ) ? $pages : 'keep',
 				'others' => in_array( $others, array( 'draft', 'trash', 'keep' ), true ) ? $others : 'draft',
+				'home'   => empty( $_POST['home_fresh'] ) ? 'keep' : 'fresh',
 			)
 		);
 		if ( $r ) {
@@ -599,6 +618,9 @@ class WK_Sets {
 						</label><br>
 						<label><input type="radio" name="pages" value="fresh"> <?php esc_html_e( 'Rebuild every page fresh from the library and put them live, to start over. Your current copies move to the trash.', 'wulf-kit' ); ?></label>
 					</p>
+					<p><strong><?php esc_html_e( 'Its homepage', 'wulf-kit' ); ?></strong><br>
+						<label><input type="checkbox" name="home_fresh" value="1"> <?php esc_html_e( 'Rebuild it fresh from the page library first, with the newest version of its sections (after a Wulf Kit update, for example). Your current copy, and your edits in it, move to the trash. Unticked, your copy stays as it is; a homepage not built yet is built either way.', 'wulf-kit' ); ?></label>
+					</p>
 					<p><strong><?php esc_html_e( 'Your other homepage versions', 'wulf-kit' ); ?></strong> <span class="wk-others"><?php echo esc_html( $others[ $pick ] ? implode( ', ', $others[ $pick ] ) : __( 'none', 'wulf-kit' ) ); ?></span><br>
 						<label><input type="radio" name="others" value="draft" checked> <?php esc_html_e( 'Unpublish them and keep them as drafts, so you can switch back any time (recommended)', 'wulf-kit' ); ?></label><br>
 						<label><input type="radio" name="others" value="trash"> <?php esc_html_e( 'Move them to the trash', 'wulf-kit' ); ?></label><br>
@@ -651,9 +673,10 @@ class WK_Sets {
 			pick( form.querySelector( '.wk-card.is-picked' ) || cards[0] );
 			form.addEventListener( 'submit', function ( e ) {
 				var card = form.querySelector( '.wk-card.is-picked' ), trash = form.querySelector( 'input[name="others"][value="trash"]' ).checked;
-				var fresh = form.querySelector( 'input[name="pages"][value="fresh"]' ).checked;
+				var fresh = form.querySelector( 'input[name="pages"][value="fresh"]' ).checked, home = form.querySelector( 'input[name="home_fresh"]' ).checked;
 				var msg = '<?php echo esc_js( __( 'Make %s live now? Visitors will see it straight away.', 'wulf-kit' ) ); ?>'.replace( '%s', card.dataset.title );
 				if ( fresh ) msg += '\n\n<?php echo esc_js( __( 'Every page is rebuilt fresh: your current copies, and your edits in them, move to the trash.', 'wulf-kit' ) ); ?>';
+				else if ( home ) msg += '\n\n<?php echo esc_js( __( 'Its homepage is rebuilt fresh: your current copy, and your edits in it, move to the trash.', 'wulf-kit' ) ); ?>';
 				if ( trash ) msg += '\n\n<?php echo esc_js( __( 'Your other homepage versions move to the trash.', 'wulf-kit' ) ); ?>';
 				if ( ! window.confirm( msg ) ) e.preventDefault();
 			} );

@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.30.0
+Stable tag: 1.31.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -84,6 +84,12 @@ Rebuilding a page that's already built makes a fresh copy; your edited copy is n
 The Single Product layout page is the design for every product page: after building it, choose it
 in Settings > OM Catalog > Product Page Layout.
 
+Cullen's photo: the kit shows Cullen with the showroom and its WULF sign behind him (About, "A
+different kind of jeweler", Free Consultation). To use another photo of him everywhere at once,
+upload it to the Media Library and paste its link in Wulf Kit > Settings > Photo of Cullen; a section
+with its own photo chosen in Elementor keeps it. Pages built before 1.31 that showed the photo at his
+desk show the showroom photo by themselves.
+
 The header and footer are saved under Templates > Saved Templates as "Wulf · Header" and
 "Wulf · Footer", and appear on every page. Change which templates are used (or turn them off)
 in Wulf Kit > Settings. The menu is a normal WordPress menu under Appearance > Menus.
@@ -109,12 +115,16 @@ phones the Visit section has no map, and "Get directions" opens Google Maps.
 Wulf Kit > Design sets switches the whole site in one go. A set is a homepage plus the look that
 every other page, the header, the footer and the shop follow:
 
+* Brand film: Home (brand film) as the homepage (real pieces turning in the light in a dark case
+  with a fine metal edge, what customers say, the ring style quiz and the film in five chapters), in
+  Daylight with cut corners. Every page banner holds its picture in the same case as the films, with
+  the same fine edge of white, yellow and rose gold (Settings > Banner pictures > Film case).
 * Night: Home (conversion) as the homepage; the dark header, hero and footer, gold buttons and
   rounded corners. Every other page keeps its own design.
 * Daylight: Home (daylight) as the homepage; warm paper and white, ink buttons, square corners, and
   every other page in Daylight too.
 * Daylight, cut corners: the same, with the corners of buttons, cards, fields and photos cut away
-  like a step-cut diamond.
+  like a step-cut diamond, and step-cut lines around the banner pictures.
 
 "Preview on your site" shows a set on the real site, on every page, to you only (you need to be
 logged in as an administrator); a small bar at the bottom switches between the sets, makes the one
@@ -127,12 +137,15 @@ Choose a set, then "Make this set live":
   or also build the pages that aren't built yet and put every library page live, or rebuild every
   page fresh from the library (your current copies go to the trash). A page from your old site at the
   same address goes to the trash when the library page takes its place.
+* Its homepage: tick "Rebuild it fresh from the page library first" to replace your copy of the
+  set's homepage with the newest version of its sections, after a Wulf Kit update for example (your
+  copy, and your edits in it, go to the trash). Unticked, your copy stays as it is.
 * Your other homepage versions (the homepage being replaced, and any other homepage from the library
   that's published): unpublish them and keep them as drafts (so you can switch back in one click),
   move them to the trash, or leave them as they are.
 
 The set's homepage is built first if it isn't yet, and the Wulf header and footer are set up if they
-aren't. Look and Corners in Wulf Kit > Settings change to match the set. After the switch, "Switch
+aren't. Look, Corners and Banner pictures in Wulf Kit > Settings change to match the set. After the switch, "Switch
 back" makes the previous set live again. Nothing is deleted for good: Pages > Trash keeps pages for
 30 days. Page caches from WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, SiteGround, WP Fastest
 Cache and Breeze are cleared for you; clear any other cache yourself.
@@ -191,8 +204,10 @@ corners), the title on the left and its intro on the right, and the words you pu
 in gold italics. The three-gold line stays under the hero headline and the story chapter only. With
 cut corners, only frames, pictures and the main buttons are cut; options, chips and tabs stay square.
 
-Page banners in Daylight hold their picture in the same case as the homepage piece (corner marks or
-step-cut lines). Engagement rings and the shop pages (wedding bands, rings, earrings, necklaces,
+Page banners in Daylight hold their picture in a case, chosen in Settings > Banner pictures: Display
+case (fine gold corner marks with square corners, three step-cut lines around it with cut corners, as
+around the piece of Home (daylight)) or Film case (the fine edge of white, yellow and rose gold around
+the films of Home (brand film), following the corners, with nothing around it). Engagement rings and the shop pages (wedding bands, rings, earrings, necklaces,
 pendants, bracelets) show a piece from the line, turning where there's a 360° video (Page banner >
 Picture > "Turning video"). Their "Show it in" is "The Daylight look only", so in Night the banners
 stay text only, as before.
@@ -508,20 +523,28 @@ Speed and devices:
 Your two films ("Wulf Diamond Jewelers", 1:15, and "The Suitcase", 0:39) are cut into short silent
 parts that come with the kit: highlights (a diamond, four ring styles, fine jewelry), the eight
 shapes, ring styles, fine jewelry, the ring builder, custom design (design, wax, cast, set) and
-The Suitcase's story since 1971. Each part comes in two copies (a smaller AV1 one for Chrome, Edge,
-Firefox and newer Apple devices, and an H.264 one that plays everywhere) with a still picture.
+The Suitcase's story since 1971. One more part, Fine jewelry (18 s), shows real pieces from the
+catalog turning in the light, cut out onto black from Overnight Mountings' own photos and 360° turns:
+a yellow gold solitaire engagement ring, a diamond tennis bracelet, a rose gold double halo pendant,
+halo stud earrings and a white gold halo engagement ring, each fading through the dark into the next.
+Each part comes in two copies (a smaller AV1 one for Chrome, Edge, Firefox and newer Apple devices,
+and an H.264 one that plays everywhere) with a still picture.
 
 Where they are used:
 
-* Home (brand film): the highlights beside the headline as the first screen, the film in five
-  chapters, and The Suitcase beside your story with its years lighting up as it plays.
+* Home (brand film): Fine jewelry beside the headline as the first screen, what customers say and
+  the ring style quiz after "What brings you in?", the film in five chapters, and The Suitcase
+  beside your story with its years lighting up as it plays.
 * About: The Suitcase is the first screen; the custom section plays design, wax, cast and set.
 * Custom Jewelry: the four steps as a film right under the banner.
 * Diamond Jewelry: the eight shapes before the 4Cs.
 * Engagement Rings: the ring builder film after the catalog.
 
 Pages you already built keep their design: build a fresh copy in Wulf Kit > Pages & templates to
-get the film sections, compare, then "Go live".
+get the film sections, compare, then "Go live". A Home (brand film) built before 1.31 keeps the
+highlights as its first screen and has no reviews or quiz: rebuild it fresh (Design sets: tick
+"Rebuild it fresh" when you make Brand film live), or in Elementor choose Film > Which part > "Fine
+jewelry" in its first section.
 
 The full films with sound play from your Media Library, so the plugin stays light: upload the two
 MP4 files once (Media > Add New), then choose them in Wulf Kit > Settings > Brand films. Until a film
@@ -567,6 +590,23 @@ AI assistant still wins: Look > Button icon (Your brand mark, Sparkle or Your lo
 The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
 
 == Changelog ==
+
+= 1.31.0 =
+* Home (brand film) is the site's design: a new design set, Brand film, makes it the homepage in
+  Daylight with cut corners, and every page banner holds its picture in the same case as the films
+  (Wulf Kit > Design sets).
+* New setting: Wulf Kit > Settings > Banner pictures. Display case (corner marks or step-cut lines,
+  as before) or Film case (the films' fine edge of white, yellow and rose gold, following the corners).
+* Home (brand film)'s first screen plays Fine jewelry, a new 18-second film of real pieces turning in
+  the light: a solitaire engagement ring, a tennis bracelet, a halo pendant, halo stud earrings and a
+  halo engagement ring. The still picture stays until the film is fully in.
+* Home (brand film) adds what customers say and the ring style quiz after "What brings you in?".
+* Cullen's photo is the one with the showroom and its WULF sign behind him ("A different kind of
+  jeweler", "We come to you"), cropped from the top so a wide frame never cuts his head. Pages built
+  earlier change by themselves. New setting: Settings > Photo of Cullen, to use another photo of him
+  everywhere at once.
+* Make a set live can rebuild the set's homepage fresh first, so it gets the newest sections without
+  rebuilding every page.
 
 = 1.30.0 =
 * "Ask our jeweler" (OM Catalog 1.50) wears the Wulf brand: the logo's diamond W instead of the
