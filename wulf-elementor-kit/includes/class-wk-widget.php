@@ -511,6 +511,81 @@ abstract class WK_Widget extends Widget_Base {
 	}
 
 	/* ================================================================
+	 * The showcase: pieces turning in a white case, one at a time, on a first screen
+	 * (Hero, and Brand film with "Catalog pieces"). The script (INIT.hero) plays them in turn.
+	 * ============================================================== */
+
+	/** The rows that have something to show, each with its link text. */
+	protected function showcase_items( $rows ) {
+		$items = array();
+		foreach ( (array) $rows as $it ) {
+			$p = $this->product_data( $it );
+			if ( $p['media'] ) {
+				$p['cta'] = (string) ( $it['cta'] ?? '' );
+				$items[]  = $p;
+			}
+		}
+		return $items;
+	}
+
+	/**
+	 * The first piece's still is what the first screen shows while its film waits for the page to load:
+	 * fetched first, ahead of everything else.
+	 */
+	protected function first_still( $items ) {
+		$p = $items[0] ?? null;
+		$m = $p ? ( $p['media'][ $p['m'] ] ?? array() ) : array();
+		$u = ! empty( $m['v'] ) && ! empty( $m['poster'] ) ? $m['poster'] : '';
+		return $u ? '<link rel="preload" as="image" href="' . esc_url( $u ) . '" fetchpriority="high">' : '';
+	}
+
+	/** Each piece in its 360° video (or its photo), the first one showing. */
+	protected function showcase_stage( $items ) {
+		$out = '<div class="sc-stage">';
+		foreach ( $items as $i => $p ) {
+			$m = $p['media'][ $p['m'] ];
+			if ( $m['v'] ) {
+				// Every film waits for the script: the first starts once the page has loaded (its still shows
+				// meanwhile), and only where the showcase shows (phones with the small ring skip it).
+				$src  = ' data-src="' . esc_url( $m['v'] ) . '" preload="none"' . ( 0 === $i ? ' data-first' : '' );
+				$out .= '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><video muted loop playsinline' . $src . ( $m['poster'] ? ' poster="' . esc_url( $m['poster'] ) . '"' : '' ) . ' aria-label="' . esc_attr( $p['n'] ) . '"></video></figure>';
+			} else {
+				$out .= '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><img src="' . esc_url( $m['poster'] ? $m['poster'] : $p['img'] ) . '" alt="' . esc_attr( $p['n'] ) . '"></figure>';
+			}
+		}
+		return $out . '</div>';
+	}
+
+	/** A small round button for each piece (none for a single piece). */
+	protected function showcase_thumbs( $items ) {
+		if ( count( $items ) < 2 ) {
+			return '';
+		}
+		// data-om-ai-lift: the "Ask our jeweller" button (OM Catalog) floats above these instead of covering one.
+		$out = '<div class="sc-thumbs" role="group" aria-label="' . esc_attr__( 'Featured pieces', 'wulf-kit' ) . '" data-om-ai-lift>';
+		foreach ( $items as $i => $p ) {
+			$th = $p['media'][ $p['m'] ]['poster'] ? $p['media'][ $p['m'] ]['poster'] : $p['img'];
+			/* translators: %s: piece name */
+			$out .= '<button type="button" aria-pressed="' . ( $i ? 'false' : 'true' ) . '" aria-label="' . esc_attr( sprintf( __( 'Show the %s', 'wulf-kit' ), $p['n'] ) ) . '"><img src="' . esc_url( $th ) . '" alt=""></button>';
+		}
+		return $out . '</div>';
+	}
+
+	/** The piece's name, metal, price and link (also rebuilt by the script when the piece changes). */
+	public static function piece_caption( $p, $price ) {
+		$names = array( 'white' => __( '14K white gold', 'wulf-kit' ), 'yellow' => __( '14K yellow gold', 'wulf-kit' ), 'rose' => __( '14K rose gold', 'wulf-kit' ) );
+		$out   = '<span><b>' . esc_html( $p['n'] ) . '</b>';
+		if ( $price ) {
+			$out .= '<span class="sc-meta"><span class="sc-sep"> · </span>' . esc_html( $names[ $p['m'] ] ?? '' ) . ( $p['p'] ? ' · ' . esc_html__( 'From', 'wulf-kit' ) . ' ' . esc_html( $p['p'] ) : '' ) . '</span>';
+		}
+		$out .= '</span>';
+		if ( $p['u'] && $p['cta'] ) {
+			$out .= '<a href="' . esc_url( $p['u'] ) . '"' . ( $p['ext'] ? ' target="_blank" rel="noopener"' : '' ) . '>' . esc_html( $p['cta'] ) . ' ' . WK_Icons::svg( 'arr' ) . '</a>';
+		}
+		return $out;
+	}
+
+	/* ================================================================
 	 * Render helpers
 	 * ============================================================== */
 

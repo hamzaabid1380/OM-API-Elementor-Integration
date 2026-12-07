@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.32.0
+Stable tag: 1.33.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -48,7 +48,9 @@ and every page of wulfdiamondjewelers.com as a ready-made template you can pick 
 * Brand film: a part of your films "Wulf Diamond Jewelers" and "The Suitcase" (or your own video)
   playing silently as the first screen of a page or beside a heading. The moments under it (the
   shapes, the steps, the years) light up as they play and jump there when chosen; "Watch the film"
-  plays the whole film with sound in a window on the page
+  plays the whole film with sound in a window on the page. As the first screen it can show real
+  catalog pieces beside the words instead, each turning in its 360° video in a white case (Film >
+  Beside the words)
 * Film chapters: the brand film as tabs (shapes, ring styles, the ring builder, custom design, fine
   jewelry); each chapter plays beside its own words and next step, then the next one follows
 
@@ -115,11 +117,11 @@ phones the Visit section has no map, and "Get directions" opens Google Maps.
 Wulf Kit > Design sets switches the whole site in one go. A set is a homepage plus the look that
 every other page, the header, the footer and the shop follow:
 
-* Brand film: Home (brand film) as the homepage (real pieces turning in the light in a dark case
-  with a fine metal edge, what customers say, the ring style quiz and the film in five chapters), in
-  Daylight with cut corners and a black header (the header bar and the top strip above it). Every page
-  banner holds its picture in the same case as the films, with the same fine edge of white, yellow and
-  rose gold (Settings > Banner pictures > Film case).
+* Brand film: Home (brand film) as the homepage (real catalog pieces turning in their 360° videos in
+  a white case with a fine metal edge, what customers say, the ring style quiz and the film in five
+  chapters), in Daylight with cut corners and a black header (the header bar and the top strip above
+  it). Every page banner holds its picture in the same case as the films, with the same fine edge of
+  white, yellow and rose gold (Settings > Banner pictures > Film case).
 * Night: Home (conversion) as the homepage; the dark header, hero and footer, gold buttons and
   rounded corners. Every other page keeps its own design.
 * Daylight: Home (daylight) as the homepage; warm paper and white, a white header, ink buttons,
@@ -547,9 +549,10 @@ and an H.264 one that plays everywhere) with a still picture.
 
 Where they are used:
 
-* Home (brand film): Fine jewelry beside the headline as the first screen, what customers say and
-  the ring style quiz after "What brings you in?", the film in five chapters, and The Suitcase
-  beside your story with its years lighting up as it plays.
+* Home (brand film): real catalog pieces beside the headline as the first screen (each turning in
+  its 360° video, with "Watch our film" by the main button), what customers say and the ring style
+  quiz after "What brings you in?", the film in five chapters, and The Suitcase beside your story
+  with its years lighting up as it plays.
 * About: The Suitcase is the first screen; the custom section plays design, wax, cast and set.
 * Custom Jewelry: the four steps as a film right under the banner.
 * Diamond Jewelry: the eight shapes before the 4Cs.
@@ -557,9 +560,10 @@ Where they are used:
 
 Pages you already built keep their design: build a fresh copy in Wulf Kit > Pages & templates to
 get the film sections, compare, then "Go live". A Home (brand film) built before 1.31 keeps the
-highlights as its first screen and has no reviews or quiz: rebuild it fresh (Design sets: tick
-"Rebuild it fresh" when you make Brand film live), or in Elementor choose Film > Which part > "Fine
-jewelry" in its first section.
+highlights as its first screen and has no reviews or quiz; one built before 1.33 plays the Fine
+jewelry film there instead of the catalog pieces. Rebuild it fresh (Design sets: tick "Rebuild it
+fresh" when you make Brand film live), or in Elementor set its first section's Film > Beside the
+words to "Catalog pieces turning".
 
 The full films with sound play from your Media Library, so the plugin stays light: upload the two
 MP4 files once (Media > Add New), then choose them in Wulf Kit > Settings > Brand films. Until a film
@@ -605,6 +609,25 @@ AI assistant still wins: Look > Button icon (Your brand mark, Sparkle or Your lo
 The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
 
 == Changelog ==
+
+= 1.33.0 =
+* Home (brand film)'s first screen shows real catalog pieces beside the headline, as Home
+  (conversion) does: one at a time in a white case with the films' fine metal edge and cut corners,
+  each turning in its own 360° video, with its name, metal, price and a link to it, and a small
+  button for each. The pieces: the Oval Hidden Halo engagement ring (yellow gold), the 4-Prong Tennis
+  Bracelet, the Floral Halo stud earrings, the Halo Pendant (rose gold) and the Round 4-Prong
+  Solitaire engagement ring. Overnight Mountings has no 360° videos for bracelets and pendants, so
+  those two show their catalog photos (drifting in slowly) and no price. "Watch our film" now
+  follows the main button.
+* Brand film widget: Film > Beside the words > "Catalog pieces turning (their 360° videos)" for any
+  first screen, with the pieces chosen under Pieces (an OM style number, or your own photos and
+  videos), how often the next one comes, metal and price, the light sweep and the tilt. The case
+  takes 54% of the width (Style > Film share of the width changes it).
+* In Daylight the showcase's small buttons show their piece on the paper tone of the button, not on
+  a white square.
+* A Home (brand film) built earlier keeps its film: rebuild it fresh (Design sets: tick "Rebuild it
+  fresh" when you make Brand film live), or in Elementor set its first section's Film > Beside the
+  words to "Catalog pieces turning".
 
 = 1.32.0 =
 * Black header: in the Brand film design the header bar and the top strip above it stay black, with

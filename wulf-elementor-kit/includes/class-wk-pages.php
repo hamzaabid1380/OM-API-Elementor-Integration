@@ -37,7 +37,7 @@ class WK_Pages {
 			'home-conversion'             => array( __( 'Home (conversion)', 'wulf-kit' ), 'home-conversion', 'main', __( 'The homepage built to turn visitors into booked visits: one clear promise, a booking bar right under it, "What brings you in?" choices that each lead somewhere, a ring style quiz that ends in three matching rings, the 360° spotlight and favorites, why Wulf, how a visit works, the ring designer, common questions, and booking. Each section is a showcase with one clear next step, and every "Book" button opens the booking popup.', 'wulf-kit' ) ),
 			'home-daylight'               => array( __( 'Home (daylight)', 'wulf-kit' ), 'home-daylight', 'main', __( 'The conversion homepage in the Daylight look, told as one story in seven sections: warm paper and white, ink buttons, gold kept for small accents. The first screen is a display case: the headline above, the turning piece large in the middle, the words and buttons on its left, the piece\'s name and the other pieces on its right, and the booking bar resting on its edge (phones: one tap per topic). Then "What brings you in?", what customers say (your reviews plugin\'s widget when one is set in Wulf Kit › Settings), the ring style quiz, "Since 1971" (The Suitcase beside your story, signed by Cullen: the one dark chapter), how a visit works, and booking with the map. "Design your ring" goes to the ring builder; the common questions live on the Free Consultation page. Square corners get fine gold corner marks on the case; cut corners, step-cut lines around it. Wulf Kit › Settings › Corners, or this page\'s own setting in Elementor (the cog › Wulf look).', 'wulf-kit' ) ),
 			'home-cinematic'              => array( __( 'Home (cinematic)', 'wulf-kit' ), 'home-cinematic', 'main', __( 'The conversion homepage told as a 3D film: a ring and a real-looking diamond, drawn live in the browser, build themselves as visitors scroll. The film comes in three parts between the conversion sections (the opening with the booking buttons, the shapes and metals, the hidden details and your story since 1971), with the booking bar, "What brings you in?", the ring style quiz, favorites, why Wulf, how a visit works, the ring designer, questions and booking in between. Phones get a lighter version, and a still picture shows wherever 3D cannot run.', 'wulf-kit' ) ),
-			'home-film'                   => array( __( 'Home (brand film)', 'wulf-kit' ), 'home-film', 'main', __( 'The homepage told with your films. The first screen plays real pieces turning in the light (engagement rings, a tennis bracelet, a halo pendant, halo studs) beside the headline, with "Watch our film" (with sound). Then the booking bar, "What brings you in?", what customers say, the ring style quiz, the film in five chapters (shapes, ring styles, the ring builder, custom design and fine jewelry, each with its next step), the 360° favorites, The Suitcase beside your story since 1971 with its years lighting up as it plays, why Wulf, questions and booking.', 'wulf-kit' ) ),
+			'home-film'                   => array( __( 'Home (brand film)', 'wulf-kit' ), 'home-film', 'main', __( 'The homepage told with your films. The first screen shows real catalog pieces beside the headline, one at a time in a white case: engagement rings and halo studs turning in their 360° videos, a tennis bracelet and a halo pendant in their photos, each with its name, metal, price and link, and a small button for each. "Watch our film" (with sound) follows the main button. Then the booking bar, "What brings you in?", what customers say, the ring style quiz, the film in five chapters (shapes, ring styles, the ring builder, custom design and fine jewelry, each with its next step), the 360° favorites, The Suitcase beside your story since 1971 with its years lighting up as it plays, why Wulf, questions and booking.', 'wulf-kit' ) ),
 			'home-simple'                 => array( __( 'Home (simpler)', 'wulf-kit' ), 'home-simple', 'main', __( 'A calmer homepage with a few big moments: the 360° spotlight, the ring that builds itself, the ring designer and the 4Cs. Fewer boxes and labels. Build it next to Home, compare, and "Go live" with the one you like.', 'wulf-kit' ) ),
 			'about-us'                    => array( __( 'About', 'wulf-kit' ), 'about-us', 'main', __( 'Your story since 1971, Cullen, concierge service, values, reviews, visit.', 'wulf-kit' ) ),
 			'contact-us'                  => array( __( 'Free Consultation', 'wulf-kit' ), 'contact-us', 'main', __( 'Contact and booking form, map, hours, common questions.', 'wulf-kit' ) ),
@@ -473,9 +473,9 @@ class WK_Pages {
 				return $b;
 
 			case 'home-film':
-				// The conversion page, told with the films: real pieces turning in the light as the first
-				// screen, the choices, what customers say and the ring style quiz, the brand film in five
-				// chapters (each with its next step), and The Suitcase beside the story.
+				// The conversion page, told with the films: real catalog pieces turning in their 360° videos as
+				// the first screen, the choices, what customers say and the ring style quiz, the brand film in
+				// five chapters (each with its next step), and The Suitcase beside the story.
 				if ( class_exists( '\Elementor\Widget_Base' ) ) {
 					require_once WK_DIR . 'includes/class-wk-widget.php';
 					require_once WK_DIR . 'widgets/class-wk-paths.php';
@@ -499,6 +499,7 @@ class WK_Pages {
 					array( 'reel', array(
 						'clip'       => 'showcase',
 						'layout'     => 'hero',
+						'stage'      => 'pieces', // The pieces: the widget's own (WK_Reel_Widget::default_pieces()).
 						'anchor'     => 'top',
 						'eyebrow'    => __( 'Crown Point, Indiana · Since 1971', 'wulf-kit' ),
 						'title'      => __( 'From the first spark to *the final setting.*', 'wulf-kit' ),

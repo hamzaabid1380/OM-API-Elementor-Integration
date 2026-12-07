@@ -2033,6 +2033,8 @@
 	var reelAuto = function (c) { return !!c.auto && !reduce && !REEL.lowData; };
 
 	INIT.reel = function (el, c) {
+		// The first screen with catalog pieces: the Hero's showcase plays them; "Watch the film" still opens the film.
+		if (c.show) { filmButtons(el, c.film); INIT.hero(el, c.show); return; }
 		var stage = $('.reel-stage', el);
 		if (!stage) return;
 		var S = reelStage(stage, { auto: reelAuto(c), wait: !!c.hero });

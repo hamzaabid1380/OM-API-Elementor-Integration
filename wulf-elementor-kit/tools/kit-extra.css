@@ -1500,6 +1500,7 @@ body.wk-day .wk .hero-cta .btn-ghost::after { content: "\2192"; margin-left: 2px
 body.wk-day .wk .hero-media.slot { background-color: #fff; }
 body.wk-day .wk .hero-media .sc-thumbs button { border-color: transparent; background-color: var(--paper); }
 body.wk-day .wk .hero-media .sc-thumbs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+body.wk-day .wk .hero-media .sc-thumbs img { mix-blend-mode: multiply; } /* the photos' white takes the button's paper tone */
 
 /* Booking bar: a white bar resting on the hero's paper. */
 body.wk-day .wk .bkbar-sec { padding-bottom: clamp(44px, 5vw, 72px); background-color: var(--paper); }
@@ -1598,14 +1599,16 @@ body.wk-day .wk .reel:not(.reel-chapter) :is(.ft-tab:hover, .ft-tab[aria-selecte
 body.wk-day .wk .reel:not(.reel-chapter) .ft-tab[aria-selected="true"] .ft-n { color: var(--gold-ink); }
 body.wk-day .wk .reel:not(.reel-chapter) .ft-panel .h3 { color: var(--ink); }
 body.wk-day .wk .reel:not(.reel-chapter) .ft-panel p { color: var(--sub); }
-/* The case: inset from the page edge at the top of a page, beside the words further down. */
+/* The case: inset from the page edge at the top of a page, beside the words further down. Catalog pieces on the
+   first screen: a white case, the same size and with the same fine metal edge. */
 body.wk-day .wk .reel-stage { border-radius: var(--r); overflow: hidden; }
+body.wk-day .wk .reel-show { border-radius: var(--r); background-color: #fff; box-shadow: 0 34px 70px -52px rgba(15, 18, 23, .34); }
 @media (min-width: 901px) {
-	body.wk-day .wk .l-hero .reel-stage { min-height: 0; margin: clamp(28px, 3.4vw, 48px) max(var(--gut), calc((100vw - var(--max)) / 2)) clamp(28px, 3.4vw, 48px) 0; }
+	body.wk-day .wk .l-hero :is(.reel-stage, .reel-show) { min-height: 0; margin: clamp(28px, 3.4vw, 48px) max(var(--gut), calc((100vw - var(--max)) / 2)) clamp(28px, 3.4vw, 48px) 0; }
 	body.wk-day .wk .l-hero .reel-hero-cues { padding-right: max(var(--gut), calc((100vw - var(--max)) / 2)); }
 }
 @media (max-width: 900px) {
-	body.wk-day .wk .l-hero .reel-stage { margin: 14px var(--gut) 0; }
+	body.wk-day .wk .l-hero :is(.reel-stage, .reel-show) { margin: 14px var(--gut) 0; }
 	body.wk-day .wk :is(.l-split .reel-stage, .l-split.side-left .reel-stage, .l-tabs .ft-stage, .l-tabs.side-right .ft-stage) { margin-inline: 0; }
 }
 
@@ -1614,8 +1617,9 @@ body.wk-day .wk .seg { background-color: var(--tint); }
 body.wk-day .wk .tip { border-color: transparent; background-color: var(--tint); }
 body.wk-day .wk .viz { border-color: transparent; }
 
-/* A fine metal edge (white, yellow and rose gold) around the dark cases. */
-body.wk-day .wk :is(.reel-stage, .viz)::after {
+/* A fine metal edge (white, yellow and rose gold) around the dark cases, and the pieces' white case. */
+body.wk-day .wk .reel-show::after { display: block; height: auto; }
+body.wk-day .wk :is(.reel-stage, .viz, .reel-show)::after {
 	content: ""; position: absolute; inset: 0; z-index: 4; padding: 1.5px; border-radius: inherit; pointer-events: none;
 	background: linear-gradient(135deg, var(--wg), var(--yg) 50%, var(--rg));
 	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -1648,7 +1652,7 @@ body.wk-square .wk :is(.btn, .opt, .seg, .seg button, .bkpill, .status, .sc-tag,
 body.wk-square .wk .vs-media::before { border-radius: 2px !important; }
 body.wk-square .wk .steps.tl .tl-dot { border-radius: 1px; }
 
-body.wk-cut .wk :where(.btn, .bkpill, .qz-alts button, .qz-mail, .qz-card, .qz-ph .qz-pic, .qz-alt-img, .spot-cards button, .spc-img, .spot-ring, .spot-pick button, .path, .sc .path, .sc .feat .path-go, .sc .wide .path-go, .bkbar, .dr-mail, .dr-mail-open, .studio-card, .preview .main, .alts button, .tile, .card .slot, .svc, .vals li, .rev, .tip, .viz, .reel-stage, .box, .after, .tray-card, .tray-card .thumbs div, .tl-img, .vs-media img, .vs-badge, .faq-help, .st-tease, .st-tease-img, .hero.lay-center .hero-media.slot, .hero.lay-vitrine .hero-media.slot, .hero-media .sc-thumbs button, .mega-feature, .post .slot, .pgh-media, .split-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .lists.boxed > div, .bk.pop .bk-panel, .bk-ctx, .bk-sum, .toast, .actbar a:not(.ab-ic)) {
+body.wk-cut .wk :where(.btn, .bkpill, .qz-alts button, .qz-mail, .qz-card, .qz-ph .qz-pic, .qz-alt-img, .spot-cards button, .spc-img, .spot-ring, .spot-pick button, .path, .sc .path, .sc .feat .path-go, .sc .wide .path-go, .bkbar, .dr-mail, .dr-mail-open, .studio-card, .preview .main, .alts button, .tile, .card .slot, .svc, .vals li, .rev, .tip, .viz, .reel-stage, .box, .after, .tray-card, .tray-card .thumbs div, .tl-img, .vs-media img, .vs-badge, .faq-help, .st-tease, .st-tease-img, .hero.lay-center .hero-media.slot, .hero.lay-vitrine .hero-media.slot, .reel-show, .hero-media .sc-thumbs button, .mega-feature, .post .slot, .pgh-media, .split-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .lists.boxed > div, .bk.pop .bk-panel, .bk-ctx, .bk-sum, .toast, .actbar a:not(.ab-ic)) {
 	--c: calc(10px * var(--cut, 1)); border-radius: 0 !important;
 	clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
 }
@@ -1669,7 +1673,7 @@ body.wk-cut .wk .btn::before { content: ""; position: absolute; inset: calc(-1 *
 	clip-path: polygon(evenodd, var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0, calc(var(--c) + var(--bw, 1.5px) * .4142) var(--bw, 1.5px), var(--bw, 1.5px) calc(var(--c) + var(--bw, 1.5px) * .4142), var(--bw, 1.5px) calc(100% - var(--c) - var(--bw, 1.5px) * .4142), calc(var(--c) + var(--bw, 1.5px) * .4142) calc(100% - var(--bw, 1.5px)), calc(100% - var(--c) - var(--bw, 1.5px) * .4142) calc(100% - var(--bw, 1.5px)), calc(100% - var(--bw, 1.5px)) calc(100% - var(--c) - var(--bw, 1.5px) * .4142), calc(100% - var(--bw, 1.5px)) calc(var(--c) + var(--bw, 1.5px) * .4142), calc(100% - var(--c) - var(--bw, 1.5px) * .4142) var(--bw, 1.5px), calc(var(--c) + var(--bw, 1.5px) * .4142) var(--bw, 1.5px)); }
 body.wk-cut .wk :is(.spot-cards button, .vs-badge, .tray-card, .dr-mail, .dr-mail-open, .toast, .qz-alts button, .qz-mail, .bk-ctx, .bk-sum, .mega-shapes a, .card .slot, .st-tease-img) { --c: calc(12px * var(--cut, 1)); }
 body.wk-cut .wk :is(.path, .sc .path, .bkbar, .faq-help, .box, .after, .tl-img, .st-tease, .tile, .svc, .vals li, .rev, .tip, .post .slot, .lists.boxed > div, .mega-feature, .preview .main) { --c: calc(16px * var(--cut, 1)); }
-body.wk-cut .wk :is(.qz-card, .studio-card, .spot-ring, .vs-media img, .split-media, .pgh-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .bk.pop .bk-panel, .viz, .reel-stage) { --c: calc(24px * var(--cut, 1)); }
+body.wk-cut .wk :is(.qz-card, .studio-card, .spot-ring, .vs-media img, .split-media, .pgh-media, .st-photo, .cr-frame, .cta-media, .cta-card .cta-box, .bk.pop .bk-panel, .viz, .reel-stage, .reel-show) { --c: calc(24px * var(--cut, 1)); }
 body.wk-cut .wk .sc .feat .path { --c: calc(22px * var(--cut, 1)); }
 body.wk-cut .wk .hero.lay-center .hero-media.slot { --c: calc(28px * var(--cut, 1)); }
 /* The display case and the values photo: a fine metal edge that follows the cut. */
@@ -1679,8 +1683,8 @@ body.wk-cut .wk .hero.lay-center .hero-media.slot::before { --c: calc(28px * var
 body.wk-cut .wk .hero.lay-center .hero-media :is(.sc-stage, .sc-foot) { z-index: 1; }
 body.wk-cut .wk .vs-media::before { --c: calc(24px * var(--cut, 1)); inset: 16px -16px -16px 16px; border: 0; border-radius: 0; background: linear-gradient(135deg, var(--wg), var(--yg) 50%, var(--rg));
 	clip-path: polygon(evenodd, var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0, calc(var(--c) + .5px) 1.2px, 1.2px calc(var(--c) + .5px), 1.2px calc(100% - var(--c) - .5px), calc(var(--c) + .5px) calc(100% - 1.2px), calc(100% - var(--c) - .5px) calc(100% - 1.2px), calc(100% - 1.2px) calc(100% - var(--c) - .5px), calc(100% - 1.2px) calc(var(--c) + .5px), calc(100% - var(--c) - .5px) 1.2px, calc(var(--c) + .5px) 1.2px); }
-/* The dark cases (films, the 4Cs): the metal edge follows the cut. */
-body.wk-cut .wk :is(.reel-stage, .viz)::after { padding: 0; border-radius: 0; -webkit-mask: none; mask: none;
+/* The dark cases (films, the 4Cs) and the pieces' white case: the metal edge follows the cut. */
+body.wk-cut .wk :is(.reel-stage, .viz, .reel-show)::after { padding: 0; border-radius: 0; -webkit-mask: none; mask: none;
 	clip-path: polygon(evenodd, var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0, calc(var(--c) + .62px) 1.5px, 1.5px calc(var(--c) + .62px), 1.5px calc(100% - var(--c) - .62px), calc(var(--c) + .62px) calc(100% - 1.5px), calc(100% - var(--c) - .62px) calc(100% - 1.5px), calc(100% - 1.5px) calc(100% - var(--c) - .62px), calc(100% - 1.5px) calc(var(--c) + .62px), calc(100% - var(--c) - .62px) 1.5px, calc(var(--c) + .62px) 1.5px); }
 /* Chosen tiles: an ink bar along the bottom (an outline would break at the cut corners). */
 body.wk-cut .wk :is(.spot-cards button[aria-pressed="true"], .alts button[aria-pressed="true"], .spot-pick button[aria-pressed="true"], .hero-media .sc-thumbs button[aria-pressed="true"]) { box-shadow: inset 0 -2.5px 0 var(--ink); }

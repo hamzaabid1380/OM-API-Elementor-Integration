@@ -7,6 +7,9 @@
  *
  * The films are black with bright lines; their black melts into the section's dark background.
  *
+ * As the first screen, it can show real catalog pieces instead of the film: each turning in its own
+ * 360° video in a white case, as the Hero does (the same markup and script).
+ *
  * @package WulfKit
  */
 
@@ -40,39 +43,11 @@ class WK_Reel_Widget extends WK_Widget {
 
 	protected function register_controls() {
 		$this->start_controls_section( 'c_film', array( 'label' => __( 'Film', 'wulf-kit' ) ) );
-		$this->add_control( 'clip', array(
-			'label'       => __( 'Which part', 'wulf-kit' ),
-			'type'        => Controls_Manager::SELECT,
-			'default'     => 'shapes',
-			'options'     => WK_Films::clip_options(),
-			'description' => __( 'Parts of "Wulf Diamond Jewelers" (1:15) and "The Suitcase" (0:39), and Fine jewelry: real pieces turning in the light. They play silently, on a loop.', 'wulf-kit' ),
-		) );
-		$this->add_control( 'video', array(
-			'label'       => __( 'Your video', 'wulf-kit' ),
-			'type'        => Controls_Manager::MEDIA,
-			'media_types' => array( 'video' ),
-			'condition'   => array( 'clip' => 'upload' ),
-			'description' => __( 'An MP4 of 10 to 40 seconds on a black background works best. It plays silently, on a loop.', 'wulf-kit' ),
-		) );
-		$this->add_control( 'poster', array(
-			'label'       => __( 'Still picture', 'wulf-kit' ),
-			'type'        => Controls_Manager::MEDIA,
-			'default'     => array( 'url' => '' ),
-			'description' => __( 'Shown until the film plays, and instead of it for visitors whose device asks for less motion. Empty uses a frame of the film.', 'wulf-kit' ),
-		) );
-		$this->add_control( 'autoplay', array(
-			'label'        => __( 'Play on its own (silently)', 'wulf-kit' ),
-			'type'         => Controls_Manager::SWITCHER,
-			'default'      => 'yes',
-			'return_value' => 'yes',
-			'description'  => __( 'Plays while on screen and rests when scrolled away. Visitors who ask for less motion, or who save mobile data, see the still picture and a play button.', 'wulf-kit' ),
-		) );
 		$this->add_control( 'layout', array(
-			'label'     => __( 'Layout', 'wulf-kit' ),
-			'type'      => Controls_Manager::SELECT,
-			'default'   => 'split',
-			'separator' => 'before',
-			'options'   => array(
+			'label'   => __( 'Layout', 'wulf-kit' ),
+			'type'    => Controls_Manager::SELECT,
+			'default' => 'split',
+			'options' => array(
 				'split' => __( 'Beside the text', 'wulf-kit' ),
 				'hero'  => __( 'First screen of the page (with the main heading)', 'wulf-kit' ),
 			),
@@ -87,6 +62,57 @@ class WK_Reel_Widget extends WK_Widget {
 			),
 			'condition' => array( 'layout' => 'split' ),
 		) );
+		$this->add_control( 'stage', array(
+			'label'       => __( 'Beside the words', 'wulf-kit' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'film',
+			'options'     => array(
+				'film'   => __( 'The film', 'wulf-kit' ),
+				'pieces' => __( 'Catalog pieces turning (their 360° videos)', 'wulf-kit' ),
+			),
+			'condition'   => array( 'layout' => 'hero' ),
+			'description' => __( 'Catalog pieces: real pieces one at a time in a white case, each turning in its own 360° video (a piece without one shows its photo), with its name, metal, price and link, and a small button for each. Choose them under Pieces. "Watch the film" then follows the main button.', 'wulf-kit' ),
+		) );
+		// The film's own settings: hidden while the first screen shows catalog pieces instead.
+		$film = array(
+			'relation' => 'or',
+			'terms'    => array(
+				array( 'name' => 'layout', 'operator' => '!==', 'value' => 'hero' ),
+				array( 'name' => 'stage', 'operator' => '!==', 'value' => 'pieces' ),
+			),
+		);
+		$this->add_control( 'clip', array(
+			'label'       => __( 'Which part', 'wulf-kit' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'shapes',
+			'options'     => WK_Films::clip_options(),
+			'separator'   => 'before',
+			'conditions'  => $film,
+			'description' => __( 'Parts of "Wulf Diamond Jewelers" (1:15) and "The Suitcase" (0:39), and Fine jewelry: real pieces turning in the light. They play silently, on a loop.', 'wulf-kit' ),
+		) );
+		$this->add_control( 'video', array(
+			'label'       => __( 'Your video', 'wulf-kit' ),
+			'type'        => Controls_Manager::MEDIA,
+			'media_types' => array( 'video' ),
+			'condition'   => array( 'clip' => 'upload' ),
+			'conditions'  => $film,
+			'description' => __( 'An MP4 of 10 to 40 seconds on a black background works best. It plays silently, on a loop.', 'wulf-kit' ),
+		) );
+		$this->add_control( 'poster', array(
+			'label'       => __( 'Still picture', 'wulf-kit' ),
+			'type'        => Controls_Manager::MEDIA,
+			'default'     => array( 'url' => '' ),
+			'conditions'  => $film,
+			'description' => __( 'Shown until the film plays, and instead of it for visitors whose device asks for less motion. Empty uses a frame of the film.', 'wulf-kit' ),
+		) );
+		$this->add_control( 'autoplay', array(
+			'label'        => __( 'Play on its own (silently)', 'wulf-kit' ),
+			'type'         => Controls_Manager::SWITCHER,
+			'default'      => 'yes',
+			'return_value' => 'yes',
+			'conditions'   => $film,
+			'description'  => __( 'Plays while on screen and rests when scrolled away. Visitors who ask for less motion, or who save mobile data, see the still picture and a play button.', 'wulf-kit' ),
+		) );
 		$this->add_control( 'fit', array(
 			'label'       => __( 'Picture', 'wulf-kit' ),
 			'type'        => Controls_Manager::SELECT,
@@ -96,8 +122,28 @@ class WK_Reel_Widget extends WK_Widget {
 				'whole' => __( 'Whole picture', 'wulf-kit' ),
 				'fill'  => __( 'Fill the space (trims the empty sides)', 'wulf-kit' ),
 			),
+			'conditions'  => $film,
 			'description' => __( 'Automatic fills the first screen and shows the whole picture beside text. Words in the film are never cut off.', 'wulf-kit' ),
 		) );
+		$this->end_controls_section();
+
+		// The catalog pieces (first screen, "Beside the words: Catalog pieces").
+		$this->start_controls_section( 'c_pieces', array( 'label' => __( 'Pieces', 'wulf-kit' ), 'condition' => array( 'layout' => 'hero', 'stage' => 'pieces' ) ) );
+		$r = new Repeater();
+		$this->product_fields( $r );
+		$r->add_control( 'cta', array( 'label' => __( 'Link text', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'View this piece', 'wulf-kit' ) ) );
+		$this->add_control( 'pieces', array(
+			'label'       => __( 'Pieces', 'wulf-kit' ),
+			'type'        => Controls_Manager::REPEATER,
+			'fields'      => $r->get_controls(),
+			'title_field' => '{{{ name }}}',
+			'default'     => self::default_pieces(),
+			'description' => __( 'With an OM style number the photo and the 360° videos load on their own. Overnight Mountings has 360° videos for rings and earrings; for a bracelet or a pendant, turn off "Has 360° video" (its photo shows), or upload a photo under "My own uploads".', 'wulf-kit' ),
+		) );
+		$this->add_control( 'interval', array( 'label' => __( 'Next piece every (seconds)', 'wulf-kit' ), 'type' => Controls_Manager::NUMBER, 'default' => 8, 'min' => 0, 'max' => 60, 'description' => __( '0 = only when a small button is clicked.', 'wulf-kit' ) ) );
+		$this->add_control( 'show_price', array( 'label' => __( 'Show metal and price', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'return_value' => 'yes' ) );
+		$this->add_control( 'sweep', array( 'label' => __( 'Light sweep on change', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'return_value' => 'yes' ) );
+		$this->add_control( 'tilt', array( 'label' => __( 'Gentle tilt with the mouse', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'return_value' => 'yes' ) );
 		$this->end_controls_section();
 
 		$this->head_controls(
@@ -153,7 +199,7 @@ class WK_Reel_Widget extends WK_Widget {
 		) );
 		$this->end_controls_section();
 
-		$this->start_controls_section( 'c_cues', array( 'label' => __( 'Moments under the film', 'wulf-kit' ) ) );
+		$this->start_controls_section( 'c_cues', array( 'label' => __( 'Moments under the film', 'wulf-kit' ), 'conditions' => $film ) );
 		$this->add_control( 'cues_src', array(
 			'label'       => __( 'Show', 'wulf-kit' ),
 			'type'        => Controls_Manager::SELECT,
@@ -252,14 +298,15 @@ class WK_Reel_Widget extends WK_Widget {
 			'label'      => __( 'Film share of the width (%)', 'wulf-kit' ),
 			'type'       => Controls_Manager::SLIDER,
 			'range'      => array( 'px' => array( 'min' => 40, 'max' => 70 ) ),
-			'selectors'  => array( '{{WRAPPER}} .wk' => '--reel-fw: {{SIZE}};' ),
-			'description' => __( 'Computers and tablets. Default 58.', 'wulf-kit' ),
+			'selectors'  => array( '{{WRAPPER}} .wk' => '--reel-fw: {{SIZE}}; --reel-pw: {{SIZE}};' ),
+			'description' => __( 'Computers and tablets. Default 58; 54 for catalog pieces on the first screen, so "Watch the film" fits beside the main button.', 'wulf-kit' ),
 		) );
 		$this->add_control( 'edge', array(
 			'label'       => __( 'Soft edges (%)', 'wulf-kit' ),
 			'type'        => Controls_Manager::SLIDER,
 			'range'       => array( 'px' => array( 'min' => 0, 'max' => 20 ) ),
 			'selectors'   => array( '{{WRAPPER}} .wk' => '--reel-edge: {{SIZE}}%;' ),
+			'conditions'  => $film,
 			'description' => __( 'How gently the film fades into the background at its edges. Default 8.', 'wulf-kit' ),
 		) );
 		$this->end_controls_section();
@@ -274,7 +321,7 @@ class WK_Reel_Widget extends WK_Widget {
 		$this->text_style( 'lead', __( 'Intro text', 'wulf-kit' ), '.reel-copy .lead', false, false );
 		$this->end_controls_section();
 		$this->text_style( 'body', __( 'More text', 'wulf-kit' ), '.reel-text' );
-		$this->start_controls_section( 's_cues', array( 'label' => __( 'Moments under the film', 'wulf-kit' ), 'tab' => Controls_Manager::TAB_STYLE ) );
+		$this->start_controls_section( 's_cues', array( 'label' => __( 'Moments under the film', 'wulf-kit' ), 'tab' => Controls_Manager::TAB_STYLE, 'conditions' => $film ) );
 		$this->color( 'cue_c', __( 'Text', 'wulf-kit' ), '.rc' );
 		$this->color( 'cue_on', __( 'Text, current', 'wulf-kit' ), '.rc[aria-current]' );
 		$this->color( 'cue_bar', __( 'Progress line', 'wulf-kit' ), '.rc-p', 'background-color' );
@@ -282,6 +329,34 @@ class WK_Reel_Widget extends WK_Widget {
 		$this->button_style( 'b1', __( 'Main button', 'wulf-kit' ), '.reel-cta .btn-gold' );
 		$this->button_style( 'b2', __( 'Second button', 'wulf-kit' ), '.reel-cta .btn-ghost:not(.reel-watch)' );
 		$this->text_style( 'wl', __( '"Watch the film"', 'wulf-kit' ), '.reel-watch', true );
+	}
+
+	/**
+	 * The catalog pieces a new first screen starts with: two engagement rings and halo studs turning in
+	 * their 360° videos, a tennis bracelet and a halo pendant in their photos (Overnight Mountings has no
+	 * 360° videos for bracelets and pendants). Their media comes with the kit.
+	 */
+	public static function default_pieces() {
+		$still = static function ( $id, $name, $path, $metal, $cta ) {
+			return array_merge(
+				self::demo_product( $id, $name, '', $path, $metal ),
+				array(
+					'metals'         => array( $metal ),
+					'has_video'      => '',
+					'om_fill'        => '',
+					'image'          => array( 'url' => '' ),
+					'post_' . $metal => array( 'url' => WK_URL . 'assets/media/' . $id . '.' . $metal . '.webp' ),
+					'cta'            => $cta,
+				)
+			);
+		};
+		return array(
+			self::demo_product( '51157-E', 'Oval Hidden Halo Engagement Ring', '$1,350', 'engagement-rings/51157-E-6X4/', 'yellow', array( 'white', 'yellow' ) ) + array( 'cta' => __( 'View this ring', 'wulf-kit' ) ),
+			$still( '70026', '4-Prong Tennis Bracelet', 'bracelets/70026-1.5/', 'yellow', __( 'View this bracelet', 'wulf-kit' ) ),
+			self::demo_product( '41101', 'Floral Halo Stud Earrings', '$2,496', 'earrings/41101-1/', 'white', array( 'white' ) ) + array( 'cta' => __( 'View these earrings', 'wulf-kit' ) ),
+			$still( '32486', 'Halo Pendant', 'pendants/32486-1/', 'rose', __( 'View this pendant', 'wulf-kit' ) ),
+			self::demo_product( '85121', 'Round 4-Prong Solitaire Engagement Ring', '$1,561', 'engagement-rings/85121-2/', 'white', array( 'white' ) ) + array( 'cta' => __( 'View this ring', 'wulf-kit' ) ),
+		);
 	}
 
 	/** The "Or call…" line, the reassurance points and the trust points, as on the other first screens. */
@@ -361,26 +436,40 @@ class WK_Reel_Widget extends WK_Widget {
 		$s      = $this->get_settings_for_display();
 		$d      = WK_Films::loop_data( (string) ( $s['clip'] ?? 'shapes' ), (array) ( $s['video'] ?? array() ), (array) ( $s['poster'] ?? array() ) );
 		$hero   = 'hero' === ( $s['layout'] ?? '' );
+		// The first screen can show catalog pieces turning instead of the film (with none to show: the film).
+		$items  = $hero && 'pieces' === ( $s['stage'] ?? 'film' ) ? $this->showcase_items( $s['pieces'] ?? array() ) : array();
+		$pieces = (bool) $items;
 		$side   = 'left' === ( $s['side'] ?? '' ) ? 'left' : 'right';
 		$fit    = in_array( $s['fit'] ?? '', array( 'whole', 'fill' ), true ) ? $s['fit'] : ( $hero ? 'fill' : 'whole' );
-		$cues   = $this->moments( $s, $d );
+		$cues   = $pieces ? array() : $this->moments( $s, $d );
 		$style  = 'auto' === ( $s['cue_style'] ?? 'auto' ) ? $d['style'] : $s['cue_style'];
 		$wkey   = 'auto' === ( $s['watch_film'] ?? 'auto' ) ? $d['film'] : (string) $s['watch_film'];
 		$win    = 'yes' === ( $s['watch'] ?? '' ) && '' !== $wkey ? WK_Films::window_data( $wkey, (array) ( $s['watch_video'] ?? array() ), trim( (string) ( $s['watch_title'] ?? '' ) ) ) : null;
 		$hid    = 'reel-h-' . $this->get_id();
 		$editor = class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->editor->is_edit_mode();
 
-		if ( '' === $d['src'] && '' === $d['poster'] ) {
+		if ( ! $pieces && '' === $d['src'] && '' === $d['poster'] ) {
 			if ( $editor ) {
 				echo '<div class="wk wk-reel"><p class="reel-empty">' . esc_html__( 'Choose a video in Film › Your video.', 'wulf-kit' ) . '</p></div>';
 			}
 			return;
 		}
 
-		$this->open( $s, '', array( 'auto' => 'yes' === ( $s['autoplay'] ?? '' ), 'hero' => $hero, 'safe' => $d['safe'], 'film' => $win ) );
+		$cfg = array( 'auto' => 'yes' === ( $s['autoplay'] ?? '' ), 'hero' => $hero, 'safe' => $d['safe'], 'film' => $win );
+		if ( $pieces ) {
+			// What the Hero's showcase script needs.
+			$cfg['show'] = array(
+				'interval' => max( 0, (int) ( $s['interval'] ?? 8 ) ),
+				'sweep'    => 'yes' === ( $s['sweep'] ?? '' ),
+				'tilt'     => 'yes' === ( $s['tilt'] ?? '' ),
+				'price'    => 'yes' === ( $s['show_price'] ?? '' ),
+				'items'    => $items,
+			);
+		}
+		$this->open( $s, '', $cfg );
 		// A dark chapter in the Daylight look: night colours, the moments under the film, "Watch" on the film.
 		$chapter = ! $hero && WK_Plugin::is_day() && 'dark' === ( $s['day_tone'] ?? 'paper' );
-		$cls     = 'reel l-' . ( $hero ? 'hero' : 'split side-' . $side ) . ' fit-' . $fit . ( WK_Plugin::is_day() && ! $chapter ? ' is-light txt-dark' : ' dark txt-light' ) . ( $chapter ? ' reel-chapter' : '' ) . ( 'yes' === ( $s['join'] ?? '' ) ? ' join' : '' ) . ( $cues ? ' has-cues' : '' );
+		$cls     = 'reel l-' . ( $hero ? 'hero' : 'split side-' . $side ) . ' fit-' . $fit . ( WK_Plugin::is_day() && ! $chapter ? ' is-light txt-dark' : ' dark txt-light' ) . ( $chapter ? ' reel-chapter' : '' ) . ( 'yes' === ( $s['join'] ?? '' ) ? ' join' : '' ) . ( $cues ? ' has-cues' : '' ) . ( $pieces ? ' has-pieces' : '' );
 		echo '<section class="' . esc_attr( $cls ) . '"' . $this->anchor_attr( $s ) . ( '' !== trim( (string) $s['title'] ) ? ' aria-labelledby="' . esc_attr( $hid ) . '"' : '' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<div class="' . ( $hero ? '' : 'wrap ' ) . 'reel-grid">';
 
@@ -417,8 +506,9 @@ class WK_Reel_Widget extends WK_Widget {
 		}
 		$btns = $this->button( $s, 'b1', 'btn btn-gold', true ) . $this->button( $s, 'b2', $chapter ? 'link reel-more' : 'btn btn-ghost', $chapter );
 		$wtxt = (string) ( $s['watch_text'] ?? '' );
-		// First screen and dark chapter: "Watch the film" sits on the film itself; beside text, it follows the buttons.
-		$link = $hero || $chapter ? '' : WK_Films::watch( $win, $wtxt, 'reel-watch-link' );
+		// First screen and dark chapter: "Watch the film" sits on the film itself; beside text (and beside the
+		// catalog pieces), it follows the buttons.
+		$link = ( $hero && ! $pieces ) || $chapter ? '' : WK_Films::watch( $win, $wtxt, 'reel-watch-link' );
 		$link .= WK_Films::watch_note( 'yes' === ( $s['watch'] ?? '' ) && '' !== $wkey && ! $win );
 		if ( '' !== $btns . $link ) {
 			echo '<div class="reel-cta' . ( $hero ? ' hero-cta' : '' ) . '">' . $btns . $link . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
@@ -427,6 +517,16 @@ class WK_Reel_Widget extends WK_Widget {
 			echo $this->hero_extras( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 		}
 		echo '</div>';
+
+		// The catalog pieces, in a white case as in the Hero: the script plays them in turn.
+		if ( $pieces ) {
+			$sweep = 'yes' === ( $s['sweep'] ?? '' ) ? '<span class="sweep" aria-hidden="true"></span>' : '';
+			echo '<div class="hero-media slot reel-show">' . $this->first_still( $items ) . $this->showcase_stage( $items ) . '<span class="glow" aria-hidden="true"></span>' . $sweep; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			echo '<div class="sc-foot"><p class="sc-cap" aria-live="polite">' . self::piece_caption( $items[0], 'yes' === ( $s['show_price'] ?? '' ) ) . '</p>' . $this->showcase_thumbs( $items ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			echo '</div></section>';
+			$this->close();
+			return;
+		}
 
 		// The film (in a dark chapter: in a column with its moments under it).
 		if ( $chapter ) {

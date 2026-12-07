@@ -49,7 +49,7 @@ class WK_Sets {
 				'corners' => 'cut',
 				'frames'  => 'edge',
 				'header'  => 'black',
-				'desc'    => __( 'Daylight with cut corners and a black header, told with your films. Home (brand film) is the homepage: real pieces turning in the light in a dark case with a fine metal edge, what customers say and the ring style quiz. Every other page follows, its banner picture in the same case with the same metal edge.', 'wulf-kit' ),
+				'desc'    => __( 'Daylight with cut corners and a black header, told with your films. Home (brand film) is the homepage: real catalog pieces turning in their 360° videos in a white case with a fine metal edge, what customers say and the ring style quiz. Every other page follows, its banner picture in the same case with the same metal edge.', 'wulf-kit' ),
 			),
 			'night'   => array(
 				'title'   => __( 'Night', 'wulf-kit' ),

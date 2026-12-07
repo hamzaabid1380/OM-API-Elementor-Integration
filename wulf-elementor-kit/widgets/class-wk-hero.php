@@ -173,16 +173,7 @@ class WK_Hero_Widget extends WK_Widget {
 	protected function render() {
 		$s     = $this->get_settings_for_display();
 		$phone = WK_Settings::get( 'phone' );
-		$items = array();
-		if ( 'products' === $s['media'] ) {
-			foreach ( (array) $s['products'] as $it ) {
-				$p = $this->product_data( $it );
-				if ( $p['media'] ) {
-					$p['cta'] = (string) ( $it['cta'] ?? '' );
-					$items[]  = $p;
-				}
-			}
-		}
+		$items = 'products' === $s['media'] ? $this->showcase_items( $s['products'] ) : array();
 		$cfg = array(
 			'interval' => max( 0, (int) $s['interval'] ),
 			'sweep'    => 'yes' === $s['sweep'],
@@ -236,34 +227,9 @@ class WK_Hero_Widget extends WK_Widget {
 		echo '<div class="hero-media slot">';
 		if ( 'products' === $s['media'] && $items ) {
 			echo ! $mini ? $this->first_still( $items ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in first_still().
-			echo '<div class="sc-stage">';
-			foreach ( $items as $i => $p ) {
-				$m   = $p['media'][ $p['m'] ];
-				$alt = $p['n'];
-				if ( $m['v'] ) {
-					// Every film waits for the script: the first starts once the page has loaded (its still shows
-					// meanwhile), and only where the showcase shows (phones with the small ring skip it).
-					$src = ' data-src="' . esc_url( $m['v'] ) . '" preload="none"' . ( 0 === $i ? ' data-first' : '' );
-					echo '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><video muted loop playsinline' . $src . ( $m['poster'] ? ' poster="' . esc_url( $m['poster'] ) . '"' : '' ) . ' aria-label="' . esc_attr( $alt ) . '"></video></figure>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				} else {
-					echo '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><img src="' . esc_url( $m['poster'] ? $m['poster'] : $p['img'] ) . '" alt="' . esc_attr( $alt ) . '"></figure>';
-				}
-			}
-			echo '</div><span class="glow" aria-hidden="true"></span>' . ( 'yes' === $s['sweep'] ? '<span class="sweep" aria-hidden="true"></span>' : '' );
-			$f   = $items[0];
+			echo $this->showcase_stage( $items ) . '<span class="glow" aria-hidden="true"></span>' . ( 'yes' === $s['sweep'] ? '<span class="sweep" aria-hidden="true"></span>' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 			$lab = $center ? trim( (string) ( $s['case_label'] ?? '' ) ) : '';
-			echo '<div class="sc-foot">' . ( $lab ? '<p class="sc-lab">' . esc_html( $lab ) . '</p>' : '' ) . '<p class="sc-cap" aria-live="polite">' . self::caption( $f, 'yes' === $s['show_price'] ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			if ( count( $items ) > 1 ) {
-				// data-om-ai-lift: the "Ask our jeweller" button (OM Catalog) floats above these instead of covering one.
-				echo '<div class="sc-thumbs" role="group" aria-label="' . esc_attr__( 'Featured pieces', 'wulf-kit' ) . '" data-om-ai-lift>';
-				foreach ( $items as $i => $p ) {
-					$th = $p['media'][ $p['m'] ]['poster'] ? $p['media'][ $p['m'] ]['poster'] : $p['img'];
-					/* translators: %s: piece name */
-					echo '<button type="button" aria-pressed="' . ( $i ? 'false' : 'true' ) . '" aria-label="' . esc_attr( sprintf( __( 'Show the %s', 'wulf-kit' ), $p['n'] ) ) . '"><img src="' . esc_url( $th ) . '" alt=""></button>';
-				}
-				echo '</div>';
-			}
-			echo '</div>';
+			echo '<div class="sc-foot">' . ( $lab ? '<p class="sc-lab">' . esc_html( $lab ) . '</p>' : '' ) . '<p class="sc-cap" aria-live="polite">' . self::piece_caption( $items[0], 'yes' === $s['show_price'] ) . '</p>' . $this->showcase_thumbs( $items ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		} elseif ( 'video' === $s['media'] && ! empty( $s['video']['url'] ) ) {
 			echo '<div class="sc-stage"><figure class="sc-item is-on"><video muted loop playsinline autoplay src="' . esc_url( $s['video']['url'] ) . '"></video></figure></div>';
 		} elseif ( ! empty( $s['image']['url'] ) ) {
@@ -271,17 +237,6 @@ class WK_Hero_Widget extends WK_Widget {
 		}
 		echo '</div>' . ( $center ? $trust : '' ) . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$this->close();
-	}
-
-	/**
-	 * The first piece's still is what the first screen shows while its film waits for the page to load:
-	 * fetched first, ahead of everything else.
-	 */
-	private function first_still( $items ) {
-		$p = $items[0] ?? null;
-		$m = $p ? ( $p['media'][ $p['m'] ] ?? array() ) : array();
-		$u = ! empty( $m['v'] ) && ! empty( $m['poster'] ) ? $m['poster'] : '';
-		return $u ? '<link rel="preload" as="image" href="' . esc_url( $u ) . '" fetchpriority="high">' : '';
 	}
 
 	/** The trust points, with the live Google rating first once reviews are set up. */
@@ -344,18 +299,7 @@ class WK_Hero_Widget extends WK_Widget {
 		// Middle: the case. The step-cut lines (cut corners) sit outside it, so they are not clipped by its cut.
 		echo '<div class="vt-case"><span class="steprows" data-steprows aria-hidden="true"></span><div class="hero-media slot">';
 		if ( 'products' === $s['media'] && $items ) {
-			echo $this->first_still( $items ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in first_still().
-			echo '<div class="sc-stage">';
-			foreach ( $items as $i => $p ) {
-				$m = $p['media'][ $p['m'] ];
-				if ( $m['v'] ) {
-					$src = ' data-src="' . esc_url( $m['v'] ) . '" preload="none"' . ( 0 === $i ? ' data-first' : '' );
-					echo '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><video muted loop playsinline' . $src . ( $m['poster'] ? ' poster="' . esc_url( $m['poster'] ) . '"' : '' ) . ' aria-label="' . esc_attr( $p['n'] ) . '"></video></figure>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				} else {
-					echo '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><img src="' . esc_url( $m['poster'] ? $m['poster'] : $p['img'] ) . '" alt="' . esc_attr( $p['n'] ) . '"></figure>';
-				}
-			}
-			echo '</div>';
+			echo $this->first_still( $items ) . $this->showcase_stage( $items ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		} elseif ( 'video' === $s['media'] && ! empty( $s['video']['url'] ) ) {
 			echo '<div class="sc-stage"><figure class="sc-item is-on"><video muted loop playsinline autoplay src="' . esc_url( $s['video']['url'] ) . '"></video></figure></div>';
 		} elseif ( ! empty( $s['image']['url'] ) ) {
@@ -379,33 +323,15 @@ class WK_Hero_Widget extends WK_Widget {
 			if ( $lab || $n > 1 ) {
 				echo '<p class="sc-lab">' . esc_html( $lab ) . ( $n > 1 ? ' <span class="vt-of" data-vt-of>' . esc_html( sprintf( '01 / %02d', $n ) ) . '</span>' : '' ) . '</p>';
 			}
-			echo '<p class="sc-cap" aria-live="polite">' . self::caption( $items[0], 'yes' === $s['show_price'] ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			if ( $n > 1 ) {
-				echo '<div class="sc-thumbs" role="group" aria-label="' . esc_attr__( 'Featured pieces', 'wulf-kit' ) . '" data-om-ai-lift>';
-				foreach ( $items as $i => $p ) {
-					$th = $p['media'][ $p['m'] ]['poster'] ? $p['media'][ $p['m'] ]['poster'] : $p['img'];
-					/* translators: %s: piece name */
-					echo '<button type="button" aria-pressed="' . ( $i ? 'false' : 'true' ) . '" aria-label="' . esc_attr( sprintf( __( 'Show the %s', 'wulf-kit' ), $p['n'] ) ) . '"><img src="' . esc_url( $th ) . '" alt=""></button>';
-				}
-				echo '</div>';
-			}
+			echo '<p class="sc-cap" aria-live="polite">' . self::piece_caption( $items[0], 'yes' === $s['show_price'] ) . '</p>' . $this->showcase_thumbs( $items ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		}
 		echo $this->trust_list( $s ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 		echo '</div></div></section>';
 		$this->close();
 	}
 
-	/** Caption under the showcase (also rebuilt by the script when the piece changes). */
+	/** Caption under the showcase: now WK_Widget::piece_caption(), shared with the Brand film. */
 	public static function caption( $p, $price ) {
-		$names = array( 'white' => __( '14K white gold', 'wulf-kit' ), 'yellow' => __( '14K yellow gold', 'wulf-kit' ), 'rose' => __( '14K rose gold', 'wulf-kit' ) );
-		$out   = '<span><b>' . esc_html( $p['n'] ) . '</b>';
-		if ( $price ) {
-			$out .= '<span class="sc-meta"><span class="sc-sep"> · </span>' . esc_html( $names[ $p['m'] ] ?? '' ) . ( $p['p'] ? ' · ' . esc_html__( 'From', 'wulf-kit' ) . ' ' . esc_html( $p['p'] ) : '' ) . '</span>';
-		}
-		$out .= '</span>';
-		if ( $p['u'] && $p['cta'] ) {
-			$out .= '<a href="' . esc_url( $p['u'] ) . '"' . ( $p['ext'] ? ' target="_blank" rel="noopener"' : '' ) . '>' . esc_html( $p['cta'] ) . ' ' . WK_Icons::svg( 'arr' ) . '</a>';
-		}
-		return $out;
+		return self::piece_caption( $p, $price );
 	}
 }
