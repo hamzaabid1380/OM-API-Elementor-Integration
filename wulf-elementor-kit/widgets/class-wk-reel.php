@@ -8,7 +8,8 @@
  * The films are black with bright lines; their black melts into the section's dark background.
  *
  * As the first screen, it can show real catalog pieces instead of the film: each turning in its own
- * 360° video in a white case, as the Hero does (the same markup and script).
+ * 360° video in a white case, as the Hero does (the same markup and script). On Automatic (the default,
+ * so pages built earlier follow too) they take the place of a fine jewelry film.
  *
  * @package WulfKit
  */
@@ -21,6 +22,12 @@ use Elementor\Repeater;
 class WK_Reel_Widget extends WK_Widget {
 
 	protected $key = 'reel';
+
+	/**
+	 * The fine jewelry films (every Brand film homepage's first screen has played one of them). With
+	 * "Beside the words" on Automatic, the real catalog pieces take their place.
+	 */
+	const PIECE_CLIPS = array( 'showcase', 'highlights', 'jewelry' );
 
 	/** Its heading sits in a column, not across the section. */
 	protected $head_wide = false;
@@ -65,20 +72,37 @@ class WK_Reel_Widget extends WK_Widget {
 		$this->add_control( 'stage', array(
 			'label'       => __( 'Beside the words', 'wulf-kit' ),
 			'type'        => Controls_Manager::SELECT,
-			'default'     => 'film',
+			'default'     => 'auto',
 			'options'     => array(
-				'film'   => __( 'The film', 'wulf-kit' ),
+				'auto'   => __( 'Automatic', 'wulf-kit' ),
 				'pieces' => __( 'Catalog pieces turning (their 360° videos)', 'wulf-kit' ),
+				'film'   => __( 'The film', 'wulf-kit' ),
 			),
 			'condition'   => array( 'layout' => 'hero' ),
-			'description' => __( 'Catalog pieces: real pieces one at a time in a white case, each turning in its own 360° video (a piece without one shows its photo), with its name, metal, price and link, and a small button for each. Choose them under Pieces. "Watch the film" then follows the main button.', 'wulf-kit' ),
+			'description' => __( 'Automatic: the real catalog pieces in place of a fine jewelry film (Fine jewelry or Highlights under Which part); any other film plays, like The Suitcase. Catalog pieces: one at a time in a white case, each turning in its own 360° video (a piece without one shows its photo), with its name, metal, price and link, and a small button for each. Choose them under Pieces; "Watch the film" then follows the main button.', 'wulf-kit' ),
 		) );
-		// The film's own settings: hidden while the first screen shows catalog pieces instead.
+		// What the first screen shows: catalog pieces when chosen, or on Automatic with a fine jewelry film;
+		// otherwise the film. The film's own settings are hidden while the pieces show.
+		$auto = array( 'name' => 'stage', 'operator' => '===', 'value' => 'auto' );
+		$show = array(
+			'relation' => 'and',
+			'terms'    => array(
+				array( 'name' => 'layout', 'operator' => '===', 'value' => 'hero' ),
+				array(
+					'relation' => 'or',
+					'terms'    => array(
+						array( 'name' => 'stage', 'operator' => '===', 'value' => 'pieces' ),
+						array( 'relation' => 'and', 'terms' => array( $auto, array( 'name' => 'clip', 'operator' => 'in', 'value' => self::PIECE_CLIPS ) ) ),
+					),
+				),
+			),
+		);
 		$film = array(
 			'relation' => 'or',
 			'terms'    => array(
 				array( 'name' => 'layout', 'operator' => '!==', 'value' => 'hero' ),
-				array( 'name' => 'stage', 'operator' => '!==', 'value' => 'pieces' ),
+				array( 'name' => 'stage', 'operator' => '===', 'value' => 'film' ),
+				array( 'relation' => 'and', 'terms' => array( $auto, array( 'name' => 'clip', 'operator' => '!in', 'value' => self::PIECE_CLIPS ) ) ),
 			),
 		);
 		$this->add_control( 'clip', array(
@@ -87,8 +111,15 @@ class WK_Reel_Widget extends WK_Widget {
 			'default'     => 'shapes',
 			'options'     => WK_Films::clip_options(),
 			'separator'   => 'before',
-			'conditions'  => $film,
-			'description' => __( 'Parts of "Wulf Diamond Jewelers" (1:15) and "The Suitcase" (0:39), and Fine jewelry: real pieces turning in the light. They play silently, on a loop.', 'wulf-kit' ),
+			// Shown on Automatic too: the part chosen decides between the film and the pieces.
+			'conditions'  => array(
+				'relation' => 'or',
+				'terms'    => array(
+					array( 'name' => 'layout', 'operator' => '!==', 'value' => 'hero' ),
+					array( 'name' => 'stage', 'operator' => '!==', 'value' => 'pieces' ),
+				),
+			),
+			'description' => __( 'Parts of "Wulf Diamond Jewelers" (1:15) and "The Suitcase" (0:39), and Fine jewelry: real pieces turning in the light. They play silently, on a loop. On the first screen with Beside the words on Automatic, the real catalog pieces take the place of Fine jewelry and Highlights.', 'wulf-kit' ),
 		) );
 		$this->add_control( 'video', array(
 			'label'       => __( 'Your video', 'wulf-kit' ),
@@ -128,7 +159,7 @@ class WK_Reel_Widget extends WK_Widget {
 		$this->end_controls_section();
 
 		// The catalog pieces (first screen, "Beside the words: Catalog pieces").
-		$this->start_controls_section( 'c_pieces', array( 'label' => __( 'Pieces', 'wulf-kit' ), 'condition' => array( 'layout' => 'hero', 'stage' => 'pieces' ) ) );
+		$this->start_controls_section( 'c_pieces', array( 'label' => __( 'Pieces', 'wulf-kit' ), 'conditions' => $show ) );
 		$r = new Repeater();
 		$this->product_fields( $r );
 		$r->add_control( 'cta', array( 'label' => __( 'Link text', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'View this piece', 'wulf-kit' ) ) );
@@ -432,12 +463,25 @@ class WK_Reel_Widget extends WK_Widget {
 		return $out;
 	}
 
+	/**
+	 * Whether a first screen shows catalog pieces: when chosen, or on Automatic (also a page saved before
+	 * the choice existed) with a fine jewelry film.
+	 */
+	public static function wants_pieces( $s ) {
+		$stage = (string) ( $s['stage'] ?? 'auto' );
+		if ( 'pieces' === $stage || 'film' === $stage ) {
+			return 'pieces' === $stage;
+		}
+		return in_array( (string) ( $s['clip'] ?? '' ), self::PIECE_CLIPS, true );
+	}
+
 	protected function render() {
 		$s      = $this->get_settings_for_display();
 		$d      = WK_Films::loop_data( (string) ( $s['clip'] ?? 'shapes' ), (array) ( $s['video'] ?? array() ), (array) ( $s['poster'] ?? array() ) );
 		$hero   = 'hero' === ( $s['layout'] ?? '' );
-		// The first screen can show catalog pieces turning instead of the film (with none to show: the film).
-		$items  = $hero && 'pieces' === ( $s['stage'] ?? 'film' ) ? $this->showcase_items( $s['pieces'] ?? array() ) : array();
+		// The first screen can show catalog pieces turning instead of the film: when chosen, or on Automatic
+		// in place of a fine jewelry film (with none to show: the film).
+		$items  = $hero && self::wants_pieces( $s ) ? $this->showcase_items( $s['pieces'] ?? array() ) : array();
 		$pieces = (bool) $items;
 		$side   = 'left' === ( $s['side'] ?? '' ) ? 'left' : 'right';
 		$fit    = in_array( $s['fit'] ?? '', array( 'whole', 'fill' ), true ) ? $s['fit'] : ( $hero ? 'fill' : 'whole' );

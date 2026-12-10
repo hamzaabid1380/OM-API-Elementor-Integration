@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.33.0
+Stable tag: 1.33.1
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -50,7 +50,8 @@ and every page of wulfdiamondjewelers.com as a ready-made template you can pick 
   shapes, the steps, the years) light up as they play and jump there when chosen; "Watch the film"
   plays the whole film with sound in a window on the page. As the first screen it can show real
   catalog pieces beside the words instead, each turning in its 360° video in a white case (Film >
-  Beside the words)
+  Beside the words). On Automatic, the default, the pieces take the place of a fine jewelry film
+  (Fine jewelry or Highlights), so a homepage built earlier shows them after the update
 * Film chapters: the brand film as tabs (shapes, ring styles, the ring builder, custom design, fine
   jewelry); each chapter plays beside its own words and next step, then the next one follows
 
@@ -559,11 +560,9 @@ Where they are used:
 * Engagement Rings: the ring builder film after the catalog.
 
 Pages you already built keep their design: build a fresh copy in Wulf Kit > Pages & templates to
-get the film sections, compare, then "Go live". A Home (brand film) built before 1.31 keeps the
-highlights as its first screen and has no reviews or quiz; one built before 1.33 plays the Fine
-jewelry film there instead of the catalog pieces. Rebuild it fresh (Design sets: tick "Rebuild it
-fresh" when you make Brand film live), or in Elementor set its first section's Film > Beside the
-words to "Catalog pieces turning".
+get the film sections, compare, then "Go live". A Home (brand film) built before 1.31 has no
+reviews or quiz: rebuild it fresh (Design sets: tick "Rebuild it fresh" when you make Brand film
+live). Its first screen shows the catalog pieces since 1.33.1, however old the copy.
 
 The full films with sound play from your Media Library, so the plugin stays light: upload the two
 MP4 files once (Media > Add New), then choose them in Wulf Kit > Settings > Brand films. Until a film
@@ -610,6 +609,13 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
 
 == Changelog ==
 
+= 1.33.1 =
+* A Home (brand film) built before 1.33 now shows the catalog pieces on its first screen too, with no
+  rebuild: the Brand film widget's Film > Beside the words has a new default, Automatic, which puts
+  the real pieces in place of a fine jewelry film (Fine jewelry or Highlights, which every Brand film
+  homepage has played there). Other films keep playing, like The Suitcase on About us; "The film"
+  keeps any film, and "Catalog pieces turning" shows the pieces whichever part is chosen.
+
 = 1.33.0 =
 * Home (brand film)'s first screen shows real catalog pieces beside the headline, as Home
   (conversion) does: one at a time in a white case with the films' fine metal edge and cut corners,
@@ -625,9 +631,8 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   takes 54% of the width (Style > Film share of the width changes it).
 * In Daylight the showcase's small buttons show their piece on the paper tone of the button, not on
   a white square.
-* A Home (brand film) built earlier keeps its film: rebuild it fresh (Design sets: tick "Rebuild it
-  fresh" when you make Brand film live), or in Elementor set its first section's Film > Beside the
-  words to "Catalog pieces turning".
+* A Home (brand film) built earlier kept its film until rebuilt (since 1.33.1 it shows the pieces
+  too).
 
 = 1.32.0 =
 * Black header: in the Brand film design the header bar and the top strip above it stay black, with
