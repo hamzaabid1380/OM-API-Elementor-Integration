@@ -72,7 +72,7 @@ trait OM_Elementor_Card_Controls {
 				'default'   => 'bar',
 				'options'   => array(
 					'bar'    => __( 'Bar across the photo', 'om-catalog' ),
-					'button' => __( 'Centred button', 'om-catalog' ),
+					'button' => __( 'Centered button', 'om-catalog' ),
 					'icon'   => __( 'Eye icon (corner)', 'om-catalog' ),
 				),
 				'condition' => $cond,
@@ -100,7 +100,7 @@ trait OM_Elementor_Card_Controls {
 				'default'     => array( 'price', 'options', 'description', 'meta', 'builder' ),
 				'options'     => array(
 					'price'       => __( 'Price', 'om-catalog' ),
-					'options'     => __( 'Options (metal, colour, carat…)', 'om-catalog' ),
+					'options'     => __( 'Options (metal, color, carat…)', 'om-catalog' ),
 					'description' => __( 'Description', 'om-catalog' ),
 					'meta'        => __( 'Carat & style number', 'om-catalog' ),
 					'builder'     => __( 'Ring builder button', 'om-catalog' ),
@@ -206,7 +206,7 @@ trait OM_Elementor_Card_Controls {
 				'label'       => __( 'Play video previews', 'om-catalog' ),
 				'type'        => Controls_Manager::SWITCHER,
 				'default'     => 'yes',
-				'description' => __( 'The video plays over the photo on hover (desktop) or when the card is centred on screen (phones). Needs video files (.mp4/.webm); YouTube/Vimeo links only get the badge.', 'om-catalog' ),
+				'description' => __( 'The video plays over the photo on hover (desktop) or when the card is centered on screen (phones). Needs video files (.mp4/.webm); YouTube/Vimeo links only get the badge.', 'om-catalog' ),
 			)
 		);
 

@@ -441,7 +441,7 @@ class OM_Settings {
 					<details class="om-booking-change"<?php echo $setup ? '' : ' open'; ?>>
 						<summary><?php echo $setup ? esc_html__( 'Change the calendar', 'om-catalog' ) : esc_html__( 'Add a calendar', 'om-catalog' ); ?></summary>
 						<textarea id="om_booking_code" name="om_booking_code" rows="5" class="large-text code" placeholder="<?php esc_attr_e( 'Paste the widget code from SimplyBook, or just your SimplyBook address, e.g. https://yourname.simplybook.me', 'om-catalog' ); ?>"></textarea>
-						<p class="description"><?php esc_html_e( 'In SimplyBook, open the widgets for your booking website and copy the code of the calendar (iframe) widget. Only its settings are used: your address, colours and calendar layout. The calendar loads from SimplyBook when it comes into view. Leave the box empty to keep the current calendar.', 'om-catalog' ); ?></p>
+						<p class="description"><?php esc_html_e( 'In SimplyBook, open the widgets for your booking website and copy the code of the calendar (iframe) widget. Only its settings are used: your address, colors and calendar layout. The calendar loads from SimplyBook when it comes into view. Leave the box empty to keep the current calendar.', 'om-catalog' ); ?></p>
 						<?php if ( $setup ) : ?>
 							<label><input type="checkbox" name="om_booking_code_remove" value="1" /> <?php esc_html_e( 'Remove the calendar (every place goes back to the inquiry form)', 'om-catalog' ); ?></label>
 						<?php endif; ?>
@@ -598,7 +598,7 @@ class OM_Settings {
 							<label><input type="checkbox" name="om_true_size" value="1" <?php checked( get_option( 'om_true_size', '1' ), '1' ); ?> /> "See true size" on diamonds (the stone drawn at its real size on a finger)</label><br />
 							<input type="hidden" name="om_true_size_check" value="0" />
 							<label><input type="checkbox" name="om_true_size_check" value="1" <?php checked( get_option( 'om_true_size_check', '1' ), '1' ); ?> /> Screen check and the "About real size" note</label>
-							<p class="description">Screens differ, so until a visitor does the one-time bank-card check the size is an estimate, labelled "About real size". Untick to hide the note and the check; the stone is then simply shown to scale. Each OM Diamond Search / OM Ring Builder widget can also switch "True size" off for its own page.</p>
+							<p class="description">Screens differ, so until a visitor does the one-time bank-card check the size is an estimate, labeled "About real size". Untick to hide the note and the check; the stone is then simply shown to scale. Each OM Diamond Search / OM Ring Builder widget can also switch "True size" off for its own page.</p>
 						</td>
 					</tr>
 				</table>
@@ -706,7 +706,7 @@ class OM_Settings {
 						<th><label for="om_options_style">Options display</label></th>
 						<td><select id="om_options_style" name="om_options_style">
 							<?php $ostyle = get_option( 'om_options_style', 'swatches' ); ?>
-							<option value="swatches" <?php selected( $ostyle, 'swatches' ); ?>>Swatches (colour circles) + pills</option>
+							<option value="swatches" <?php selected( $ostyle, 'swatches' ); ?>>Swatches (color circles) + pills</option>
 							<option value="pills" <?php selected( $ostyle, 'pills' ); ?>>Pills</option>
 							<option value="dropdowns" <?php selected( $ostyle, 'dropdowns' ); ?>>Dropdowns</option>
 						</select></td>
@@ -720,9 +720,9 @@ class OM_Settings {
 						</select></td>
 					</tr>
 					<tr>
-						<th>Photos follow metal colour</th>
+						<th>Photos follow metal color</th>
 						<td><input type="hidden" name="om_media_follow" value="0" /><label><input type="checkbox" name="om_media_follow" value="1" <?php checked( get_option( 'om_media_follow', '1' ), '1' ); ?> /> When a visitor picks a metal colour, show that colour's photos and videos</label>
-						<p class="description">Works when Overnight Mountings' photos are told apart by colour (a colour on the image, or file names like …-YG-1.jpg). Settings &gt; OM Catalog &gt; Tools &gt; Test connection shows whether they are. Otherwise the gallery simply stays as it is.</p></td>
+						<p class="description">Works when Overnight Mountings' photos are told apart by color (a color on the image, or file names like …-YG-1.jpg). Settings &gt; OM Catalog &gt; Tools &gt; Test connection shows whether they are. Otherwise the gallery simply stays as it is.</p></td>
 					</tr>
 					<tr>
 						<th><label for="om_details_style">Description &amp; details</label></th>
@@ -781,7 +781,7 @@ class OM_Settings {
 								<option value="kit" <?php selected( $source, 'kit' ); ?>>Follow the Elementor kit (Site Settings &gt; Global Colors &amp; Fonts)</option>
 								<option value="custom" <?php selected( $source, 'custom' ); ?>>Use the values below</option>
 							</select>
-							<p class="description">With the kit, the catalog uses its Primary, Accent and Text colours and its Primary (headings) and Text (body) fonts, and changes whenever the site's kit does. Anything the kit doesn't set, or still has at Elementor's starting values (blue #6EC1E4 and Roboto), uses the values below, or the Wulf Elementor Kit's colours and fonts when that plugin is active.</p>
+							<p class="description">With the kit, the catalog uses its Primary, Accent and Text colors and its Primary (headings) and Text (body) fonts, and changes whenever the site's kit does. Anything the kit doesn't set, or still has at Elementor's starting values (blue #6EC1E4 and Roboto), uses the values below, or the Wulf Elementor Kit's colors and fonts when that plugin is active.</p>
 						</td>
 					</tr>
 				</table>
@@ -922,7 +922,7 @@ class OM_Settings {
 				</table>
 
 				<h2 class="om-sec" data-om-tab="emails">Email design</h2>
-				<p class="description">The look of every email the plugin sends: your logo, colours, sender and footer. Each email's wording is below.</p>
+				<p class="description">The look of every email the plugin sends: your logo, colors, sender and footer. Each email's wording is below.</p>
 				<?php $email_design = OM_Emails::design(); $email_saved_design = get_option( OM_Emails::DESIGN, array() ); ?>
 				<table class="form-table">
 					<tr>
@@ -933,7 +933,7 @@ class OM_Settings {
 						<p class="description">Empty = your site name in the heading font. A PNG with a transparent or white background works best.</p></td>
 					</tr>
 					<tr>
-						<th>Colours</th>
+						<th>Colors</th>
 						<td>
 							<label>Brand (headings, buttons) <input type="text" name="om_email_design[brand]" value="<?php echo esc_attr( $email_saved_design['brand'] ?? '' ); ?>" class="om-color-field" placeholder="<?php echo esc_attr( $email_design['brand'] ); ?>" style="width:110px" /></label><br />
 							<label>Accent (top line, quotes) <input type="text" name="om_email_design[accent]" value="<?php echo esc_attr( $email_saved_design['accent'] ?? '' ); ?>" class="om-color-field" placeholder="#B8925A" style="width:110px" /></label><br />
@@ -1115,7 +1115,7 @@ class OM_Settings {
 						<td>
 							<p style="margin:0 0 6px"><label><input type="checkbox" checked disabled /> Your catalog — finds real designs and shows them as photo cards (always on)</label></p>
 							<input type="hidden" name="om_ai_src_details" value="0" />
-							<p style="margin:0 0 6px"><label><input type="checkbox" name="om_ai_src_details" value="1" <?php checked( get_option( 'om_ai_src_details', '1' ), '1' ); ?> /> Product details from Overnight Mountings — metals, colours, carat sizes and stones of the designs it suggests</label></p>
+							<p style="margin:0 0 6px"><label><input type="checkbox" name="om_ai_src_details" value="1" <?php checked( get_option( 'om_ai_src_details', '1' ), '1' ); ?> /> Product details from Overnight Mountings — metals, colors, carat sizes and stones of the designs it suggests</label></p>
 							<input type="hidden" name="om_ai_src_diamonds" value="0" />
 							<p style="margin:0 0 6px"><label><input type="checkbox" name="om_ai_src_diamonds" value="1" <?php checked( get_option( 'om_ai_src_diamonds', '1' ), '1' ); ?> /> Live diamonds — when visitors ask about stones, it looks up real diamonds (shape, carat, lab-grown or natural) and can show them, linked to the ring builder</label></p>
 							<input type="hidden" name="om_ai_src_site" value="0" />
@@ -1138,9 +1138,9 @@ class OM_Settings {
 							<button type="button" class="button" data-om-media="#om_ai_logo">Choose image</button>
 							<?php $om_ai_brand = OM_Assistant::brand(); $om_ai_has_mark = '' !== trim( (string) ( $om_ai_brand['mark'] ?? '' ) ); ?>
 							<p class="description">Your logo or monogram, shown round in the chat header (a square image works best). Empty = <?php echo $om_ai_has_mark ? 'your brand mark from your theme kit' : 'a sparkle'; ?>.</p>
-							<p style="margin:10px 0 0"><label>Main colour <input type="text" name="om_ai_color" value="<?php echo esc_attr( get_option( 'om_ai_color', '' ) ); ?>" class="om-color-field" placeholder="<?php echo esc_attr( get_option( 'om_color_primary', '#00111C' ) ); ?>" /></label>
+							<p style="margin:10px 0 0"><label>Main color <input type="text" name="om_ai_color" value="<?php echo esc_attr( get_option( 'om_ai_color', '' ) ); ?>" class="om-color-field" placeholder="<?php echo esc_attr( get_option( 'om_color_primary', '#00111C' ) ); ?>" /></label>
 							<label style="margin-left:14px">Accent <input type="text" name="om_ai_accent" value="<?php echo esc_attr( get_option( 'om_ai_accent', '' ) ); ?>" class="om-color-field" placeholder="#E8CF98" /></label></p>
-							<p class="description">Main = the header, the button and the visitor's messages (empty = your site colour). Accent = the icon and small details.</p>
+							<p class="description">Main = the header, the button and the visitor's messages (empty = your site color). Accent = the icon and small details.</p>
 							<p style="margin:10px 0 0"><label>Button icon <select name="om_ai_launcher_icon">
 								<option value="spark" <?php selected( get_option( 'om_ai_launcher_icon', 'spark' ), 'spark' ); ?>><?php echo $om_ai_has_mark ? 'Your brand mark (from your theme kit)' : 'Sparkle'; ?></option>
 								<?php if ( $om_ai_has_mark || 'sparkle' === get_option( 'om_ai_launcher_icon', 'spark' ) ) : ?>
@@ -1528,7 +1528,7 @@ class OM_Settings {
 				}
 				$rows[] = null === $raw
 					? array( false, sprintf( 'Videos: the video field is present but empty on all of the first %d products — Overnight Mountings has no videos for these designs yet.', count( $items ) ) )
-					: array( false, 'Videos: the field has data in a format the plugin does not recognise yet: ' . mb_substr( wp_json_encode( $raw ), 0, 300 ) );
+					: array( false, 'Videos: the field has data in a format the plugin does not recognize yet: ' . mb_substr( wp_json_encode( $raw ), 0, 300 ) );
 			} else {
 				$rows[] = array( false, sprintf( 'Videos: the products have no video field at all (checked the first %d).', count( $items ) ) );
 			}
@@ -1559,8 +1559,8 @@ class OM_Settings {
 				$names[] = is_array( $img ) ? wp_json_encode( $img ) : basename( (string) wp_parse_url( (string) $img, PHP_URL_PATH ) );
 			}
 			$rows[] = $by_color
-				? array( true, sprintf( 'Photos by metal colour: %d of the first %d products have photos told apart by colour, so the gallery switches with the colour picked (e.g. %s).', $by_color, count( $sample['products'] ), $example ) )
-				: array( false, sprintf( 'Photos by metal colour: not detected on the first %d products — the gallery keeps the same photos whatever colour is picked. Image names look like: %s', count( $sample['products'] ), implode( ' | ', $names ) ) );
+				? array( true, sprintf( 'Photos by metal color: %d of the first %d products have photos told apart by color, so the gallery switches with the color picked (e.g. %s).', $by_color, count( $sample['products'] ), $example ) )
+				: array( false, sprintf( 'Photos by metal color: not detected on the first %d products — the gallery keeps the same photos whatever color is picked. Image names look like: %s', count( $sample['products'] ), implode( ' | ', $names ) ) );
 			if ( ! empty( $product['product_variants'][0] ) && is_array( $product['product_variants'][0] ) ) {
 				$rows[] = array( true, 'Variant fields from OM: ' . implode( ', ', array_keys( $product['product_variants'][0] ) ) );
 			}

@@ -156,7 +156,7 @@ class OM_Elementor_Product_Widget extends Widget_Base {
 				'type'    => Controls_Manager::SELECT,
 				'default' => 'swatches',
 				'options' => array(
-					'swatches'  => __( 'Swatches (colour circles) + pills', 'om-catalog' ),
+					'swatches'  => __( 'Swatches (color circles) + pills', 'om-catalog' ),
 					'pills'     => __( 'Pills', 'om-catalog' ),
 					'dropdowns' => __( 'Dropdowns', 'om-catalog' ),
 				),
@@ -342,10 +342,10 @@ class OM_Elementor_Product_Widget extends Widget_Base {
 		$this->add_control(
 			'media_follow',
 			array(
-				'label'       => __( 'Photos follow the metal colour', 'om-catalog' ),
+				'label'       => __( 'Photos follow the metal color', 'om-catalog' ),
 				'type'        => Controls_Manager::SWITCHER,
 				'default'     => 'yes',
-				'description' => __( 'Picking a colour shows that colour\'s photos/video, when Overnight Mountings\' photos are told apart by colour (Settings > OM Catalog > Tools > Test connection says).', 'om-catalog' ),
+				'description' => __( 'Picking a color shows that color\'s photos/video, when Overnight Mountings\' photos are told apart by color (Settings > OM Catalog > Tools > Test connection says).', 'om-catalog' ),
 			)
 		);
 
@@ -683,7 +683,7 @@ class OM_Elementor_Product_Widget extends Widget_Base {
 					'price'         => __( 'Under the price (first)', 'om-catalog' ),
 					'after_options' => __( 'After the options', 'om-catalog' ),
 				),
-				'description' => __( 'The metal and colour chosen on the page go into the builder either way.', 'om-catalog' ),
+				'description' => __( 'The metal and color chosen on the page go into the builder either way.', 'om-catalog' ),
 				'condition'   => array( 'show_builder' => 'yes' ),
 			)
 		);
@@ -975,8 +975,8 @@ class OM_Elementor_Product_Widget extends Widget_Base {
 				'condition' => array( 'back_link' => 'yes' ),
 			)
 		);
-		$this->add_control( 'back_color', array( 'label' => __( 'Colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-back' => '--om-back-c: {{VALUE}};' ) ) );
-		$this->add_control( 'back_color_hover', array( 'label' => __( 'Hover colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-back' => '--om-back-c-hover: {{VALUE}};' ) ) );
+		$this->add_control( 'back_color', array( 'label' => __( 'Color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-back' => '--om-back-c: {{VALUE}};' ) ) );
+		$this->add_control( 'back_color_hover', array( 'label' => __( 'Hover color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-back' => '--om-back-c-hover: {{VALUE}};' ) ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'back_typo', 'label' => __( 'Typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-back .om-back-link.om-back-link' ) );
 		$this->add_responsive_control(
 			'back_gap',
@@ -1075,7 +1075,7 @@ class OM_Elementor_Product_Widget extends Widget_Base {
 		$this->add_control(
 			'look_line',
 			array(
-				'label'     => __( 'Panel border colour', 'om-catalog' ),
+				'label'     => __( 'Panel border color', 'om-catalog' ),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => array( '{{WRAPPER}} .om-design-modern' => '--om-line: {{VALUE}};' ),
 				'condition' => array( 'design' => array( 'modern', 'refined' ) ),

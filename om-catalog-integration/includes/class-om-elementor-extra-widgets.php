@@ -27,7 +27,7 @@ trait OM_Elementor_Common_Style {
 			array(
 				'label'       => __( 'Accent', 'om-catalog' ),
 				'type'        => Controls_Manager::COLOR,
-				'description' => __( 'Selected filters, steps and main buttons. Defaults to the site colours.', 'om-catalog' ),
+				'description' => __( 'Selected filters, steps and main buttons. Defaults to the site colors.', 'om-catalog' ),
 				'selectors'   => array(
 					'{{WRAPPER}}' => '--om-color-primary: {{VALUE}};',
 				),
@@ -329,6 +329,19 @@ class OM_Elementor_Builder_Widget extends Widget_Base {
 				array(
 					array( 'intro_eyebrow', 'text', __( 'Small line above the title', 'om-catalog' ) ),
 					array( 'intro_title', 'text', __( 'Title', 'om-catalog' ) ),
+					array(
+						'title_tag',
+						'select',
+						__( 'Title tag', 'om-catalog' ),
+						array(
+							'options'     => array(
+								'h1' => 'H1',
+								'h2' => 'H2',
+								'h3' => 'H3',
+							),
+							'description' => __( 'H1 when the builder is the main part of the page, as on its own page: a page needs one H1. Each step\'s title uses it too.', 'om-catalog' ),
+						),
+					),
 					array( 'intro_text', 'textarea', __( 'Intro', 'om-catalog' ) ),
 					array( 'start_setting', 'switch', __( 'Offer "Start with a setting"', 'om-catalog' ), array( 'separator' => 'before' ) ),
 					array( 'setting_tag', 'text', __( 'Its tag', 'om-catalog' ), array( 'condition' => array( 'start_setting' => 'yes' ) ) ),
@@ -401,7 +414,7 @@ class OM_Elementor_Builder_Widget extends Widget_Base {
 					),
 					array( 'true_size', 'switch', __( '"True size" on diamonds', 'om-catalog' ), array( 'description' => __( 'Shows the stone at its real size on a finger, compared with other carats.', 'om-catalog' ) ) ),
 					array( 'diamond_compare', 'switch', __( '"Compare" diamonds', 'om-catalog' ), array( 'description' => __( 'Visitors tick up to 4 diamonds and see them side by side.', 'om-catalog' ) ) ),
-					array( 'skip_diamond', 'switch', __( '"Continue without a diamond"', 'om-catalog' ), array( 'description' => __( 'Lets customers finish with the setting alone and send the request — the centre stone is chosen with you, or it’s their own.', 'om-catalog' ) ) ),
+					array( 'skip_diamond', 'switch', __( '"Continue without a diamond"', 'om-catalog' ), array( 'description' => __( 'Lets customers finish with the setting alone and send the request — the center stone is chosen with you, or it’s their own.', 'om-catalog' ) ) ),
 					array( 'skip_text', 'text', __( 'Its text', 'om-catalog' ), array( 'condition' => array( 'skip_diamond' => 'yes' ) ) ),
 				),
 			),
@@ -1365,7 +1378,7 @@ class OM_Elementor_Reels_Widget extends Widget_Base {
 		$this->add_control(
 			'shape',
 			array(
-				'label'       => __( 'Centre shape (optional)', 'om-catalog' ),
+				'label'       => __( 'Center shape (optional)', 'om-catalog' ),
 				'type'        => Controls_Manager::TEXT,
 				'placeholder' => 'Oval',
 				'condition'   => array( 'source' => 'line' ),
@@ -1441,7 +1454,7 @@ class OM_Elementor_Reels_Widget extends Widget_Base {
 				'default' => 'title',
 				'options' => array(
 					'title'   => __( 'Design name (short)', 'om-catalog' ),
-					'shape'   => __( 'Centre shape', 'om-catalog' ),
+					'shape'   => __( 'Center shape', 'om-catalog' ),
 					'variant' => __( 'Carat / variant', 'om-catalog' ),
 					'none'    => __( 'None', 'om-catalog' ),
 				),
@@ -1525,7 +1538,7 @@ class OM_Elementor_Reels_Widget extends Widget_Base {
 		$this->add_control(
 			'colors',
 			array(
-				'label'       => __( 'Metal colour dots', 'om-catalog' ),
+				'label'       => __( 'Metal color dots', 'om-catalog' ),
 				'type'        => Controls_Manager::SWITCHER,
 				'default'     => 'yes',
 				'separator'   => 'before',
@@ -1621,8 +1634,8 @@ class OM_Elementor_Reels_Widget extends Widget_Base {
 			)
 		);
 
-		$this->add_control( 'ring_a', array( 'label' => __( 'Ring colour 1', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-reels' => '--om-reel-ring-a: {{VALUE}};' ) ) );
-		$this->add_control( 'ring_b', array( 'label' => __( 'Ring colour 2', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-reels' => '--om-reel-ring-b: {{VALUE}};' ) ) );
+		$this->add_control( 'ring_a', array( 'label' => __( 'Ring color 1', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-reels' => '--om-reel-ring-a: {{VALUE}};' ) ) );
+		$this->add_control( 'ring_b', array( 'label' => __( 'Ring color 2', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-reels' => '--om-reel-ring-b: {{VALUE}};' ) ) );
 		$this->add_control( 'ring_seen', array( 'label' => __( 'Ring once watched', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-reels' => '--om-reel-seen: {{VALUE}};' ) ) );
 		$this->add_control(
 			'ring_w',
@@ -1634,9 +1647,9 @@ class OM_Elementor_Reels_Widget extends Widget_Base {
 				'selectors'  => array( '{{WRAPPER}} .om-reels' => '--om-reel-ring-w: {{SIZE}}px;' ),
 			)
 		);
-		$this->add_control( 'label_color', array( 'label' => __( 'Label colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-reels' => '--om-reel-label: {{VALUE}};' ) ) );
+		$this->add_control( 'label_color', array( 'label' => __( 'Label color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-reels' => '--om-reel-label: {{VALUE}};' ) ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'label_typo', 'label' => __( 'Label typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-reel-label' ) );
-		$this->add_control( 'heading_color', array( 'label' => __( 'Heading colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-reels-heading' => 'color: {{VALUE}};' ) ) );
+		$this->add_control( 'heading_color', array( 'label' => __( 'Heading color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-reels-heading' => 'color: {{VALUE}};' ) ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'heading_typo', 'label' => __( 'Heading typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-reels-heading' ) );
 
 		$this->end_controls_section();
@@ -1758,7 +1771,7 @@ class OM_Elementor_Saved_Widget extends Widget_Base {
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'section_style', array( 'label' => __( 'Button', 'om-catalog' ), 'tab' => Controls_Manager::TAB_STYLE ) );
-		$this->add_control( 'color', array( 'label' => __( 'Colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-saved-open.om-saved-open' => 'color: {{VALUE}};', '{{WRAPPER}} .om-saved-open .om-save-icon' => 'background-color: {{VALUE}};' ) ) );
+		$this->add_control( 'color', array( 'label' => __( 'Color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-saved-open.om-saved-open' => 'color: {{VALUE}};', '{{WRAPPER}} .om-saved-open .om-save-icon' => 'background-color: {{VALUE}};' ) ) );
 		$this->add_control( 'count_bg', array( 'label' => __( 'Count background', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-saved-count' => 'background-color: {{VALUE}};' ) ) );
 		$this->add_control( 'count_color', array( 'label' => __( 'Count text', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-saved-count' => 'color: {{VALUE}};' ) ) );
 		$this->add_responsive_control(

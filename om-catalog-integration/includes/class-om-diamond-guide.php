@@ -116,10 +116,10 @@ class OM_Diamond_Guide {
 		$parts   = array();
 		if ( in_array( $color, array( 'D', 'E', 'F' ), true ) ) {
 			/* translators: %s: colour grade. */
-			$parts[] = sprintf( __( 'Colourless (%s) — the whitest there is.', 'om-catalog' ), $color );
+			$parts[] = sprintf( __( 'Colorless (%s) — the whitest there is.', 'om-catalog' ), $color );
 		} elseif ( in_array( $color, array( 'G', 'H' ), true ) ) {
 			/* translators: %s: colour grade. */
-			$parts[] = sprintf( __( 'Near-colourless (%s) — looks white in a ring.', 'om-catalog' ), $color );
+			$parts[] = sprintf( __( 'Near-colorless (%s) — looks white in a ring.', 'om-catalog' ), $color );
 		} elseif ( in_array( $color, array( 'I', 'J' ), true ) ) {
 			/* translators: %s: colour grade. */
 			$parts[] = sprintf( __( 'A faint warmth (%s) that is hard to see once set — great value.', 'om-catalog' ), $color );
@@ -131,7 +131,7 @@ class OM_Diamond_Guide {
 			$parts[] = __( 'Flawless inside.', 'om-catalog' );
 		} elseif ( in_array( $clarity, array( 'VVS1', 'VVS2' ), true ) ) {
 			/* translators: %s: clarity grade. */
-			$parts[] = sprintf( __( '%s: clean even under a jeweller’s loupe.', 'om-catalog' ), $clarity );
+			$parts[] = sprintf( __( '%s: clean even under a jeweler’s loupe.', 'om-catalog' ), $clarity );
 		} elseif ( in_array( $clarity, array( 'VS1', 'VS2' ), true ) ) {
 			/* translators: %s: clarity grade. */
 			$parts[] = sprintf( __( '%s: eye-clean, no marks you can see.', 'om-catalog' ), $clarity );

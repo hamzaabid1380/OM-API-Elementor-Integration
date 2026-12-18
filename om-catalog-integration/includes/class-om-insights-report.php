@@ -2767,7 +2767,7 @@ class OM_Insights_Report {
 
 	/** A page's search and filters ("q=oval&shape=pear") in words. */
 	public static function meta_words( $meta ) {
-		$names = array( 'q' => __( 'Search', 'om-catalog' ), 'shape' => __( 'Shape', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold colour', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'line' => __( 'Line', 'om-catalog' ), 'upto' => __( 'Price', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
+		$names = array( 'q' => __( 'Search', 'om-catalog' ), 'shape' => __( 'Shape', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'line' => __( 'Line', 'om-catalog' ), 'upto' => __( 'Price', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
 		$out   = array();
 		foreach ( explode( '&', (string) $meta ) as $pair ) {
 			$kv = explode( '=', $pair, 2 );
@@ -2783,7 +2783,7 @@ class OM_Insights_Report {
 	public static function action_words( $type, $label, $meta = '', $val = 0 ) {
 		$label = (string) $label;
 		$names = array(
-			'assistant' => array( 'open' => __( 'Opened the jeweller assistant', 'om-catalog' ), 'message' => __( 'Asked the assistant a question', 'om-catalog' ), 'starter' => __( 'Saw the assistant\'s starter question', 'om-catalog' ) ),
+			'assistant' => array( 'open' => __( 'Opened the jeweler assistant', 'om-catalog' ), 'message' => __( 'Asked the assistant a question', 'om-catalog' ), 'starter' => __( 'Saw the assistant\'s starter question', 'om-catalog' ) ),
 			'hint'      => array( 'open' => __( 'Opened the "Drop a hint" form', 'om-catalog' ), 'sent' => __( 'Sent a hint', 'om-catalog' ), 'page_view' => __( 'Opened a hint page', 'om-catalog' ), 'page_book' => __( 'Tapped Book a viewing on a hint page', 'om-catalog' ), 'page_ask' => __( 'Tapped Ask about it on a hint page', 'om-catalog' ) ),
 			'quiz'      => array( 'start' => __( 'Started the ring style quiz', 'om-catalog' ), 'step' => __( 'Answered a quiz question', 'om-catalog' ), 'complete' => __( 'Finished the quiz', 'om-catalog' ), 'email_open' => __( 'Opened "Email me my matches"', 'om-catalog' ) ),
 			'booking'   => array( 'open' => __( 'Opened the booking window', 'om-catalog' ), 'step' => __( 'Went on in the booking window', 'om-catalog' ), 'request' => __( 'Sent a visit request', 'om-catalog' ), 'calendar' => __( 'Opened the booking calendar', 'om-catalog' ) ),
@@ -4503,7 +4503,7 @@ class OM_Insights_Report {
 			$lrows[] = array( 'label' => ucwords( str_replace( '-', ' ', (string) $r['line'] ) ), 'icon' => 'designs', 'value' => (int) $r['views'], 'show' => self::compact( $r['views'] ), 'tip' => sprintf( __( 'In %s visits', 'om-catalog' ), number_format_i18n( (int) $r['visits'] ) ) );
 		}
 		$out  .= $this->panel( 'ln', __( 'Product lines', 'om-catalog' ), array( array( 'label' => '', 'head' => array( __( 'Line', 'om-catalog' ), __( 'Views', 'om-catalog' ) ), 'rows' => $lrows, 'empty' => __( 'No designs viewed yet.', 'om-catalog' ) ) ) );
-		$names = array( 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold colour', 'om-catalog' ), 'finger_size' => __( 'Ring size', 'om-catalog' ), 'level' => __( 'Setting', 'om-catalog' ), 'quality' => __( 'Diamond quality', 'om-catalog' ) );
+		$names = array( 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'finger_size' => __( 'Ring size', 'om-catalog' ), 'level' => __( 'Setting', 'om-catalog' ), 'quality' => __( 'Diamond quality', 'om-catalog' ) );
 		$tabs  = array();
 		foreach ( $names as $key => $name ) {
 			if ( empty( $data['options'][ $key ] ) ) {
@@ -4516,7 +4516,7 @@ class OM_Insights_Report {
 			}
 			$tabs[] = array( 'label' => $name, 'head' => array( $name, __( 'Times chosen', 'om-catalog' ) ), 'rows' => $rows, 'empty' => '' );
 		}
-		$out .= $tabs ? $this->panel( 'op', __( 'Options people pick', 'om-catalog' ), $tabs ) : self::card( __( 'Options people pick', 'om-catalog' ), self::empty_note( __( 'Nobody has changed a metal, colour or size on a product page yet.', 'om-catalog' ) ) );
+		$out .= $tabs ? $this->panel( 'op', __( 'Options people pick', 'om-catalog' ), $tabs ) : self::card( __( 'Options people pick', 'om-catalog' ), self::empty_note( __( 'Nobody has changed a metal, color or size on a product page yet.', 'om-catalog' ) ) );
 		$rows = array();
 		foreach ( $data['pairs'] as $r ) {
 			$names_list = array();
@@ -4566,7 +4566,7 @@ class OM_Insights_Report {
 		}
 		$out  .= self::card( __( 'Searches that found nothing', 'om-catalog' ), self::table( array( __( 'Search', 'om-catalog' ), __( 'Times', 'om-catalog' ), '' ), $rows, __( 'Every search found something.', 'om-catalog' ) ), array( 'sub' => __( 'What visitors wanted and didn\'t find: ideas for designs to add, or words to use in titles.', 'om-catalog' ) ) );
 		$out  .= '</div>';
-		$names = array( 'shape' => __( 'Diamond shape', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold colour', 'om-catalog' ), 'upto' => __( 'Price up to', 'om-catalog' ), 'line' => __( 'Product line', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
+		$names = array( 'shape' => __( 'Diamond shape', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'upto' => __( 'Price up to', 'om-catalog' ), 'line' => __( 'Product line', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
 		$tabs  = array();
 		foreach ( $names as $key => $name ) {
 			if ( empty( $data['filters'][ $key ] ) ) {
@@ -4643,7 +4643,7 @@ class OM_Insights_Report {
 				__( 'Tools and extras', 'om-catalog' ),
 				'sparkle',
 				array(
-					array( __( 'Jeweller assistant opened', 'om-catalog' ), $sum( 'assistant', 'open' ), 'sparkle' ),
+					array( __( 'Jeweler assistant opened', 'om-catalog' ), $sum( 'assistant', 'open' ), 'sparkle' ),
 					array( __( 'Questions to the assistant', 'om-catalog' ), $sum( 'assistant', 'message' ), 'sparkle' ),
 					array( __( 'Ring builder steps', 'om-catalog' ), $sum( 'builder' ), 'designs' ),
 					array( __( 'Ring designer opened', 'om-catalog' ), $sum( 'designer' ), 'designs' ),
@@ -4721,7 +4721,7 @@ class OM_Insights_Report {
 		list( $now, $was ) = $f;
 		$vs   = $this->compare_name( true );
 		/* translators: %s: "the period before" or "the same time last year". */
-		$note = '<p class="om-ins-tipline">' . self::icon( 'info' ) . '<span>' . esc_html( sprintf( __( 'Each step counts visits, so a visit that sent two forms counts once, and leads that skipped a step (a visit request from the home page, say) are not in "From visit to lead". The Leads tab counts every form sent. Grey numbers: %s.', 'om-catalog' ), $this->compare_name() ) ) . '</span></p>';
+		$note = '<p class="om-ins-tipline">' . self::icon( 'info' ) . '<span>' . esc_html( sprintf( __( 'Each step counts visits, so a visit that sent two forms counts once, and leads that skipped a step (a visit request from the home page, say) are not in "From visit to lead". The Leads tab counts every form sent. Gray numbers: %s.', 'om-catalog' ), $this->compare_name() ) ) . '</span></p>';
 		$out  = $note . '<div class="om-ins-grid">';
 		$out .= self::funnel( __( 'From visit to lead', 'om-catalog' ), __( 'Of all visits: how many looked at a design, then saved or compared one, then got in touch.', 'om-catalog' ), $now['shop'], $was['shop'], $vs );
 		$out .= self::funnel( __( 'Booking window', 'om-catalog' ), __( 'Where people stop between opening it and sending the request.', 'om-catalog' ), $now['booking'], $was['booking'], $vs );
@@ -4797,7 +4797,7 @@ class OM_Insights_Report {
 		$form  = '<form class="om-ins-settings-form" id="om-ins-settings-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-om-ins-settings><input type="hidden" name="action" value="om_ins_settings" />' . wp_nonce_field( 'om_ins_settings', '_wpnonce', true, false );
 		$form .= $switch( 'om_ins', __( 'Collect insights', 'om-catalog' ), __( 'A small script on every page reports what visitors do to this site, and nowhere else.', 'om-catalog' ) );
 		$form .= $switch( 'om_ins_staff', __( 'Leave out logged-in staff', 'om-catalog' ), __( 'Your own browsing, and your team\'s, isn\'t counted while logged in.', 'om-catalog' ) );
-		$form .= $switch( 'om_ins_vid', __( 'Recognise returning visitors', 'om-catalog' ), __( 'Keeps an anonymous ID in the visitor\'s browser for up to 400 days, so a second visit is linked to the first. Off: every visit stands alone.', 'om-catalog' ) );
+		$form .= $switch( 'om_ins_vid', __( 'Recognize returning visitors', 'om-catalog' ), __( 'Keeps an anonymous ID in the visitor\'s browser for up to 400 days, so a second visit is linked to the first. Off: every visit stands alone.', 'om-catalog' ) );
 		$form .= $switch( 'om_ins_dnt', __( 'Respect "Do Not Track" and Global Privacy Control', 'om-catalog' ), __( 'Browsers set to ask sites not to track them are not counted at all.', 'om-catalog' ) );
 		$form .= $switch( 'om_ins_journey', __( 'Show the visit behind each inquiry', 'om-catalog' ), __( 'Adds "Their visit" (where they came from, what they looked at and saved) to inquiries in wp-admin and to the emails you get.', 'om-catalog' ) );
 		$form .= $switch( 'om_ins_speed', __( 'Measure page speed', 'om-catalog' ), __( 'Visitors\' browsers report how fast each page showed and answered (Google\'s Core Web Vitals), shown under Pages. Adds nothing to the page\'s weight.', 'om-catalog' ) );

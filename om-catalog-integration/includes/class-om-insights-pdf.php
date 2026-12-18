@@ -1552,7 +1552,7 @@ class OM_Insights_Pdf {
 	private function over_time() {
 		$chart = $this->d['chart'];
 		/* translators: 1: hour, day, week or month, 2: "the period before" or "the same time last year". */
-		$desc = sprintf( __( 'Visitors each %1$s in this period, with %2$s in grey.', 'om-catalog' ), self::unit_word( $chart['unit'] ), $this->r->compare_name() );
+		$desc = sprintf( __( 'Visitors each %1$s in this period, with %2$s in gray.', 'om-catalog' ), self::unit_word( $chart['unit'] ), $this->r->compare_name() );
 		if ( ! empty( $chart['partial'] ) || in_array( true, (array) ( $chart['short'] ?? array() ), true ) ) {
 			$desc .= ' ' . __( 'A hollow dot stands for a stretch that isn\'t over yet, or that the period cuts short, so it would look like a fall in the line.', 'om-catalog' );
 		}
@@ -2545,7 +2545,7 @@ class OM_Insights_Pdf {
 
 		$titles = array(
 			'metal'       => __( 'Metal', 'om-catalog' ),
-			'color'       => __( 'Gold colour', 'om-catalog' ),
+			'color'       => __( 'Gold color', 'om-catalog' ),
 			'finger_size' => __( 'Ring size', 'om-catalog' ),
 			'level'       => __( 'Setting', 'om-catalog' ),
 			'quality'     => __( 'Diamond quality', 'om-catalog' ),
@@ -2558,7 +2558,7 @@ class OM_Insights_Pdf {
 			}
 		}
 		if ( $parts ) {
-			$this->sub( __( 'Options people pick', 'om-catalog' ), __( 'Metals, gold colours, ring sizes and diamond qualities chosen on product pages.', 'om-catalog' ), 15 + max( wp_list_pluck( array_slice( $parts, 0, 3 ), 2 ) ) );
+			$this->sub( __( 'Options people pick', 'om-catalog' ), __( 'Metals, gold colors, ring sizes and diamond qualities chosen on product pages.', 'om-catalog' ), 15 + max( wp_list_pluck( array_slice( $parts, 0, 3 ), 2 ) ) );
 			$this->columns( $parts, 3, true );
 		}
 
@@ -2627,7 +2627,7 @@ class OM_Insights_Pdf {
 			'shape' => __( 'Diamond shape', 'om-catalog' ),
 			'style' => __( 'Style', 'om-catalog' ),
 			'metal' => __( 'Metal', 'om-catalog' ),
-			'color' => __( 'Gold colour', 'om-catalog' ),
+			'color' => __( 'Gold color', 'om-catalog' ),
 			'upto'  => __( 'Price up to', 'om-catalog' ),
 			'line'  => __( 'Product line', 'om-catalog' ),
 			'sort'  => __( 'Sorted by', 'om-catalog' ),
@@ -2809,7 +2809,7 @@ class OM_Insights_Pdf {
 			array( __( 'Drop a hint (counted in hints)', 'om-catalog' ), 'hint' ),
 		);
 		/* translators: %s: "Period before" or "Last year". */
-		$this->section( __( 'Step by step', 'om-catalog' ), sprintf( __( 'How far people get. Each bar is the visits that reached that step, as a share of the first step; the small line says how many carried on from the step before. Grey numbers: %s. The Leads part counts every form sent; here a visit counts once.', 'om-catalog' ), $this->r->compare_name() ), self::funnel_h( $f['shop'] ) );
+		$this->section( __( 'Step by step', 'om-catalog' ), sprintf( __( 'How far people get. Each bar is the visits that reached that step, as a share of the first step; the small line says how many carried on from the step before. Gray numbers: %s. The Leads part counts every form sent; here a visit counts once.', 'om-catalog' ), $this->r->compare_name() ), self::funnel_h( $f['shop'] ) );
 		foreach ( $list as $one ) {
 			$this->funnel( $one[0], $f[ $one[1] ], $b[ $one[1] ] ?? array() );
 		}

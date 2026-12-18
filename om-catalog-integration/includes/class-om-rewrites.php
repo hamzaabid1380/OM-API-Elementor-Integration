@@ -25,6 +25,9 @@ class OM_Rewrites {
 
 	private $current_style = '';
 
+	/** @var array|null Title, description, URL and image for the search tags. */
+	private $seo = null;
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -40,8 +43,17 @@ class OM_Rewrites {
 		add_filter( 'pre_handle_404', array( $this, 'handle_status' ), 10, 2 );
 		// Late, so an SEO plugin's generic title doesn't replace the product's.
 		add_filter( 'pre_get_document_title', array( $this, 'product_document_title' ), 99 );
-		add_filter( 'wp_robots', array( $this, 'product_robots' ) );
+		add_filter( 'wp_robots', array( $this, 'product_robots' ), 20 );
 		add_action( 'wp_head', array( $this, 'product_meta_tags' ), 5 );
+		// Rank Math prints these tags itself (and drops WordPress's robots
+		// filters), so it is handed the product's instead.
+		add_filter( 'rank_math/frontend/title', array( $this, 'rank_math_title' ) );
+		add_filter( 'rank_math/frontend/description', array( $this, 'rank_math_description' ) );
+		add_filter( 'rank_math/frontend/canonical', array( $this, 'rank_math_canonical' ) );
+		add_filter( 'rank_math/frontend/robots', array( $this, 'rank_math_robots' ) );
+		add_filter( 'rank_math/opengraph/type', array( $this, 'rank_math_og_type' ) );
+		add_filter( 'rank_math/opengraph/facebook/image', array( $this, 'rank_math_image' ) );
+		add_filter( 'rank_math/opengraph/twitter/image', array( $this, 'rank_math_image' ) );
 		add_action( 'template_redirect', array( $this, 'protect_layout_page' ) );
 		add_filter( 'template_include', array( $this, 'maybe_load_product_template' ) );
 	}
@@ -75,7 +87,9 @@ class OM_Rewrites {
 			$this->ensure_product_loaded();
 			if ( ! $this->current_product || is_wp_error( $this->current_product ) ) {
 				$robots['noindex'] = true;
-				$robots['follow']  = true;
+				if ( empty( $robots['nofollow'] ) ) {
+					$robots['follow'] = true;
+				}
 			}
 		}
 		return $robots;
@@ -169,50 +183,104 @@ class OM_Rewrites {
 		return true; // Stop WP's own 404 handling either way; status is set above.
 	}
 
+	/** The product on this request, or null (another page, or a product that isn't found). */
+	private function product() {
+		if ( ! $this->is_product_request() ) {
+			return null;
+		}
+		$this->ensure_product_loaded();
+		return ( $this->current_product && ! is_wp_error( $this->current_product ) ) ? $this->current_product : null;
+	}
+
+	/**
+	 * The product's search tags: a title of its own ("Solitaire Bezel Engagement Ring, 2 ct Oval
+	 * (85535-OV-10.5X7)", as several designs share a name), description, address and photo.
+	 */
+	private function seo() {
+		if ( null === $this->seo ) {
+			$product   = $this->product();
+			$this->seo = $product ? array(
+				'title'       => OM_SEO::product_title( $product, $this->current_style, $this->current_line ),
+				'description' => OM_SEO::product_description( $product, $this->current_style, $this->current_line ),
+				'url'         => om_product_url( $this->current_line, $this->current_style ),
+				'image'       => ! empty( $product['images'][0] ) ? (string) om_image_url( $product['images'][0] ) : '',
+			) : array();
+		}
+		return $this->seo;
+	}
+
+	/** "Title – Site", with the separator of the site's other titles. Unescaped. */
+	private function full_title() {
+		$seo   = $this->seo();
+		$title = $seo ? $seo['title'] : __( 'Product not found', 'om-catalog' );
+		$sep   = OM_SEO::rank_math() ? OM_SEO::rank_math_separator() : (string) apply_filters( 'document_title_separator', '-' );
+		return $title . ' ' . $sep . ' ' . wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
+	}
+
 	public function product_document_title( $title ) {
 		if ( ! $this->is_product_request() ) {
 			return $title;
 		}
+		$full = $this->full_title();
+		// Escaped as WordPress escapes its own titles (this filter skips that).
+		return OM_SEO::rank_math() ? esc_html( $full ) : (string) apply_filters( 'document_title', $full );
+	}
 
-		$this->ensure_product_loaded();
+	public function rank_math_title( $title ) {
+		return $this->is_product_request() ? $this->full_title() : $title;
+	}
 
-		if ( $this->current_product && ! is_wp_error( $this->current_product ) && ! empty( $this->current_product['title'] ) ) {
-			return $this->current_product['title'] . ' | ' . get_bloginfo( 'name' );
+	public function rank_math_description( $description ) {
+		$seo = $this->seo();
+		return $seo ? $seo['description'] : $description;
+	}
+
+	public function rank_math_canonical( $canonical ) {
+		$seo = $this->seo();
+		return $seo ? $seo['url'] : $canonical;
+	}
+
+	public function rank_math_robots( $robots ) {
+		if ( $this->is_product_request() && ! $this->product() && is_array( $robots ) ) {
+			$robots['index'] = 'noindex';
+			if ( empty( $robots['follow'] ) ) {
+				$robots['follow'] = 'follow';
+			}
 		}
+		return $robots;
+	}
 
-		return __( 'Product not found', 'om-catalog' ) . ' | ' . get_bloginfo( 'name' );
+	public function rank_math_og_type( $type ) {
+		return $this->product() ? 'product' : $type;
+	}
+
+	public function rank_math_image( $image ) {
+		$seo = $this->seo();
+		return ( $seo && '' !== $seo['image'] ) ? $seo['image'] : $image;
 	}
 
 	public function product_meta_tags() {
-		if ( ! $this->is_product_request() ) {
+		$product = $this->product();
+		if ( ! $product ) {
 			return;
 		}
-		$this->ensure_product_loaded();
-		if ( ! $this->current_product || is_wp_error( $this->current_product ) ) {
-			return;
+		$seo = $this->seo();
+
+		// With Rank Math, it prints these from the filters above.
+		if ( ! OM_SEO::rank_math() ) {
+			echo '<link rel="canonical" href="' . esc_url( $seo['url'] ) . '" />' . "\n";
+			echo '<meta name="description" content="' . esc_attr( $seo['description'] ) . '" />' . "\n";
+			echo '<meta property="og:type" content="product" />' . "\n";
+			echo '<meta property="og:title" content="' . esc_attr( $seo['title'] ) . '" />' . "\n";
+			echo '<meta property="og:description" content="' . esc_attr( $seo['description'] ) . '" />' . "\n";
+			echo '<meta property="og:url" content="' . esc_url( $seo['url'] ) . '" />' . "\n";
+			if ( '' !== $seo['image'] ) {
+				echo '<meta property="og:image" content="' . esc_url( $seo['image'] ) . '" />' . "\n";
+			}
 		}
 
-		$product = $this->current_product;
-		$title   = isset( $product['title'] ) ? $product['title'] : '';
-		$desc    = ! empty( $product['description'] )
-			? wp_strip_all_tags( $product['description'] )
-			/* translators: 1: product title, 2: site name, 3: style number. */
-			: sprintf( __( '%1$s from %2$s. Style %3$s.', 'om-catalog' ), $title, get_bloginfo( 'name' ), $this->current_style );
-		$desc    = mb_substr( $desc, 0, 160 );
-		$image   = ! empty( $product['images'][0] ) ? om_image_url( $product['images'][0] ) : '';
-		$url     = om_product_url( $this->current_line, $this->current_style );
-
-		echo '<link rel="canonical" href="' . esc_url( $url ) . '" />' . "\n";
-		echo '<meta name="description" content="' . esc_attr( $desc ) . '" />' . "\n";
-		echo '<meta property="og:type" content="product" />' . "\n";
-		echo '<meta property="og:title" content="' . esc_attr( $title ) . '" />' . "\n";
-		echo '<meta property="og:description" content="' . esc_attr( $desc ) . '" />' . "\n";
-		echo '<meta property="og:url" content="' . esc_url( $url ) . '" />' . "\n";
-		if ( $image ) {
-			echo '<meta property="og:image" content="' . esc_url( $image ) . '" />' . "\n";
-		}
-
-		$this->product_schema( $product, $title, $desc, $url );
+		$about = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) ( $product['description'] ?? '' ) ) ) );
+		$this->product_schema( $product, (string) ( $product['title'] ?? '' ), '' !== $about ? $about : $seo['description'], $seo['url'] );
 	}
 
 	/**

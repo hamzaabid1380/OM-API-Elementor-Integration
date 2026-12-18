@@ -65,13 +65,16 @@ class OM_Ring_Builder {
 			'per_page'        => 12,
 			'diamond_origin'  => '',
 			'heading'         => '',
+			// The tag of the builder's main title (start screen, or each
+			// step's title): h1 when the builder is the page's main content.
+			'title_tag'       => 'h1',
 			// The "Choose a setting" grid looks like the catalog widget on
 			// this page: '' = find one automatically, 'none' = own look.
 			'look_page'       => '',
 
 			// Start screen.
 			'intro_eyebrow'   => __( 'Ring builder', 'om-catalog' ),
-			'intro_title'     => __( 'Design your engagement ring', 'om-catalog' ),
+			'intro_title'     => __( 'Design your own engagement ring', 'om-catalog' ),
 			'intro_text'      => __( 'Three short steps. We only show diamonds that fit the setting you choose, and you can change anything before you send it to us.', 'om-catalog' ),
 			'start_setting'   => 'yes',
 			'setting_tag'     => __( 'Most popular', 'om-catalog' ),
@@ -81,7 +84,7 @@ class OM_Ring_Builder {
 			'start_diamond'   => 'yes',
 			'diamond_tag'     => __( 'For stone lovers', 'om-catalog' ),
 			'diamond_title'   => __( 'Start with a diamond', 'om-catalog' ),
-			'diamond_text'    => __( 'Choose the centre stone by shape, carat, colour and clarity, then find a setting made for it.', 'om-catalog' ),
+			'diamond_text'    => __( 'Choose the center stone by shape, carat, color and clarity, then find a setting made for it.', 'om-catalog' ),
 			'diamond_cta'     => __( 'Browse diamonds', 'om-catalog' ),
 			'start_guide'     => 'yes',
 			'guide_tag'       => __( 'Not sure?', 'om-catalog' ),
@@ -102,7 +105,7 @@ class OM_Ring_Builder {
 			'guide_setting'   => __( "Pick the design you love. Next, you'll choose its diamond — we only show stones that fit.", 'om-catalog' ),
 			'guide_setting2'  => __( 'Only settings made for your {diamond}. We match the head size to it.', 'om-catalog' ),
 			'guide_diamond'   => __( 'Every stone here fits your {setting}.', 'om-catalog' ),
-			'guide_diamond1'  => __( 'Choose the centre stone first. Next, we show only settings made for it.', 'om-catalog' ),
+			'guide_diamond1'  => __( 'Choose the center stone first. Next, we show only settings made for it.', 'om-catalog' ),
 			'guide_review'    => __( 'Check the details, choose the metal and your ring size, then send it to us.', 'om-catalog' ),
 			'tip_setting'     => __( 'Not sure where to start? Filter by shape first — it decides the diamond.', 'om-catalog' ),
 			'choose_text'     => __( 'Choose this setting', 'om-catalog' ),
@@ -402,7 +405,8 @@ class OM_Ring_Builder {
 			'' !== $save ? ' data-om-rb-save="' . esc_attr( $save ) . '"' : ''
 		);
 		if ( '' !== trim( (string) $atts['heading'] ) && 'start' !== $step ) {
-			echo '<h2 class="om-builder-heading">' . esc_html( $atts['heading'] ) . '</h2>';
+			$tag = self::title_tag( $atts );
+			echo '<' . $tag . ' class="om-builder-heading">' . esc_html( $atts['heading'] ) . '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the tag is from a fixed list.
 		}
 
 		if ( $state['diamond'] && ! $has_diamond && ! $later ) {
@@ -484,7 +488,8 @@ class OM_Ring_Builder {
 		echo '<div class="om-rb-head"><div class="om-rb-head-text">';
 		/* translators: 1: step number, 2: number of steps. */
 		echo '<p class="om-rb-eyebrow">' . esc_html( sprintf( __( 'Step %1$d of %2$d', 'om-catalog' ), $n, count( $order ) ) ) . '</p>';
-		echo '<h2 class="om-rb-title">' . esc_html( $titles[ $step ] ) . '</h2>';
+		$tag = self::step_tag( $atts );
+		echo '<' . $tag . ' class="om-rb-title">' . esc_html( $titles[ $step ] ) . '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the tag is from a fixed list.
 		if ( '' !== trim( (string) $guide ) ) {
 			echo '<p class="om-rb-guide">' . esc_html( $guide ) . '</p>';
 		}
@@ -588,7 +593,8 @@ class OM_Ring_Builder {
 		);
 		echo '<div class="om-rb-head"><div class="om-rb-head-text">';
 		echo '<p class="om-rb-eyebrow">' . esc_html( $atts['guide_eyebrow'] ) . '</p>';
-		echo '<h2 class="om-rb-title">' . esc_html( $budget_mode ? $atts['guide_heading_b'] : $atts['guide_heading'] ) . '</h2>';
+		$tag = self::step_tag( $atts );
+		echo '<' . $tag . ' class="om-rb-title">' . esc_html( $budget_mode ? $atts['guide_heading_b'] : $atts['guide_heading'] ) . '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the tag is from a fixed list.
 		if ( '' !== trim( (string) $atts['guide_intro'] ) ) {
 			echo '<p class="om-rb-guide">' . esc_html( $atts['guide_intro'] ) . '</p>';
 		}
@@ -708,6 +714,21 @@ class OM_Ring_Builder {
 		return $code();
 	}
 
+	/** The main title's tag: h1, h2 or h3 (anything else is h2). */
+	private static function title_tag( $atts ) {
+		$tag = strtolower( (string) ( $atts['title_tag'] ?? 'h1' ) );
+		return in_array( $tag, array( 'h1', 'h2', 'h3' ), true ) ? $tag : 'h2';
+	}
+
+	/** A step's title: the main tag, unless a heading above the steps already holds it. */
+	private static function step_tag( $atts ) {
+		$tag = self::title_tag( $atts );
+		if ( '' !== trim( (string) ( $atts['heading'] ?? '' ) ) ) {
+			return 'h1' === $tag ? 'h2' : ( 'h2' === $tag ? 'h3' : 'h3' );
+		}
+		return $tag;
+	}
+
 	private function render_start( $atts, $link, $order ) {
 		echo '<div class="om-rb-start">';
 		echo '<div class="om-rb-start-head">';
@@ -716,7 +737,8 @@ class OM_Ring_Builder {
 		}
 		$title = '' !== trim( (string) $atts['intro_title'] ) ? $atts['intro_title'] : $atts['heading'];
 		if ( '' !== trim( (string) $title ) ) {
-			echo '<h2 class="om-rb-start-title">' . esc_html( $title ) . '</h2>';
+			$tag = self::title_tag( $atts );
+			echo '<' . $tag . ' class="om-rb-start-title">' . esc_html( $title ) . '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the tag is from a fixed list.
 		}
 		if ( '' !== trim( (string) $atts['intro_text'] ) ) {
 			echo '<p class="om-rb-start-text">' . esc_html( $atts['intro_text'] ) . '</p>';
@@ -942,7 +964,7 @@ class OM_Ring_Builder {
 			return '';
 		}
 		$cfg  = OM_Assistant::front_config();
-		$text = is_array( $cfg ) ? (string) $cfg['launcher'] : __( 'Ask our jeweller', 'om-catalog' );
+		$text = is_array( $cfg ) ? (string) $cfg['launcher'] : __( 'Ask our jeweler', 'om-catalog' );
 		return '<button type="button" class="om-rb-chat' . ( '' !== $class ? ' ' . esc_attr( $class ) : '' ) . '" data-om-ai-open hidden><span class="om-ai-spark" aria-hidden="true"></span><span class="om-rb-chat-text">' . esc_html( $text ) . '</span></button>';
 	}
 
@@ -1028,7 +1050,7 @@ class OM_Ring_Builder {
 		$diamond_img = (string) ( $diamond['image_url'] ?? '' );
 		$setting_url = om_product_url( $state['line'], $state['style'] );
 		/* translators: %s: carat. */
-		$head_text = '' !== (string) $head ? sprintf( __( 'Head size set for a %s ct centre stone', 'om-catalog' ), rtrim( rtrim( number_format( (float) $head, 2 ), '0' ), '.' ) ) : '';
+		$head_text = '' !== (string) $head ? sprintf( __( 'Head size set for a %s ct center stone', 'om-catalog' ), rtrim( rtrim( number_format( (float) $head, 2 ), '0' ), '.' ) ) : '';
 
 		if ( $later ) {
 			$summary = sprintf(
@@ -1123,7 +1145,7 @@ class OM_Ring_Builder {
 							<p class="om-rb-hero-tag">
 								<span class="om-rb-hero-stone" aria-hidden="true"><?php echo OM_Diamonds::shape_icon( $later ? (string) self::setting_shape( $setting ) : (string) ( $diamond['shape'] ?? 'Round' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></span>
 								<span class="om-rb-hero-text">
-									<span class="om-rb-hero-line"><?php echo esc_html( $later ? __( 'Centre stone: to choose with us', 'om-catalog' ) : OM_Diamonds::describe( $diamond ) ); ?></span>
+									<span class="om-rb-hero-line"><?php echo esc_html( $later ? __( 'Center stone: to choose with us', 'om-catalog' ) : OM_Diamonds::describe( $diamond ) ); ?></span>
 									<span class="om-rb-hero-meta"><?php echo esc_html( implode( ' · ', array_filter( array( trim( $metal . ' ' . $color ), $later ? '' : ( ! empty( $diamond['is_lab'] ) ? __( 'Lab-grown', 'om-catalog' ) : __( 'Natural', 'om-catalog' ) ) ), 'strlen' ) ) ); ?></span>
 								</span>
 							</p>
@@ -1152,7 +1174,7 @@ class OM_Ring_Builder {
 							<div class="om-review-info">
 								<p class="om-review-kicker"><?php esc_html_e( 'Diamond', 'om-catalog' ); ?></p>
 								<p class="om-review-title"><?php esc_html_e( 'To choose with us', 'om-catalog' ); ?></p>
-								<p class="om-rb-later-note"><?php esc_html_e( 'We’ll help you pick the centre stone — or set one you already have. Mention it in your request.', 'om-catalog' ); ?></p>
+								<p class="om-rb-later-note"><?php esc_html_e( 'We’ll help you pick the center stone — or set one you already have. Mention it in your request.', 'om-catalog' ); ?></p>
 								<a class="om-review-change" href="<?php echo esc_url( $link( array( 'diamond' => '', 'step' => 'diamond' ) ) ); ?>"><?php esc_html_e( 'Choose a diamond now', 'om-catalog' ); ?></a>
 							</div>
 						</div>
@@ -1192,7 +1214,7 @@ class OM_Ring_Builder {
 				<?php endif; ?>
 				<?php if ( count( $colors ) > 1 ) : ?>
 					<div class="om-rb-choice">
-						<p class="om-rb-choice-label"><?php esc_html_e( 'Colour', 'om-catalog' ); ?></p>
+						<p class="om-rb-choice-label"><?php esc_html_e( 'Color', 'om-catalog' ); ?></p>
 						<div class="om-rb-pills"><?php echo $pill_links( $colors, $color, 'color', $link ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the closure. ?></div>
 					</div>
 				<?php endif; ?>

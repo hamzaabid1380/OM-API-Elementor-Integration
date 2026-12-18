@@ -234,7 +234,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 		$this->add_control(
 			'filter_metals',
 			array(
-				'label'       => __( 'Metal colour filter', 'om-catalog' ),
+				'label'       => __( 'Metal color filter', 'om-catalog' ),
 				'type'        => Controls_Manager::SWITCHER,
 				'default'     => '',
 				'description' => __( 'White, Yellow and Rose.', 'om-catalog' ),
@@ -304,7 +304,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 					'collections' => __( 'Collections (every group not listed on its own)', 'om-catalog' ),
 					'custom'      => __( 'One collection group, by name', 'om-catalog' ),
 					'shape'       => __( 'Shape', 'om-catalog' ),
-					'metal'       => __( 'Metal colour', 'om-catalog' ),
+					'metal'       => __( 'Metal color', 'om-catalog' ),
 				),
 			)
 		);
@@ -357,7 +357,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 					array( 'group' => 'shape' ),
 					array( 'group' => 'metal' ),
 				),
-				'title_field' => "{{{ ( 'custom' === group ? ( group_name || 'Collection group' ) : ( { line: 'Product type', collections: 'Collections', shape: 'Shape', metal: 'Metal colour' }[ group ] || group ) ) + ( 'yes' === hide ? ' (hidden)' : ( 'yes' === collapsed ? ' (starts closed)' : '' ) ) }}}",
+				'title_field' => "{{{ ( 'custom' === group ? ( group_name || 'Collection group' ) : ( { line: 'Product type', collections: 'Collections', shape: 'Shape', metal: 'Metal color' }[ group ] || group ) ) + ( 'yes' === hide ? ' (hidden)' : ( 'yes' === collapsed ? ' (starts closed)' : '' ) ) }}}",
 				'prevent_empty' => false,
 				'description' => __( 'Applies to the sidebar, top bar and dropdowns. Shape and metal only show when switched on above; filters missing from the list keep their place at the end.', 'om-catalog' ),
 			)
@@ -411,7 +411,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 				'type'      => Controls_Manager::SELECT,
 				'default'   => 'swatches',
 				'options'   => array(
-					'swatches' => __( 'Colour swatches in a row', 'om-catalog' ),
+					'swatches' => __( 'Color swatches in a row', 'om-catalog' ),
 					'list'     => __( 'List', 'om-catalog' ),
 				),
 				'condition' => array(
@@ -563,7 +563,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 		$this->add_control(
 			'badge_shape',
 			array(
-				'label'   => __( 'Centre-shape badge (e.g. "Oval")', 'om-catalog' ),
+				'label'   => __( 'Center-shape badge (e.g. "Oval")', 'om-catalog' ),
 				'type'    => Controls_Manager::SWITCHER,
 				'default' => '',
 			)
@@ -1091,7 +1091,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 				'options'   => array(
 					'soft'    => __( 'Soft tint', 'om-catalog' ),
 					'outline' => __( 'Outline (dashed frame)', 'om-catalog' ),
-					'dark'    => __( 'Dark (brand colour)', 'om-catalog' ),
+					'dark'    => __( 'Dark (brand color)', 'om-catalog' ),
 					'image'   => __( 'Photo background', 'om-catalog' ),
 				),
 				'condition' => array( 'end_card' => 'yes' ),
@@ -1239,11 +1239,11 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 			)
 		);
 
-		$this->add_control( 'head_eyebrow_color', array( 'label' => __( 'Eyebrow colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-intro-eyebrow' => 'color: {{VALUE}};' ) ) );
+		$this->add_control( 'head_eyebrow_color', array( 'label' => __( 'Eyebrow color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-intro-eyebrow' => 'color: {{VALUE}};' ) ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'head_eyebrow_typo', 'label' => __( 'Eyebrow typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-intro-eyebrow' ) );
-		$this->add_control( 'head_title_color', array( 'label' => __( 'Title colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-catalog-wrap .om-intro-title' => 'color: {{VALUE}};' ) ) );
+		$this->add_control( 'head_title_color', array( 'label' => __( 'Title color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-catalog-wrap .om-intro-title' => 'color: {{VALUE}};' ) ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'head_title_typo', 'label' => __( 'Title typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-catalog-wrap .om-intro-title' ) );
-		$this->add_control( 'head_text_color', array( 'label' => __( 'Text colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-intro-text' => 'color: {{VALUE}};' ) ) );
+		$this->add_control( 'head_text_color', array( 'label' => __( 'Text color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-intro-text' => 'color: {{VALUE}};' ) ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'head_text_typo', 'label' => __( 'Text typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-intro-text' ) );
 		$this->add_responsive_control(
 			'head_text_width',
@@ -1255,7 +1255,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 				'selectors'  => array( '{{WRAPPER}} .om-intro-text' => 'max-width: {{SIZE}}{{UNIT}};' ),
 			)
 		);
-		$this->add_control( 'head_rule_color', array( 'label' => __( 'Rule colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-intro-rule' => '--om-head-rule-c: {{VALUE}}; opacity: 1;' ), 'condition' => array( 'head_rule' => 'yes' ) ) );
+		$this->add_control( 'head_rule_color', array( 'label' => __( 'Rule color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'separator' => 'before', 'selectors' => array( '{{WRAPPER}} .om-intro-rule' => '--om-head-rule-c: {{VALUE}}; opacity: 1;' ), 'condition' => array( 'head_rule' => 'yes' ) ) );
 		$this->add_control(
 			'head_rule_width',
 			array(
@@ -1351,9 +1351,9 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 
 		$this->add_control( 'end_bg', array( 'label' => __( 'Background', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-bg: {{VALUE}}; --om-end-bg-solid: {{VALUE}};' ), 'condition' => array( 'end_theme!' => 'image' ) ) );
 		$this->add_control( 'end_overlay', array( 'label' => __( 'Photo overlay', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-overlay: {{VALUE}};' ), 'condition' => array( 'end_theme' => 'image' ) ) );
-		$this->add_control( 'end_fg', array( 'label' => __( 'Title & button colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-fg: {{VALUE}};' ) ) );
-		$this->add_control( 'end_muted', array( 'label' => __( 'Eyebrow & text colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-muted: {{VALUE}};' ) ) );
-		$this->add_control( 'end_border', array( 'label' => __( 'Border colour', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-line: {{VALUE}};' ) ) );
+		$this->add_control( 'end_fg', array( 'label' => __( 'Title & button color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-fg: {{VALUE}};' ) ) );
+		$this->add_control( 'end_muted', array( 'label' => __( 'Eyebrow & text color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-muted: {{VALUE}};' ) ) );
+		$this->add_control( 'end_border', array( 'label' => __( 'Border color', 'om-catalog' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .om-end-card' => '--om-end-line: {{VALUE}};' ) ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'end_eyebrow_typo', 'label' => __( 'Eyebrow typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-end-eyebrow', 'separator' => 'before' ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'end_title_typo', 'label' => __( 'Title typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-end-title' ) );
 		$this->add_group_control( Group_Control_Typography::get_type(), array( 'name' => 'end_text_typo', 'label' => __( 'Text typography', 'om-catalog' ), 'selector' => '{{WRAPPER}} .om-end-text' ) );
@@ -2091,7 +2091,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 		$this->add_control(
 			'search_text',
 			array(
-				'label'     => __( 'Search box text colour', 'om-catalog' ),
+				'label'     => __( 'Search box text color', 'om-catalog' ),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => array( '{{WRAPPER}} .om-search-input, {{WRAPPER}} .om-search-icon' => 'color: {{VALUE}};' ),
 			)

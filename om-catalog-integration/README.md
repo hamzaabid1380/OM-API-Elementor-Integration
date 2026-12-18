@@ -98,7 +98,7 @@ template via the `om_single_product_template` filter.
 - If a product's style number changes or is discontinued on Overnight Mountings'
   side, the single product page will show a clear "not found" message rather than
   a broken page (and sends a real HTTP 404, so search engines drop it).
-- Valid product pages send HTTP 200 with the product's name as the page title
+- Valid product pages send HTTP 200 with a title of their own (see 1.51.0)
   plus meta description and OpenGraph tags — safe to use as ad landing pages.
 - Listing pagination uses an `?om_page=N` query parameter, which works reliably
   on Elementor-built pages (WordPress's pretty `/page/2/` URLs get redirected
@@ -169,6 +169,44 @@ Crawlers that run scripts get through like people; for those, and to stop a
 flood before it reaches WordPress at all, a rule at the host or Cloudflare
 (for example, a challenge for `/ring-builder/` addresses with a query string,
 known search engines excepted) is the next step.
+
+## Search tags: titles, canonicals and robots (1.51.0)
+
+**Product pages** get a title of their own. Several designs share a name
+(Overnight Mountings has a "Solitaire Bezel Engagement Ring" for each shape
+and size), so the title adds the center stone the design is made for and its
+style number: *Solitaire Bezel Engagement Ring, 2 ct Oval (85535-OV-10.5X7)*.
+Pieces without one center stone (bands, studs) get the style number alone.
+The description starts with the same facts, then the product's own text, cut
+at 160 characters. The page's separator matches the site's other titles.
+Filters: `om_product_seo_title`, `om_product_seo_description`.
+
+**Catalog, ring builder and diamond search views** are their page plus
+parameters, and WordPress (and Rank Math) used to name the bare page as the
+canonical of all of them, so page 2 claimed to be page 1:
+
+| Address | Canonical | Robots |
+|---|---|---|
+| `?om_page=2` (page 2 on) | itself, and "Page 2" in the title | indexed |
+| `?om_line=…` (another line of a several-line catalog) | itself | indexed |
+| `?om_shape=`, `om_metal`, `om_style`, `om_sort`, `om_upto` | the list without them | indexed |
+| `?om_q=…` (a search) | the bare page | noindex, follow |
+| `?rb_…`, `?g_…` (ring builder designs), `?od_…` (diamond filters) | the bare page | noindex, follow |
+
+`om_page` and `om_line` only count on a page with a catalog (its Elementor
+widget or `[om_catalog]`), so a stray parameter elsewhere names the bare page.
+The main line of a several-line catalog is the bare page. Filters:
+`om_seo_canonical`, `om_seo_noindex`.
+
+**Rank Math:** when it is active, Rank Math prints the title, description,
+canonical, robots and Open Graph tags of product pages from the plugin's
+values (`og:type` product, the product photo), and the plugin prints only its
+Product schema, so no tag appears twice. Catalog views use Rank Math's own
+filters the same way. Without Rank Math the plugin prints them itself.
+
+**Also in 1.51.0:** the ring builder's title is the page's H1 (*Design your
+own engagement ring*; the widget's Start screen › Title tag changes it), and the
+visible text uses American spelling (color, center, jeweler, jewelry).
 
 ## Visitor filters: top bar, dropdowns or sidebar
 

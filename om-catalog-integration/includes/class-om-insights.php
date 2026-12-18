@@ -119,7 +119,7 @@ class OM_Insights {
 			'diamond'    => __( 'Diamond tools', 'om-catalog' ),
 			'designer'   => __( 'Ring designer', 'om-catalog' ),
 			'hint'       => __( 'Drop a hint', 'om-catalog' ),
-			'assistant'  => __( 'Jeweller assistant', 'om-catalog' ),
+			'assistant'  => __( 'Jeweler assistant', 'om-catalog' ),
 			'quiz'       => __( 'Ring style quiz', 'om-catalog' ),
 			'booking'    => __( 'Booking window', 'om-catalog' ),
 			'cta'        => __( 'Button clicks', 'om-catalog' ),
@@ -974,7 +974,7 @@ class OM_Insights {
 					if ( 'message' === $e['label'] ) {
 						$asked++;
 					} elseif ( 'open' === $e['label'] ) {
-						$also['assistant'] = __( 'opened the jeweller assistant', 'om-catalog' );
+						$also['assistant'] = __( 'opened the jeweler assistant', 'om-catalog' );
 					}
 					break;
 				case 'diamond':
@@ -1011,7 +1011,7 @@ class OM_Insights {
 		}
 		if ( $asked ) {
 			/* translators: %s: number of questions. */
-			$also['assistant'] = sprintf( _n( 'asked the jeweller assistant %s question', 'asked the jeweller assistant %s questions', $asked, 'om-catalog' ), number_format_i18n( $asked ) );
+			$also['assistant'] = sprintf( _n( 'asked the jeweler assistant %s question', 'asked the jeweller assistant %s questions', $asked, 'om-catalog' ), number_format_i18n( $asked ) );
 		}
 		if ( '' !== $first ) {
 			$lines[] = array( __( 'First page', 'om-catalog' ), $first, array() );
@@ -1174,7 +1174,7 @@ class OM_Insights {
 
 	/** The name of a product page option. */
 	public static function option_name( $key ) {
-		$names = array( 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold colour', 'om-catalog' ), 'finger_size' => __( 'Ring size', 'om-catalog' ), 'level' => __( 'Setting level', 'om-catalog' ), 'quality' => __( 'Diamond quality', 'om-catalog' ) );
+		$names = array( 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'finger_size' => __( 'Ring size', 'om-catalog' ), 'level' => __( 'Setting level', 'om-catalog' ), 'quality' => __( 'Diamond quality', 'om-catalog' ) );
 		return $names[ $key ] ?? ucfirst( str_replace( '_', ' ', (string) $key ) );
 	}
 

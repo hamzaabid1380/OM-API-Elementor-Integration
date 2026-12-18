@@ -110,7 +110,7 @@ class OM_Reels {
 			'browse'     => $this->browse_url( $atts, $line ),
 			'browseText' => '' !== trim( (string) $atts['browse_text'] ) ? (string) $atts['browse_text'] : __( 'Browse all', 'om-catalog' ),
 			'again'      => __( 'Watch again', 'om-catalog' ),
-			'metal'      => __( 'Metal colour', 'om-catalog' ),
+			'metal'      => __( 'Metal color', 'om-catalog' ),
 		);
 
 		ob_start();

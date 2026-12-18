@@ -3589,7 +3589,7 @@
 			.append('<div class="om-rv-media"></div>')
 			.append(reelButton('om-rv-nav om-rv-prev', t('prevStory', 'Previous')), reelButton('om-rv-nav om-rv-next', t('nextStory', 'Next')));
 		var $foot = $('<div class="om-rv-foot"></div>')
-			.append($('<div class="om-rv-colors" role="group" hidden></div>').attr('aria-label', conf.metal || 'Metal colour'))
+			.append($('<div class="om-rv-colors" role="group" hidden></div>').attr('aria-label', conf.metal || 'Metal color'))
 			.append('<p class="om-rv-style"></p><p class="om-rv-title"></p><p class="om-rv-price"></p>')
 			.append($('<a class="om-rv-cta"></a>').text(conf.button || 'View this design'));
 		$panel.append($bars, $top, $stage, $foot, '<p class="om-visually-hidden om-rv-live" aria-live="polite"></p>');

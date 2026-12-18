@@ -460,7 +460,7 @@ function om_render_product_detail( $product, $product_line, $style_number, $args
 						__( 'Collection', 'om-catalog' )       => ucwords( str_replace( '-', ' ', $product_line ) ),
 						__( 'Carat', 'om-catalog' )            => (string) ( $product['variant_name'] ?? '' ),
 						__( 'Available metals', 'om-catalog' ) => implode( ', ', (array) ( $product['metals'] ?? array() ) ),
-						__( 'Metal colours', 'om-catalog' )    => implode( ', ', (array) ( $product['colors'] ?? array() ) ),
+						__( 'Metal colors', 'om-catalog' )    => implode( ', ', (array) ( $product['colors'] ?? array() ) ),
 					),
 					'strlen'
 				);
@@ -920,7 +920,7 @@ function om_render_gallery( $product, $title, $opts = array() ) {
 			printf(
 				'<p class="om-admin-note om-admin-note--media"><strong>%s</strong> %s <br /><small>%s %s<br />%s %s</small></p>',
 				esc_html__( 'Only admins see this:', 'om-catalog' ),
-				esc_html__( 'the photos don\'t switch with the metal colour because Overnight Mountings\' data for this design doesn\'t tell the colours apart.', 'om-catalog' ),
+				esc_html__( 'the photos don\'t switch with the metal color because Overnight Mountings\' data for this design doesn\'t tell the colors apart.', 'om-catalog' ),
 				esc_html__( 'Image names:', 'om-catalog' ),
 				esc_html( implode( ' | ', $names ) ),
 				esc_html__( 'Variants:', 'om-catalog' ),
