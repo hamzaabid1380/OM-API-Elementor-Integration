@@ -20,6 +20,8 @@ class WK_Settings {
 			'name'          => 'Wulf Diamond Jewelers',
 			'phone'         => '(219) 247-7082',
 			'phone2'        => '(219) 400-7817',
+			// What the second number is for ("Buying gold & diamonds"), shown before it in the footer.
+			'phone2_label'  => '',
 			'email'         => '',
 			'address'       => '10460 Broadway, Crown Point, IN 46307',
 			'address_note'  => 'Crown Village · serving all of Lake County',
@@ -30,6 +32,10 @@ class WK_Settings {
 			'schema'        => '1',
 			'geo'           => '',
 			'price_range'   => '',
+			// For Google: the year the business began, its founder, and the towns it serves.
+			'founded'       => '1971',
+			'founder'       => 'Tom Moriarty',
+			'area_served'   => "Crown Point, IN\nMerrillville, IN\nSchererville, IN\nValparaiso, IN\nLake County, IN",
 			'profiles'      => '',
 			'store_img'     => '',
 			'owner_img'     => '',
@@ -87,10 +93,10 @@ class WK_Settings {
 			'book_panel'    => '1',
 			'book_style'    => 'popup',
 			'book_img'      => '',
-			'book_points'   => "Free, no obligation\nGIA-certified jewelers\nIndependent since 1971",
+			'book_points'   => "Free, no obligation\nGIA-certified jeweler\nIndependent since 1971",
 			'book_title'    => 'Book your free consultation',
 			'book_sub'      => 'Free, no obligation. We\'ll confirm by call or text.',
-			'book_topics'   => "Engagement ring | Any inspiration photos you love\nWedding bands | Your engagement ring, so we can match it\nCustom design | Sketches, photos or a family stone\nRepair | The piece that needs work\nAppraisal | The piece and any grading reports\nSelling | The pieces you want to sell and a photo ID\nFinancing | A photo ID",
+			'book_topics'   => "Engagement ring | Any inspiration photos you love\nWedding bands | Your engagement ring, so we can match it\nCustom design | Sketches, photos or a family stone\nRepair | The piece that needs work\nAppraisal | The piece and any grading reports\nSelling | The pieces you want to sell and a photo ID",
 			'book_done'     => 'We\'ll confirm your visit on {day} ({time}) by {pref} within one business day.',
 			'track'         => '1',
 			// Next to the Book buttons: the rating, a short matching review, the promises.
@@ -100,7 +106,7 @@ class WK_Settings {
 			'g_url'         => 'https://share.google/ZIKvRTnr9JcbLdgex',
 			'g_quotes'      => '',
 			'g_live_quotes' => '1',
-			'promises'      => "GIA-certified jewelers\nFree cleaning & inspection\nRepairs done in-house\nIndependent since 1971",
+			'promises'      => "GIA-certified jeweler\nFree cleaning & inspection\nRepairs done in-house\nIndependent since 1971",
 			'promises_url'  => '',
 			'to_om_leads'   => '1',
 			'header_tpl'    => '',
@@ -115,6 +121,12 @@ class WK_Settings {
 			// The full brand films with sound ("Watch the film"), from the Media Library or any link.
 			'film_motion'   => '',
 			'film_suitcase' => '',
+			// A page shown (with a 404 status) when an address doesn't exist; empty uses the theme's.
+			'not_found_page' => '',
+			// Blog posts in the kit's look: a title banner, the article, a booking strip and related posts.
+			'post_layout'   => '1',
+			// Wulf Kit › Settings over the REST API (administrators only), for setting a site up remotely.
+			'remote_setup'  => '1',
 		);
 	}
 
@@ -295,7 +307,7 @@ class WK_Settings {
 				$out[ $k ] = sanitize_email( $val );
 			} elseif ( 'turn_speed' === $k ) {
 				$out[ $k ] = in_array( (string) $val, array( '0.5', '0.6', '0.75', '1' ), true ) ? (string) $val : $v;
-			} elseif ( in_array( $k, array( 'google_fonts', 'tray', 'actbar', 'book_pill', 'assistant_home', 'to_om_leads', 'calm_all', 'book_panel', 'track', 'schema', 'assure', 'g_live_quotes', 'welcome' ), true ) ) {
+			} elseif ( in_array( $k, array( 'google_fonts', 'tray', 'actbar', 'book_pill', 'assistant_home', 'to_om_leads', 'calm_all', 'book_panel', 'track', 'schema', 'assure', 'g_live_quotes', 'welcome', 'post_layout', 'remote_setup' ), true ) ) {
 				$out[ $k ] = empty( $val ) ? '' : '1';
 			} elseif ( 'visit_map' === $k ) {
 				$out[ $k ] = in_array( (string) $val, array( 'google', 'drawn', 'none' ), true ) ? (string) $val : $v;
@@ -323,7 +335,12 @@ class WK_Settings {
 			} elseif ( 'g_count' === $k ) {
 				$n         = (int) preg_replace( '/\D+/', '', (string) $val );
 				$out[ $k ] = $n > 0 ? (string) $n : '';
-			} elseif ( in_array( $k, array( 'book_topics', 'book_points', 'g_quotes', 'promises' ), true ) ) {
+			} elseif ( 'founded' === $k ) {
+				$out[ $k ] = preg_match( '/^(1[6-9]|20)\d{2}$/', trim( (string) $val ) ) ? trim( (string) $val ) : '';
+			} elseif ( 'not_found_page' === $k ) {
+				$id        = absint( $val );
+				$out[ $k ] = $id && 'page' === get_post_type( $id ) ? (string) $id : '';
+			} elseif ( in_array( $k, array( 'book_topics', 'book_points', 'g_quotes', 'promises', 'area_served' ), true ) ) {
 				$out[ $k ] = sanitize_textarea_field( $val );
 			} elseif ( 'profiles' === $k ) {
 				$out[ $k ] = implode( "\n", WK_Schema::profiles( is_scalar( $val ) ? (string) $val : '' ) );
@@ -377,6 +394,14 @@ class WK_Settings {
 				echo '<option value="' . (int) $p->ID . '"' . selected( (string) $p->ID, (string) self::all()[ $key ], false ) . '>' . esc_html( $p->post_title ) . '</option>';
 			}
 			echo '</select>';
+		} elseif ( 'page' === $type ) {
+			$pages = get_posts( array( 'post_type' => 'page', 'numberposts' => 300, 'post_status' => array( 'publish', 'draft', 'private' ), 'orderby' => 'title', 'order' => 'ASC' ) );
+			echo '<select id="wk-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '"><option value="">' . esc_html( $opts['none'] ?? __( '— None —', 'wulf-kit' ) ) . '</option>';
+			foreach ( $pages as $p ) {
+				$state = 'publish' === $p->post_status ? '' : ' (' . $p->post_status . ')';
+				echo '<option value="' . (int) $p->ID . '"' . selected( (string) $p->ID, (string) self::all()[ $key ], false ) . '>' . esc_html( ( '' !== $p->post_title ? $p->post_title : '#' . $p->ID ) . $state ) . '</option>';
+			}
+			echo '</select>';
 		} elseif ( 'video' === $type ) {
 			// A link, with a button to pick (or upload) the video in the Media Library.
 			echo '<div class="wk-media-row"><input type="url" class="regular-text code" id="wk-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( self::all()[ $key ] ) . '" placeholder="https://"> ';
@@ -412,6 +437,7 @@ class WK_Settings {
 					self::field( 'name', __( 'Business name', 'wulf-kit' ) );
 					self::field( 'phone', __( 'Main phone', 'wulf-kit' ) );
 					self::field( 'phone2', __( 'Second phone', 'wulf-kit' ), 'text', __( 'Shown in the footer. Leave empty to hide.', 'wulf-kit' ) );
+					self::field( 'phone2_label', __( 'What the second phone is for', 'wulf-kit' ), 'text', __( 'Optional, like "Buying gold & diamonds". Shown before the number in the footer, so visitors know which number to call.', 'wulf-kit' ) );
 					self::field( 'address', __( 'Address', 'wulf-kit' ), 'text', __( 'Street, town, state and ZIP, with commas between them (10460 Broadway, Crown Point, IN 46307): Google reads the parts in that order.', 'wulf-kit' ) );
 					self::field( 'address_note', __( 'Under the address', 'wulf-kit' ) );
 					self::field( 'maps_url', __( 'Directions link', 'wulf-kit' ), 'url' );
@@ -448,6 +474,9 @@ class WK_Settings {
 					}
 					self::field( 'geo', __( 'Map pin', 'wulf-kit' ), 'text', __( 'Optional. Latitude and longitude, like 41.41672, -87.36543. In Google Maps, right-click your pin: the numbers at the top of the menu copy them.', 'wulf-kit' ) );
 					self::field( 'price_range', __( 'Price range', 'wulf-kit' ), 'text', __( 'Optional, like $$$ or $500 to $25,000.', 'wulf-kit' ) );
+					self::field( 'founded', __( 'Year founded', 'wulf-kit' ), 'text', __( 'Optional, like 1971.', 'wulf-kit' ) );
+					self::field( 'founder', __( 'Founder', 'wulf-kit' ), 'text', __( 'Optional. The person who started the business.', 'wulf-kit' ) );
+					self::field( 'area_served', __( 'Towns you serve', 'wulf-kit' ), 'textarea', __( 'Optional. One per line, like Crown Point, IN.', 'wulf-kit' ), array( 'rows' => 5 ) );
 					self::field( 'profiles', __( 'Your profiles elsewhere', 'wulf-kit' ), 'textarea', __( 'Optional. One link per line: your Google Business Profile, Facebook, Instagram, Yelp, The Knot…', 'wulf-kit' ), array( 'rows' => 4 ) );
 					self::field( 'store_img', __( 'Store photo', 'wulf-kit' ), 'url', __( 'Optional link to a photo of the showroom or the storefront. Empty uses the showroom photo that comes with the kit.', 'wulf-kit' ) );
 					?>
@@ -501,6 +530,8 @@ class WK_Settings {
 					<?php
 					self::field( 'header_tpl', __( 'Site header', 'wulf-kit' ), 'template', __( 'An Elementor template (Templates › Saved Templates) shown at the top of every page instead of the theme header. The importer creates "Wulf · Header" for you.', 'wulf-kit' ) );
 					self::field( 'footer_tpl', __( 'Site footer', 'wulf-kit' ), 'template', __( 'Shown at the bottom of every page instead of the theme footer.', 'wulf-kit' ) );
+					self::field( 'not_found_page', __( 'Page not found', 'wulf-kit' ), 'page', __( 'Shown when an address doesn\'t exist, still as a real "not found" (404) so search engines drop the address. The page can stay a draft: it is never shown at its own address. Empty uses the theme\'s.', 'wulf-kit' ), array( 'none' => __( '— The theme\'s own —', 'wulf-kit' ) ) );
+					self::field( 'post_layout', __( 'Blog posts', 'wulf-kit' ), 'check', __( 'Show blog posts in the kit\'s look: a title banner, the article, a booking strip and three related posts. Posts built in Elementor keep their own layout.', 'wulf-kit' ) );
 					self::field( 'tray', __( 'Saved pieces tray', 'wulf-kit' ), 'check', __( 'Visitors can save pieces with the heart and bring them to their visit. With the OM Catalog plugin\'s Saved designs on (Settings › OM Catalog › Look & feel), the hearts save into its list, the same one as on catalog pages, and the header button opens its Saved panel.', 'wulf-kit' ) );
 					self::field( 'actbar', __( 'Phone action bar', 'wulf-kit' ), 'check', __( 'Call / Book / Directions bar at the bottom of the screen on phones.', 'wulf-kit' ) );
 					self::field( 'sms', __( 'Text messages go to', 'wulf-kit' ), 'text', __( 'Optional. A number that can receive text messages, like your business texting number. Filled in, the phone bar shows Call · Text · Book (a tap opens the visitor\'s messages app, addressed to you). Empty, it shows Call · Book · Directions.', 'wulf-kit' ) );
@@ -595,6 +626,11 @@ class WK_Settings {
 					self::field( 'film_motion', __( 'Wulf Diamond Jewelers (1:15)', 'wulf-kit' ), 'video', __( 'The brand film: shapes, ring styles, fine jewelry, the ring builder and custom design. An MP4 file.', 'wulf-kit' ) );
 					self::field( 'film_suitcase', __( 'The Suitcase (0:39)', 'wulf-kit' ), 'video', __( 'Your story since 1971. An MP4 file.', 'wulf-kit' ) );
 					?>
+				</table>
+
+				<h2><?php esc_html_e( 'Remote setup', 'wulf-kit' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php self::field( 'remote_setup', __( 'Setup over the REST API', 'wulf-kit' ), 'check', __( 'Lets an administrator (signed in, or with an application password) read and change these settings, choose the product page layout and permalinks, and clear the caches through the REST API (wulf-kit/v1/setup). Turn it off once the site is set up.', 'wulf-kit' ) ); ?>
 				</table>
 
 				<h2><?php esc_html_e( 'OM catalog media', 'wulf-kit' ); ?></h2>

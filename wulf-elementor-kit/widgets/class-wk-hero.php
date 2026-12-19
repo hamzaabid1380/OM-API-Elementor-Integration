@@ -70,8 +70,8 @@ class WK_Hero_Widget extends WK_Widget {
 			'separator'   => 'before',
 			'default'     => array(
 				array( 'icon' => 'clock', 'text' => __( 'Since 1971', 'wulf-kit' ) ),
-				array( 'icon' => 'cert', 'text' => __( 'GIA-certified jewelers', 'wulf-kit' ) ),
-				array( 'icon' => 'cash', 'text' => __( '12 months same as cash*', 'wulf-kit' ) ),
+				array( 'icon' => 'cert', 'text' => __( 'GIA-certified jeweler', 'wulf-kit' ) ),
+				array( 'icon' => 'tool', 'text' => __( 'Repairs done in-house', 'wulf-kit' ) ),
 			),
 		) );
 		$this->end_controls_section();

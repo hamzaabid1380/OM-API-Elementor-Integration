@@ -57,6 +57,8 @@ class WK_Plugin {
 		WK_Settings::init();
 		WK_Booking::init();
 		WK_Schema::init();
+		WK_Setup::init();
+		WK_Site::init();
 		WK_Proof::init();
 		WK_Templates::init();
 		WK_Sets::init();

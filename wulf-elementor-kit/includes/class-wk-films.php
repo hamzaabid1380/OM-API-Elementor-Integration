@@ -162,7 +162,7 @@ class WK_Films {
 				'cues'  => array(
 					array( 0.4, __( 'Pick a shape', 'wulf-kit' ), __( 'Round to heart, all eight.', 'wulf-kit' ) ),
 					array( 2.5, __( 'Choose the metal', 'wulf-kit' ), __( 'Platinum, yellow or rose gold.', 'wulf-kit' ) ),
-					array( 6, __( 'See every design', 'wulf-kit' ), __( '1,906 engagement ring designs.', 'wulf-kit' ) ),
+					array( 6, __( 'See every design', 'wulf-kit' ), __( 'Our full catalog of engagement rings.', 'wulf-kit' ) ),
 				),
 			),
 			'custom'     => array(

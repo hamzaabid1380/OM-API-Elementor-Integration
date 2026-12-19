@@ -63,7 +63,7 @@ class WK_Footer_Widget extends WK_Widget {
 			'condition'   => array( 'logo_type' => 'image', 'logo_by' => 'width' ),
 			'description' => __( 'Use the device icon to give phones their own size. The logo never gets wider than its column.', 'wulf-kit' ),
 		) );
-		$this->add_control( 'about', array( 'label' => __( 'About line', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 3, 'default' => __( 'Independent jewelers since 1971. Formerly AaLand Diamond Jewelers, now in Crown Point.', 'wulf-kit' ) ) );
+		$this->add_control( 'about', array( 'label' => __( 'About line', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 3, 'default' => __( 'Independent jewelers since 1971, now on Broadway in Crown Point.', 'wulf-kit' ) ) );
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'c_cols', array( 'label' => __( 'Link columns', 'wulf-kit' ) ) );
@@ -76,7 +76,7 @@ class WK_Footer_Widget extends WK_Widget {
 			'fields'      => $r->get_controls(),
 			'title_field' => '{{{ title }}}',
 			'default'     => array(
-				array( 'title' => 'Shop', 'links' => 'Engagement rings | ' . WK_Pages::url( 'engagement-rings' ) . "\nDesign your ring | " . WK_Pages::url( 'ring-builder' ) . "\nWedding bands | " . WK_Pages::url( 'wedding-bands' ) . "\nDiamond jewelry | " . WK_Pages::url( 'best-diamonds' ) . "\nFull catalogue | " . WK_Pages::url( 'catalogue' ) . "\nGift cards | https://www.giftly.com/gift-card/wulf-diamond-jewelers-crown-point" ),
+				array( 'title' => 'Shop', 'links' => 'Engagement rings | ' . WK_Pages::url( 'engagement-rings' ) . "\nDesign your ring | " . WK_Pages::url( 'ring-builder' ) . "\nWedding bands | " . WK_Pages::url( 'wedding-bands' ) . "\nDiamond jewelry | " . WK_Pages::url( 'best-diamonds' ) . "\nFull catalog | " . WK_Pages::url( 'catalogue' ) . "\nGift cards | https://www.giftly.com/gift-card/wulf-diamond-jewelers-crown-point" ),
 				array( 'title' => 'Services', 'links' => 'Custom jewelry | ' . WK_Pages::url( 'custom-jewelry' ) . "\nRepairs & services | " . WK_Pages::url( 'jewelry-services-and-repairs' ) . "\nAppraisals | " . WK_Pages::url( 'jewelry-appraisals' ) . "\nSell gold & silver | " . WK_Pages::url( 'gold-silver-platinum' ) . "\nSell diamonds | " . WK_Pages::url( 'diamond-buyers' ) . "\nCoins & currency | " . WK_Pages::url( 'coins-currency' ) ),
 				array( 'title' => 'About', 'links' => 'Our story | ' . WK_Pages::url( 'about-us' ) . "\nFree consultation | " . WK_Pages::url( 'contact-us' ) . "\nBlog | " . WK_Pages::url( 'blog' ) . "\nFacebook | https://www.facebook.com/WulfDiamondJewelers/" ),
 			),
@@ -165,9 +165,11 @@ class WK_Footer_Widget extends WK_Widget {
 			foreach ( $parts as $p ) {
 				echo '<li><a href="' . esc_url( $set['maps_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $p ) . '</a></li>';
 			}
-			foreach ( array( $set['phone'], $set['phone2'] ) as $ph ) {
-				if ( $ph ) {
-					echo '<li><a href="' . esc_attr( WK_Settings::tel( $ph ) ) . '">' . esc_html( $ph ) . '</a></li>';
+			foreach ( array( array( $set['phone'], '' ), array( $set['phone2'], (string) ( $set['phone2_label'] ?? '' ) ) ) as $ph ) {
+				if ( $ph[0] ) {
+					// A second number says what it is for, so visitors know which one to call.
+					$label = '' !== trim( $ph[1] ) ? '<span class="wk-ph-label">' . esc_html( trim( $ph[1] ) ) . ':</span> ' : '';
+					echo '<li>' . $label . '<a href="' . esc_attr( WK_Settings::tel( $ph[0] ) ) . '">' . esc_html( $ph[0] ) . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 				}
 			}
 			echo '<li><span>' . esc_html( WK_Settings::hours_summary() ) . '</span></li></ul></div>';

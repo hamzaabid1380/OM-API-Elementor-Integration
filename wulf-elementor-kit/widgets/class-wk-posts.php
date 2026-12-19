@@ -84,7 +84,8 @@ class WK_Posts_Widget extends WK_Widget {
 		$s     = $this->get_settings_for_display();
 		$items = array();
 		if ( 'latest' === $s['source'] ) {
-			$q = get_posts( array( 'numberposts' => max( 1, (int) $s['count'] ), 'post_status' => 'publish', 'category' => $s['cat'] ? (int) $s['cat'] : 0 ) );
+			// On a post, the others (not the one being read).
+			$q = get_posts( array( 'numberposts' => max( 1, (int) $s['count'] ), 'post_status' => 'publish', 'category' => $s['cat'] ? (int) $s['cat'] : 0, 'exclude' => is_singular( 'post' ) ? array( get_queried_object_id() ) : array() ) );
 			foreach ( $q as $p ) {
 				$cats    = get_the_category( $p->ID );
 				$words   = str_word_count( wp_strip_all_tags( $p->post_content ) );
@@ -108,7 +109,8 @@ class WK_Posts_Widget extends WK_Widget {
 		$this->head( $s, $all );
 		echo '<div class="posts">';
 		foreach ( $items as $p ) {
-			echo '<article class="post"><div class="slot pv' . ( 'cover' === $s['fit'] ? ' fit-cover' : '' ) . '">' . ( $p['img'] ? '<img src="' . esc_url( $p['img'] ) . '" alt="" loading="lazy" decoding="async">' : '' ) . '</div>';
+			// A post with no featured image shows the Wulf mark on the ivory tone, not an empty box.
+			echo '<article class="post"><div class="slot pv' . ( 'cover' === $s['fit'] ? ' fit-cover' : '' ) . ( $p['img'] ? '' : ' no-img' ) . '">' . ( $p['img'] ? '<img src="' . esc_url( $p['img'] ) . '" alt="" loading="lazy" decoding="async">' : WK_Icons::svg( 'mono' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			if ( $p['kicker'] ) {
 				echo '<small>' . esc_html( $p['kicker'] ) . '</small>';
 			}

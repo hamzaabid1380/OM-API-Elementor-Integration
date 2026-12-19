@@ -99,8 +99,8 @@ class WK_Film_Widget extends WK_Widget {
 			'title_field' => '{{{ text }}}',
 			'default'     => array(
 				array( 'icon' => 'clock', 'text' => __( 'Since 1971', 'wulf-kit' ) ),
-				array( 'icon' => 'cert', 'text' => __( 'GIA-certified jewelers', 'wulf-kit' ) ),
-				array( 'icon' => 'cash', 'text' => __( '12 months same as cash*', 'wulf-kit' ) ),
+				array( 'icon' => 'cert', 'text' => __( 'GIA-certified jeweler', 'wulf-kit' ) ),
+				array( 'icon' => 'tool', 'text' => __( 'Repairs done in-house', 'wulf-kit' ) ),
 			),
 		) );
 		$this->add_control( 'o2_heading', array( 'label' => __( 'Second chapter: the setting', 'wulf-kit' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ) );

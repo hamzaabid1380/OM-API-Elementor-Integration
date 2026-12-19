@@ -86,6 +86,27 @@ class WK_Schema {
 		if ( $same ) {
 			$data['sameAs'] = $same;
 		}
+		if ( '' !== (string) ( $s['founded'] ?? '' ) ) {
+			$data['foundingDate'] = (string) $s['founded'];
+		}
+		if ( '' !== trim( (string) ( $s['founder'] ?? '' ) ) ) {
+			$data['founder'] = array(
+				'@type' => 'Person',
+				'name'  => trim( (string) $s['founder'] ),
+			);
+		}
+		$areas = array_values( array_filter( array_map( 'trim', explode( "\n", (string) ( $s['area_served'] ?? '' ) ) ) ) );
+		if ( $areas ) {
+			$data['areaServed'] = array_map(
+				static function ( $area ) {
+					return array(
+						'@type' => 'Place',
+						'name'  => $area,
+					);
+				},
+				$areas
+			);
+		}
 		return apply_filters( 'wk_store_schema_data', $data );
 	}
 

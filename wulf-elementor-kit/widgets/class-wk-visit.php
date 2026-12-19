@@ -81,7 +81,6 @@ class WK_Visit_Widget extends WK_Widget {
 				array( 'topic' => 'Repair', 'bring' => 'The piece that needs work' ),
 				array( 'topic' => 'Appraisal', 'bring' => 'The piece and any grading reports' ),
 				array( 'topic' => 'Selling', 'bring' => 'The pieces you want to sell and a photo ID' ),
-				array( 'topic' => 'Financing', 'bring' => 'A photo ID' ),
 			),
 		) );
 		$this->add_control( 'times', array( 'label' => __( 'Time choices (comma separated)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => 'Morning, Midday, Afternoon' ) );

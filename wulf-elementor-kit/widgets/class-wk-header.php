@@ -212,7 +212,7 @@ class WK_Header_Widget extends WK_Widget {
 			$l( 'Engagement', $u( 'engagement-rings' ), '', array(
 				$l( 'Shop by shape', $u( 'ring-builder' ), '', array(), 'wk-shapes' ),
 				$l( 'Engagement rings', '', '', array( $l( 'All engagement rings', $u( 'engagement-rings' ) ), $l( 'Design your ring', $u( 'ring-builder' ) ), $l( 'Wedding bands', $u( 'wedding-bands' ) ), $l( 'Why buy from Wulf', $u( 'engagement-rings-2' ) ) ) ),
-				$l( 'Learn', '', '', array( $l( 'The 4Cs, in plain words', $u( 'best-diamonds' ) ), $l( 'Custom engagement rings', $u( 'custom-jewelry' ) ), $l( 'Financing: 12 months same as cash*', $u( 'contact-us' ) ) ) ),
+				$l( 'Learn', '', '', array( $l( 'The 4Cs, in plain words', $u( 'best-diamonds' ) ), $l( 'Custom engagement rings', $u( 'custom-jewelry' ) ) ) ),
 				$l( 'Design your ring', $u( 'ring-builder' ), 'Pick a setting, then the diamond that fits it.', array(), 'wk-feature' ),
 			) ),
 			$l( 'Diamonds', $u( 'best-diamonds' ), '', array(
@@ -223,7 +223,7 @@ class WK_Header_Widget extends WK_Widget {
 			$l( 'Wedding bands', $u( 'wedding-bands' ) ),
 			$l( 'Jewelry', $u( 'catalogue' ), '', array(
 				$l( 'Shop jewelry', '', '', array( $l( 'Earrings', $u( 'earrings' ) ), $l( 'Necklaces', $u( 'necklaces' ) ), $l( 'Pendants', $u( 'pendants' ) ), $l( 'Bracelets', $u( 'bracelets' ) ), $l( 'Fashion rings', $u( 'rings' ) ) ) ),
-				$l( 'Browse', '', '', array( $l( 'Full catalogue', $u( 'catalogue' ) ), $l( 'Diamond jewelry', $u( 'best-diamonds' ) ), $l( 'Gem vault', $u( 'gems' ) ) ) ),
+				$l( 'Browse', '', '', array( $l( 'Full catalog', $u( 'catalogue' ) ), $l( 'Diamond jewelry', $u( 'best-diamonds' ) ), $l( 'Gem vault', $u( 'gems' ) ) ) ),
 				$l( 'Custom jewelry', $u( 'custom-jewelry' ), 'One of one, designed with you.', array(), 'wk-feature' ),
 			) ),
 			$l( 'Services', $u( 'jewelry-services-and-repairs' ), '', array(

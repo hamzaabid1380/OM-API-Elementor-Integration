@@ -65,7 +65,8 @@ class WK_Services_Widget extends WK_Widget {
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'c_fin', array( 'label' => __( 'Financing strip', 'wulf-kit' ) ) );
-		$this->add_control( 'fin_on', array( 'label' => __( 'Show', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'return_value' => 'yes' ) );
+		// Off unless switched on: financing terms are an offer of credit, so the strip shows only where the store confirms it.
+		$this->add_control( 'fin_on', array( 'label' => __( 'Show', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => '', 'return_value' => 'yes' ) );
 		$this->add_control( 'fin_big', array( 'label' => __( 'Big text', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => __( '12 months', 'wulf-kit' ) ) );
 		$this->add_control( 'fin_title', array( 'label' => __( 'Title', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'Same as cash financing*', 'wulf-kit' ) ) );
 		$this->add_control( 'fin_text', array( 'label' => __( 'Text', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'default' => __( 'Spread the cost of your ring with simple, flexible financing.', 'wulf-kit' ) ) );

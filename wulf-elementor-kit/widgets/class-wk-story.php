@@ -28,7 +28,7 @@ class WK_Story_Widget extends WK_Widget {
 
 	protected function register_controls() {
 		$this->section_controls( array( 'anchor' => 'story', 'rule' => 'yes' ) );
-		$this->head_controls( array( 'eyebrow' => __( 'Our story · Independent since 1971', 'wulf-kit' ), 'title' => __( 'It started with a suitcase of gems.', 'wulf-kit' ), 'lead' => __( 'Five decades later it\'s a showroom on Broadway, with the same promise: transparent, honest advice, and never a rushed decision.', 'wulf-kit' ) ) );
+		$this->head_controls( array( 'eyebrow' => __( 'Our story · Independent since 1971', 'wulf-kit' ), 'title' => __( 'It started with a suitcase of gems.', 'wulf-kit' ), 'lead' => __( 'Decades later it\'s a showroom on Broadway, with the same promise: transparent, honest advice, and never a rushed decision.', 'wulf-kit' ) ) );
 
 		$m = WK_URL . 'assets/media/';
 		$this->start_controls_section( 'c_ch', array( 'label' => __( 'Chapters', 'wulf-kit' ) ) );
@@ -45,12 +45,12 @@ class WK_Story_Widget extends WK_Widget {
 			'fields'      => $r->get_controls(),
 			'title_field' => '{{{ year }}} · {{{ title }}}',
 			'default'     => array(
-				array( 'year' => '1971', 'big' => '1971', 'title' => 'A suitcase of fine gems', 'text' => '<strong>Tom &amp; Virginia Moriarty</strong> start Aaland Diamond Company. Tom, a former electrician and gem enthusiast, travels the Midwest selling fine gems to jewelers.', 'image' => array( 'url' => $m . 'tile-loose.webp' ), 'cap' => 'Fine gems: where it all began' ),
-				array( 'year' => 'Mid-1990s', 'big' => '1990s', 'title' => 'Doors open to the public', 'text' => 'The business starts welcoming customers directly, from the Twin Towers next to the Star Plaza Theatre in Merrillville.', 'image' => array( 'url' => $m . 'hero-solitaire.webp' ), 'cap' => 'Engagement rings for generations of couples' ),
+				array( 'year' => '1971', 'big' => '1971', 'title' => 'A suitcase of fine gems', 'text' => '<strong>Tom Moriarty</strong> starts a fine-gem business. A former electrician and gem enthusiast, he travels the Midwest selling gems to jewelers.', 'image' => array( 'url' => $m . 'tile-loose.webp' ), 'cap' => 'Fine gems: where it all began' ),
+				array( 'year' => 'Mid-1990s', 'big' => '1990s', 'title' => 'Doors open to the public', 'text' => 'The business moves beyond wholesale and opens its doors to the public, sharing Tom\'s gems with local customers.', 'image' => array( 'url' => $m . 'hero-solitaire.webp' ), 'cap' => 'Engagement rings for generations of couples' ),
 				array( 'year' => '2008', 'big' => '2008', 'title' => 'Cullen Wulf joins', 'text' => '<strong>Cullen Wulf</strong> joins the team as a Valparaiso University student, later earns his GIA certification and takes over the annual buying trips.', 'image' => array( 'url' => $m . 'cullen.webp' ), 'cap' => 'Cullen Wulf' ),
-				array( 'year' => '2011', 'big' => '2011', 'title' => 'A bigger store', 'text' => 'A larger showroom on U.S. 30, by the I-65 interchange in Merrillville.', 'image' => array( 'url' => $m . 'svc-repair.webp' ), 'cap' => 'Our own bench for repairs and sizing' ),
-				array( 'year' => '2015', 'big' => '2015', 'title' => 'AaLand becomes Wulf', 'text' => 'Cullen takes over ownership, and the store becomes <strong>Wulf Diamond Jewelers</strong>.', 'image' => array( 'url' => $m . 'sign.webp' ), 'cap' => 'The Wulf name' ),
-				array( 'year' => 'Today', 'big' => 'Today', 'title' => 'A new showroom on Broadway', 'text' => 'A newly built showroom at <strong>10460 Broadway, Crown Point</strong>, in the Crown Village development. Come and say hello.', 'image' => array( 'url' => $m . 'showroom.webp' ), 'cap' => 'Our showroom at 10460 Broadway, Crown Point' ),
+				array( 'year' => '2011', 'big' => '2011', 'title' => 'A bigger store', 'text' => 'A large facility expansion makes room for an even bigger gem and diamond collection.', 'image' => array( 'url' => $m . 'svc-repair.webp' ), 'cap' => 'Our own bench for repairs and sizing' ),
+				array( 'year' => '2015', 'big' => '2015', 'title' => 'Cullen takes over', 'text' => 'Cullen takes over ownership of <strong>Wulf Diamond Jewelers</strong>, carrying on the legacy Tom began.', 'image' => array( 'url' => $m . 'sign.webp' ), 'cap' => 'The Wulf name' ),
+				array( 'year' => 'Today', 'big' => 'Today', 'title' => 'A new showroom on Broadway', 'text' => 'A newly built showroom at <strong>10460 Broadway, Crown Point</strong>. Come and say hello.', 'image' => array( 'url' => $m . 'showroom.webp' ), 'cap' => 'Our showroom at 10460 Broadway, Crown Point' ),
 			),
 		) );
 		$this->add_control( 'show_year', array( 'label' => __( 'Big year on the left', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'return_value' => 'yes' ) );

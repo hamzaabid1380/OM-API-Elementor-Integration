@@ -93,7 +93,7 @@ class WK_Spotlight_Widget extends WK_Widget {
 			'type'        => Controls_Manager::SELECT,
 			'default'     => 'white',
 			'options'     => array( 'white' => __( 'White, as filmed', 'wulf-kit' ), 'section' => __( 'Blend into the section background', 'wulf-kit' ), 'custom' => __( 'A color I choose', 'wulf-kit' ) ),
-			'description' => __( 'The ring videos are filmed on white. "Blend" and "A color I choose" turn that white into the color behind it. Light colors look best (ivory, champagne, blush, pale grey); on a dark section the ring stays on white so it stays bright.', 'wulf-kit' ),
+			'description' => __( 'The ring videos are filmed on white. "Blend" and "A color I choose" turn that white into the color behind it. Light colors look best (ivory, champagne, blush, pale gray); on a dark section the ring stays on white so it stays bright.', 'wulf-kit' ),
 		) );
 		$this->add_control( 'video_color', array(
 			'label'     => __( 'Video background color', 'wulf-kit' ),

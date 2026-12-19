@@ -41,7 +41,7 @@ class WK_Pages {
 			'home-simple'                 => array( __( 'Home (simpler)', 'wulf-kit' ), 'home-simple', 'main', __( 'A calmer homepage with a few big moments: the 360° spotlight, the ring that builds itself, the ring designer and the 4Cs. Fewer boxes and labels. Build it next to Home, compare, and "Go live" with the one you like.', 'wulf-kit' ) ),
 			'about-us'                    => array( __( 'About', 'wulf-kit' ), 'about-us', 'main', __( 'Your story since 1971, Cullen, concierge service, values, reviews, visit.', 'wulf-kit' ) ),
 			'contact-us'                  => array( __( 'Free Consultation', 'wulf-kit' ), 'contact-us', 'main', __( 'Contact and booking form, map, hours, common questions.', 'wulf-kit' ) ),
-			'our-promises'                => array( __( 'Our Promises', 'wulf-kit' ), 'our-promises', 'main', __( 'Everything you stand behind in one place: certified diamonds, free cleaning and inspection, in-house repairs, warranty, upgrades, buyback and selling, financing, free consultations. The terms in [brackets] are yours to confirm or change before you publish it; once published, the promises row by the Book buttons links here.', 'wulf-kit' ) ),
+			'our-promises'                => array( __( 'Our Promises', 'wulf-kit' ), 'our-promises', 'main', __( 'Everything you stand behind in one place: certified diamonds, free cleaning and inspection, in-house repairs, warranty, upgrades, buyback and selling, free consultations. The terms in [brackets] are yours to confirm or change before you publish it; once published, the promises row by the Book buttons links here.', 'wulf-kit' ) ),
 			'blog'                        => array( __( 'Blog', 'wulf-kit' ), 'blog', 'main', __( 'Your latest blog posts.', 'wulf-kit' ) ),
 			'thank-you'                   => array( __( 'Thank You', 'wulf-kit' ), 'thank-you', 'main', __( 'Shown after someone books an appointment.', 'wulf-kit' ) ),
 			'404-2'                       => array( __( 'Page not found', 'wulf-kit' ), '404-2', 'main', __( 'A friendly "we couldn\'t find that page" with links to the main sections.', 'wulf-kit' ) ),
@@ -53,7 +53,7 @@ class WK_Pages {
 			'necklaces'                   => array( __( 'Necklaces', 'wulf-kit' ), 'necklaces', 'shop', __( 'The necklace catalog.', 'wulf-kit' ) ),
 			'pendants'                    => array( __( 'Pendants', 'wulf-kit' ), 'pendants', 'shop', __( 'Video highlights and the pendant catalog.', 'wulf-kit' ) ),
 			'bracelets'                   => array( __( 'Bracelets', 'wulf-kit' ), 'bracelets', 'shop', __( 'The bracelet catalog.', 'wulf-kit' ) ),
-			'catalogue'                   => array( __( 'Catalogue', 'wulf-kit' ), 'catalogue', 'shop', __( 'Every product line in one catalog with search.', 'wulf-kit' ) ),
+			'catalogue'                   => array( __( 'Catalog', 'wulf-kit' ), 'catalogue', 'shop', __( 'Every product line in one catalog with search.', 'wulf-kit' ) ),
 			'single-product-layout'       => array( __( 'Single Product layout', 'wulf-kit' ), 'single-product-layout', 'shop', __( 'The design used for every product page. Choose it in Settings › OM Catalog › Product Page Layout.', 'wulf-kit' ) ),
 			'best-diamonds'               => array( __( 'Diamond Jewelry', 'wulf-kit' ), 'best-diamonds', 'learn', __( 'Diamond jewelry categories, the 4Cs explained, why Wulf.', 'wulf-kit' ) ),
 			'engagement-rings-2'          => array( __( 'Where to Buy Engagement Rings', 'wulf-kit' ), 'engagement-rings-2', 'learn', __( 'Why choose Wulf for an engagement ring, a customer story, questions.', 'wulf-kit' ) ),
@@ -341,7 +341,7 @@ class WK_Pages {
 					array( 'services', array(
 						'cards' => array(
 							array( 'image' => array( 'url' => $m . 'repair-bench.webp', 'id' => '' ), 'title' => __( 'Repair, sizing & cleaning', 'wulf-kit' ), 'facts' => "Done in-house by our own goldsmiths\nFree cleaning & inspection, any time\nAny brand, bought anywhere", 'link_text' => __( 'Repairs & services', 'wulf-kit' ), 'link' => self::link( 'jewelry-services-and-repairs' ), 'topic' => '' ),
-							array( 'image' => array( 'url' => $m . 'appraisal-loupe.webp', 'id' => '' ), 'title' => __( 'Appraisals', 'wulf-kit' ), 'facts' => "For insurance or replacement\nBy GIA-certified professionals\nEngagement, estate and pre-owned pieces", 'link_text' => __( 'About appraisals', 'wulf-kit' ), 'link' => self::link( 'jewelry-appraisals' ), 'topic' => '' ),
+							array( 'image' => array( 'url' => $m . 'appraisal-loupe.webp', 'id' => '' ), 'title' => __( 'Appraisals', 'wulf-kit' ), 'facts' => "For insurance or replacement\nBy a GIA-certified jeweler\nEngagement, estate and pre-owned pieces", 'link_text' => __( 'About appraisals', 'wulf-kit' ), 'link' => self::link( 'jewelry-appraisals' ), 'topic' => '' ),
 							array( 'image' => array( 'url' => $m . 'rings-tray.webp', 'id' => '' ), 'title' => __( 'Sell gold, silver & diamonds', 'wulf-kit' ), 'facts' => "Evaluated in front of you\nGold, silver, platinum, diamonds & coins\nNo pressure to accept", 'link_text' => __( 'What we buy', 'wulf-kit' ), 'link' => self::link( 'gold-silver-platinum' ), 'topic' => '' ),
 						),
 					) ),
@@ -543,7 +543,7 @@ class WK_Pages {
 						'cues_src'   => 'none',
 						'trust'      => array(
 							array( 'icon' => 'clock', 'text' => __( 'Since 1971', 'wulf-kit' ) ),
-							array( 'icon' => 'cert', 'text' => __( 'GIA-certified jewelers', 'wulf-kit' ) ),
+							array( 'icon' => 'cert', 'text' => __( 'GIA-certified jeweler', 'wulf-kit' ) ),
 							array( 'icon' => 'pin', 'text' => __( 'Locals serving locals', 'wulf-kit' ) ),
 						),
 					) ),
@@ -574,7 +574,6 @@ class WK_Pages {
 						self::group( __( 'Warranty', 'wulf-kit' ), '', __( '[What your warranty covers (for example manufacturing defects), for how long (for example for life), and what keeps it valid (for example an inspection every six months).]', 'wulf-kit' ), 'shield' ),
 						self::group( __( 'Diamond upgrades', 'wulf-kit' ), '', __( '[Your upgrade policy, for example: trade in a diamond bought here toward a larger one and receive its full purchase price as credit.]', 'wulf-kit' ), 'gem' ),
 						self::group( __( 'Buyback and selling', 'wulf-kit' ), '', __( '[Your buyback terms for pieces bought here, if you offer one.] We also buy gold, silver, platinum, diamonds and coins: evaluated in front of you, with no pressure to accept.', 'wulf-kit' ), 'cash' ),
-						self::group( __( 'Financing', 'wulf-kit' ), '', __( '12 months same-as-cash financing, on approved credit. [Your financing partner and how to apply.]', 'wulf-kit' ), 'calendar' ),
 						self::group( __( 'Free consultations', 'wulf-kit' ), '', __( 'Free and with no obligation, booked ahead or as a walk-in. Book ahead and we will have a private table and the pieces you like ready.', 'wulf-kit' ), 'check' ),
 						self::group( __( 'Independent since 1971', 'wulf-kit' ), '', __( 'A local, independent jeweler for over fifty years: honest advice, and never a rushed decision.', 'wulf-kit' ), 'clock' ),
 					), array( 'tone' => 'white', 'rule' => '', 'boxed' => 'yes', 'marker' => 'none' ) ),
@@ -604,11 +603,11 @@ class WK_Pages {
 					self::banner( __( 'Engagement rings · Crown Point', 'wulf-kit' ), __( 'Engagement *rings*.', 'wulf-kit' ), __( 'Find the ring style you or your significant other loves, and let one of our experienced team accompany you through one of life\'s most important decisions.', 'wulf-kit' ), self::line_piece( 'engagement-rings' ) + array( 'tone' => 'white', 'call_line' => '', 'b1_text' => __( 'Design your ring', 'wulf-kit' ), 'b1_link' => self::link( 'ring-builder' ), 'b2_text' => __( 'Book a free consultation', 'wulf-kit' ), 'b2_link' => array( 'url' => '#visit' ), 'b2_topic' => 'Engagement ring' ) ),
 					self::om( 'om_reels_widget', array( 'source' => 'line', 'line' => 'engagement-rings' ), __( 'Video highlights', 'wulf-kit' ) ),
 					self::om( 'om_catalog_widget', array( 'product_line' => 'engagement-rings' ), __( 'Engagement ring catalog', 'wulf-kit' ) ),
-					self::film( 'builder', __( 'Design it online', 'wulf-kit' ), __( 'Can\'t find it? *Build it.*', 'wulf-kit' ), __( 'Pick the shape, the setting and the metal in our ring builder, from 1,906 engagement ring designs. Then book a time to see your favorite in person.', 'wulf-kit' ), array( 'side' => 'left', 'b1_text' => __( 'Open the ring builder', 'wulf-kit' ), 'b1_link' => self::link( 'ring-builder' ) ) ),
+					self::film( 'builder', __( 'Design it online', 'wulf-kit' ), __( 'Can\'t find it? *Build it.*', 'wulf-kit' ), __( 'Pick the shape, the setting and the metal in our ring builder, from our full catalog of engagement ring designs. Then book a time to see your favorite in person.', 'wulf-kit' ), array( 'side' => 'left', 'b1_text' => __( 'Open the ring builder', 'wulf-kit' ), 'b1_link' => self::link( 'ring-builder' ) ) ),
 					array( 'studio', array() ),
 					array( 'fourcs', array() ),
 					self::faq( __( 'Engagement ring questions.', 'wulf-kit' ), self::engagement_faq() ),
-					self::cta( __( 'Schedule your free consultation', 'wulf-kit' ), __( 'Nothing says "I love you" more than a *timeless piece*.', 'wulf-kit' ), __( 'Crafted with love and your own inspiration. 12 months same-as-cash financing available.', 'wulf-kit' ), array( 'image' => self::img( '51157-E.webp' ), 'video' => self::img( '51157-E.mp4' ), 'b1_topic' => 'Engagement ring' ) ),
+					self::cta( __( 'Schedule your free consultation', 'wulf-kit' ), __( 'Nothing says "I love you" more than a *timeless piece*.', 'wulf-kit' ), __( 'Crafted with love and your own inspiration.', 'wulf-kit' ), array( 'image' => self::img( '51157-E.webp' ), 'video' => self::img( '51157-E.mp4' ), 'b1_topic' => 'Engagement ring' ) ),
 				);
 
 			case 'ring-builder':
@@ -632,7 +631,7 @@ class WK_Pages {
 
 			case 'catalogue':
 				return array(
-					self::banner( __( 'The full catalog', 'wulf-kit' ), __( 'The Wulf *catalogue*.', 'wulf-kit' ), __( 'Every style we can order or make for you, from engagement rings to earrings. Search by style number, or browse by line.', 'wulf-kit' ), array( 'tone' => 'white', 'media' => 'none', 'call_line' => '', 'b1_text' => __( 'Design your ring', 'wulf-kit' ), 'b1_link' => self::link( 'ring-builder' ), 'b2_text' => __( 'Book a free consultation', 'wulf-kit' ), 'b2_link' => array( 'url' => '#visit' ) ) ),
+					self::banner( __( 'The full catalog', 'wulf-kit' ), __( 'The Wulf *catalog*.', 'wulf-kit' ), __( 'Every style we can order or make for you, from engagement rings to earrings. Search by style number, or browse by line.', 'wulf-kit' ), array( 'tone' => 'white', 'media' => 'none', 'call_line' => '', 'b1_text' => __( 'Design your ring', 'wulf-kit' ), 'b1_link' => self::link( 'ring-builder' ), 'b2_text' => __( 'Book a free consultation', 'wulf-kit' ), 'b2_link' => array( 'url' => '#visit' ) ) ),
 					self::om( 'om_catalog_widget', array( 'product_line' => 'earrings', 'extra_lines' => array( 'engagement-rings', 'wedding-bands', 'bracelets', 'fashion-rings', 'necklaces', 'pendants' ) ), __( 'Product catalog', 'wulf-kit' ) ),
 				);
 
@@ -671,7 +670,7 @@ class WK_Pages {
 				return array(
 					self::banner( __( 'Engagement rings in Crown Point', 'wulf-kit' ), __( 'Where to buy engagement rings in *Indiana*.', 'wulf-kit' ), __( 'The right engagement ring is a lasting expression of your love. Find the diamond ring or bridal set you\'ve been dreaming of at Wulf Diamond Jewelers in Crown Point.', 'wulf-kit' ), array( 'image' => self::img( 'ring-rose.webp' ), 'fit' => 'cover', 'b1_topic' => 'Engagement ring', 'b2_text' => __( 'Explore our collection', 'wulf-kit' ), 'b2_link' => self::link( 'engagement-rings' ) ) ),
 					array( 'prose', array( 'eyebrow' => __( 'People speak for us', 'wulf-kit' ), 'title' => __( '"He created a true masterpiece with my engagement ring."', 'wulf-kit' ), 'title_tag' => 'h2', 'head_align' => 'center', 'center' => 'yes', 'tone' => 'ivory', 'text' => '<blockquote><p>' . __( 'Absolutely love Cullen\'s work! He created a true masterpiece with my engagement ring, by including my grandmother\'s wedding ring into the design. I was blown away when I came to find out he was able to use her entire ring into my ring. My fiancé also loved working with Cullen; he treats you as a friend and doesn\'t make the diamond and ring shopping intimidating at all. I definitely recommend him to all.', 'wulf-kit' ) . '</p></blockquote><p>' . __( '— A Wulf customer', 'wulf-kit' ) . '</p>' ) ),
-					self::split( __( 'Why choose Wulf Diamond Jewelers?', 'wulf-kit' ), __( 'Choosing a jeweler is almost as important as choosing *the one*.', 'wulf-kit' ), '<p>' . __( 'We offer top-quality, affordable, beautiful and individual jewelry, and our customers have continued to choose us for over five decades. You\'ll notice the difference with our well-trained, friendly staff.', 'wulf-kit' ) . '</p><p>' . __( 'We take the time to get to know you, and you\'ll never experience high-pressure sales from us. With 12 months same-as-cash financing, it\'s easier than ever to choose the ring you really want, and we work with all budgets.', 'wulf-kit' ) . '</p>', array( 'image' => self::img( 'ring-emerald.webp' ), 'b1_text' => __( 'Schedule a free consultation', 'wulf-kit' ), 'b1_link' => array( 'url' => '#visit' ), 'b1_topic' => 'Engagement ring' ) ),
+					self::split( __( 'Why choose Wulf Diamond Jewelers?', 'wulf-kit' ), __( 'Choosing a jeweler is almost as important as choosing *the one*.', 'wulf-kit' ), '<p>' . __( 'We offer top-quality, affordable, beautiful and individual jewelry, and our customers have continued to choose us for over five decades. You\'ll notice the difference with our well-trained, friendly staff.', 'wulf-kit' ) . '</p><p>' . __( 'We take the time to get to know you, and you\'ll never experience high-pressure sales from us. We work with every budget, so you can choose the ring you really want.', 'wulf-kit' ) . '</p>', array( 'image' => self::img( 'ring-emerald.webp' ), 'b1_text' => __( 'Schedule a free consultation', 'wulf-kit' ), 'b1_link' => array( 'url' => '#visit' ), 'b1_topic' => 'Engagement ring' ) ),
 					self::split( __( 'Quality you can see', 'wulf-kit' ), __( 'What makes our engagement rings *stand out*.', 'wulf-kit' ), '<p>' . __( 'Our engagement rings use only the highest quality diamonds, carefully set in hand-crafted mountings. Whether you\'re shopping alone or browsing together, we\'ll help you find the piece that truly expresses your commitment to one another.', 'wulf-kit' ) . '</p><p>' . __( 'Choose the size, cut, color and shape that really wows you, and we\'ll help you compare the most popular diamond cuts to find the right one for your personality.', 'wulf-kit' ) . '</p>', array( 'image' => self::img( 'ring-cushion-dark.webp' ), 'side' => 'left', 'rule' => 'yes', 'b1_text' => __( 'Design your ring', 'wulf-kit' ), 'b1_link' => self::link( 'ring-builder' ) ) ),
 					self::faq( __( 'Engagement ring questions.', 'wulf-kit' ), self::engagement_faq() ),
 					self::cta( __( 'Schedule your free consultation', 'wulf-kit' ), __( 'Nothing says "I love you" more than a *timeless piece*.', 'wulf-kit' ), __( 'Crafted with love and your own inspiration.', 'wulf-kit' ), array( 'image' => self::img( '84842.webp' ), 'video' => self::img( '84842.mp4' ), 'b1_topic' => 'Engagement ring' ) ),
@@ -718,7 +717,7 @@ class WK_Pages {
 
 			case 'jewelry-appraisals':
 				return array(
-					self::banner( __( 'Jewelry appraisals · Crown Point', 'wulf-kit' ), __( 'How much is my *jewelry* worth?', 'wulf-kit' ), __( 'Accurate, honest jewelry appraisals from GIA-certified professionals you can trust.', 'wulf-kit' ), array( 'image' => self::img( 'appraisal-loupe.webp' ), 'fit' => 'cover', 'b1_text' => __( 'Book an appraisal', 'wulf-kit' ), 'b1_topic' => 'Appraisal', 'trust' => array( array( 'icon' => 'cert', 'text' => __( 'GIA-certified', 'wulf-kit' ) ), array( 'icon' => 'clock', 'text' => __( 'Since 1971', 'wulf-kit' ) ), array( 'icon' => 'pin', 'text' => __( 'Locals serving locals', 'wulf-kit' ) ) ) ) ),
+					self::banner( __( 'Jewelry appraisals · Crown Point', 'wulf-kit' ), __( 'How much is my *jewelry* worth?', 'wulf-kit' ), __( 'Accurate, honest jewelry appraisals from a GIA-certified jeweler you can trust.', 'wulf-kit' ), array( 'image' => self::img( 'appraisal-loupe.webp' ), 'fit' => 'cover', 'b1_text' => __( 'Book an appraisal', 'wulf-kit' ), 'b1_topic' => 'Appraisal', 'trust' => array( array( 'icon' => 'cert', 'text' => __( 'GIA-certified', 'wulf-kit' ) ), array( 'icon' => 'clock', 'text' => __( 'Since 1971', 'wulf-kit' ) ), array( 'icon' => 'pin', 'text' => __( 'Locals serving locals', 'wulf-kit' ) ) ) ) ),
 					self::split( __( 'A local jeweler you can rely on', 'wulf-kit' ), __( 'Pre-owned, inherited, or *just engaged*.', 'wulf-kit' ), '<p>' . __( 'In addition to selling, creating and buying jewelry, Wulf offers jewelry appraisals, including pre-owned jewelry and diamond ring appraisals.', 'wulf-kit' ) . '</p><p>' . __( 'For over five decades Wulf has been one of Northwest Indiana\'s most established local jewelers. We\'re staffed with Northwest Indiana locals, and we serve locals.', 'wulf-kit' ) . '</p>', array( 'image' => self::img( 'appraisal-gloves.webp' ) ) ),
 					self::lists( __( 'Why do I need an appraisal?', 'wulf-kit' ), __( 'Know the value of what you wear.', 'wulf-kit' ), array(
 						self::group( __( 'Insurance', 'wulf-kit' ), '', __( 'Many insurers require a current appraisal. Know your jewelry\'s replacement value in case of damage, theft or loss, for a single piece or a whole estate collection.', 'wulf-kit' ), 'shield' ),
@@ -729,7 +728,7 @@ class WK_Pages {
 						self::group( __( 'How it works', 'wulf-kit' ), "Weight\nMaterials\nQuality\nRarity of the gem\nMarkings\nManufacturing", __( 'Bring your piece in. A certified appraiser evaluates it and establishes its value by looking at:', 'wulf-kit' ), 'search' ),
 					), array( 'tone' => 'ivory', 'rule' => '' ) ),
 					self::lists( __( 'Finding a reputable appraiser', 'wulf-kit' ), __( 'What to look for in an *appraiser*.', 'wulf-kit' ), array(
-						self::group( __( 'Certified', 'wulf-kit' ), '', __( 'Look for a certified gemologist. The Gemological Institute of America (GIA) certification is a good place to start, and Wulf has GIA-certified experts on staff.', 'wulf-kit' ), 'cert' ),
+						self::group( __( 'Certified', 'wulf-kit' ), '', __( 'Look for a certified gemologist. The Gemological Institute of America (GIA) certification is a good place to start, and Wulf\'s owner is GIA-certified.', 'wulf-kit' ), 'cert' ),
 						self::group( __( 'Experienced', 'wulf-kit' ), '', __( 'Certifications mean more with real-world experience on many different pieces and clients.', 'wulf-kit' ), 'star' ),
 						self::group( __( 'No closed doors', 'wulf-kit' ), '', __( 'You should feel comfortable asking how a value was reached. If an appraiser isn\'t straight with you, go elsewhere.', 'wulf-kit' ), 'heart' ),
 					) ),
@@ -765,7 +764,7 @@ class WK_Pages {
 						array( __( 'Get paid', 'wulf-kit' ), __( 'If you accept, as most people do, cash is paid immediately.', 'wulf-kit' ), 'check' ),
 					), array( 'b1_text' => __( 'Book a free evaluation', 'wulf-kit' ), 'b1_topic' => 'Selling' ) ),
 					self::faq( __( 'Selling a diamond.', 'wulf-kit' ), array(
-						__( 'Do I need to bring an appraisal or receipt?', 'wulf-kit' ) => '<p>' . __( 'No. If your diamond has a grading certificate from an independent lab such as GIA, please bring it along. Appraisals and receipts aren\'t necessary because our staff are GIA-trained, but if you have them, bring them too.', 'wulf-kit' ) . '</p>',
+						__( 'Do I need to bring an appraisal or receipt?', 'wulf-kit' ) => '<p>' . __( 'No. If your diamond has a grading certificate from an independent lab such as GIA, please bring it along. Appraisals and receipts aren\'t necessary because our jeweler is GIA-certified, but if you have them, bring them too.', 'wulf-kit' ) . '</p>',
 						__( 'Why a cash offer instead of an insurance appraisal?', 'wulf-kit' ) => '<p>' . __( 'A cash offer is the actual price you\'ll be paid on the spot. An insurance appraisal estimates the cost of replacing the piece at retail, including the jeweler\'s costs and profit, and ignores condition and marketability, so it\'s much higher than the actual cash value.', 'wulf-kit' ) . '</p>',
 						__( 'Should I sell on consignment?', 'wulf-kit' ) => '<p>' . __( 'Be wary. Consignment can drag on for months or years while the jeweler sells their own stock first, and your diamond may never sell.', 'wulf-kit' ) . '</p>',
 						__( 'Is the evaluation really free?', 'wulf-kit' ) => '<p>' . __( 'Yes, it\'s completely complimentary, and there\'s no obligation to sell.', 'wulf-kit' ) . '</p>',
@@ -824,7 +823,6 @@ class WK_Pages {
 		return array(
 			__( 'Why choose Wulf for your engagement ring?', 'wulf-kit' ) => '<p>' . __( 'We\'re built on the memorable moments that make up our customers\' lives. With one of the largest selections of high-quality jewelry in Crown Point and Northwest Indiana, we have something for every occasion. Not sure where to begin? Schedule a free consultation and we\'ll help you find the perfect piece, and if we can\'t find it, we\'ll design it together.', 'wulf-kit' ) . '</p>',
 			__( 'What if I don\'t find a ring I like?', 'wulf-kit' ) => '<p>' . __( 'We\'ll design one you do like! Share photos or drawings of your favorite jewelry and we\'ll design the piece of your dreams. We\'re also always adding new designs.', 'wulf-kit' ) . '</p>',
-			__( 'Do you offer financing?', 'wulf-kit' ) => '<p>' . __( 'Yes, 12 months same-as-cash financing, on approved credit, so you can choose the ring you really want.', 'wulf-kit' ) . '</p>',
 			__( 'Can I sell my jewelry to you?', 'wulf-kit' ) => '<p>' . __( 'Yes. We buy diamonds, coins, fine jewelry, and gold and silver pieces, at a fair and competitive price, and the process is easy and hassle-free.', 'wulf-kit' ) . '</p>',
 		);
 	}

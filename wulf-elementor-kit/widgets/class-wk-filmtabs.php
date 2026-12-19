@@ -63,7 +63,7 @@ class WK_Filmtabs_Widget extends WK_Widget {
 				'tab'      => __( 'Design online', 'wulf-kit' ),
 				'clip'     => 'builder',
 				'title'    => __( 'Design your ring *at home.*', 'wulf-kit' ),
-				'text'     => __( 'Pick a shape, a setting and a metal in our ring builder, from 1,906 engagement ring designs. Then bring your favorite in and see it in person.', 'wulf-kit' ),
+				'text'     => __( 'Pick a shape, a setting and a metal in our ring builder, from our full catalog of engagement ring designs. Then bring your favorite in and see it in person.', 'wulf-kit' ),
 				'b_text'   => __( 'Open the ring builder', 'wulf-kit' ),
 				'b_link'   => array( 'url' => $url( 'ring-builder', '/ring-builder/' ) ),
 				'b_topic'  => '',

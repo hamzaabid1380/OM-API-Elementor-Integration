@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.33.1
+Stable tag: 1.34.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -607,7 +607,52 @@ over the chat, and "Ask our jeweler" on its button. Whatever is filled in under 
 AI assistant still wins: Look > Button icon (Your brand mark, Sparkle or Your logo) and Name & texts.
 The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
 
+== Blog posts, page not found and setup ==
+
+* Blog posts are drawn in the kit's look: a title banner (category, date, reading time, the
+  excerpt and the featured image), the article in the kit's reading column, its tags, a booking
+  strip and up to three more posts (from the same category, else the latest). Wulf Kit > Settings >
+  Blog posts turns it off. A post built in Elementor keeps its own layout.
+* Wulf Kit > Settings > Page not found: one of your pages, shown whenever an address doesn't exist.
+  The visitor sees your page, and search engines still get a real "not found" (404). The page can
+  stay a draft; it is never shown at its own address.
+* Catalog pages list their pieces over several pages (?om_page=2 and on). Any section or widget
+  can be shown on the first page only: Advanced > Catalog pages > Only on the first page. Use it
+  for long text and FAQs, so later pages don't repeat them.
+* Remote setup (Wulf Kit > Settings > Remote setup): an administrator, signed in or with an
+  application password, can read and change these settings through the REST API at
+  wulf-kit/v1/setup. The same call can set the product page layout, the permalinks and search
+  engine visibility, and clear the caches. Keys are shown masked. Turn it off once the site is set
+  up.
+
 == Changelog ==
+
+= 1.34.0 =
+* Blog posts in the kit's look, with a title banner, the article, its tags, a booking strip and
+  "Keep reading" (more from the same category, else the latest; none when it's the only post).
+  The reading column styles headings, lists, quotes, tables, captioned and aligned images and
+  embedded videos. Settings > Blog posts turns it off.
+* Settings > Page not found shows one of your pages (a draft is fine) for any missing address,
+  still as a 404.
+* Advanced > Catalog pages > Only on the first page, on every section and widget.
+* Business details: year founded, founder and the towns you serve now go into the store's schema
+  for Google (foundingDate, founder and areaServed). They start as 1971, Tom Moriarty, and Crown
+  Point, Merrillville, Schererville, Valparaiso and Lake County.
+* A label for the second phone number ("What the second phone is for"), shown before it in the
+  footer.
+* Remote setup through the REST API (wulf-kit/v1/setup), for administrators only, with an off
+  switch. A value the settings screen wouldn't take (a year like 19710) is refused, and the saved
+  one kept.
+* The default texts follow the content review:
+  - "GIA-certified jeweler", one jeweler.
+  - No financing in the menu, promises, FAQ, booking topics or trust items until the store
+    confirms it. "Repairs done in-house" takes its place.
+  - The About story from 1971 to today as the About page now tells it.
+  - No count of designs.
+  - "Catalog", spelled the US way. The /catalogue/ address doesn't change.
+  Saved settings and pages keep their own text.
+* Post cards with no featured image show the Wulf mark instead of an empty box.
+* The "How can we help?" row has room above the footer on the page not found.
 
 = 1.33.1 =
 * A Home (brand film) built before 1.33 now shows the catalog pieces on its first screen too, with no

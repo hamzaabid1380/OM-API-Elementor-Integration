@@ -68,7 +68,7 @@ class WK_Sets {
 				'corners' => 'auto',
 				'frames'  => 'case',
 				'header'  => 'light',
-				'desc'    => __( 'Warm paper and white instead of the dark header, hero and footer, ink buttons, gold kept for small accents, and square corners. Home (daylight) is the homepage, its headline centred above a display case, and every other page follows in Daylight.', 'wulf-kit' ),
+				'desc'    => __( 'Warm paper and white instead of the dark header, hero and footer, ink buttons, gold kept for small accents, and square corners. Home (daylight) is the homepage, its headline centered above a display case, and every other page follows in Daylight.', 'wulf-kit' ),
 			),
 			'day-cut' => array(
 				'title'   => __( 'Daylight, cut corners', 'wulf-kit' ),
