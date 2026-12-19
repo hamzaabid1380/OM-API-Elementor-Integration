@@ -296,14 +296,35 @@ class WK_Site {
 		return $id && 'publish' === get_post_status( $id ) ? $id : 0;
 	}
 
+	/**
+	 * The category to show for a post: its Rank Math primary category, else its first, leaving out
+	 * the catch-alls ("Uncategorized", "Blog") that tell a reader nothing on a blog page. Null when
+	 * the post has only those.
+	 */
+	public static function post_category( $post_id ) {
+		$default = (int) get_option( 'default_category' );
+		$generic = (array) apply_filters( 'wulf_kit_generic_categories', array( 'uncategorized', 'blog', 'blog-post', 'blog-posts', 'blogs' ) );
+		$real    = array();
+		foreach ( get_the_category( $post_id ) as $cat ) {
+			if ( (int) $cat->term_id !== $default && ! in_array( $cat->slug, $generic, true ) ) {
+				$real[ (int) $cat->term_id ] = $cat;
+			}
+		}
+		$primary = (int) get_post_meta( $post_id, 'rank_math_primary_category', true );
+		if ( $primary && isset( $real[ $primary ] ) ) {
+			return $real[ $primary ];
+		}
+		return $real ? reset( $real ) : null;
+	}
+
 	/** The post's banner: breadcrumb, category, date and reading time, title, photo. */
 	public static function post_banner( $post ) {
 		$blog  = self::blog_page();
-		$cats  = get_the_category( $post->ID );
+		$cat   = self::post_category( $post->ID );
 		$words = str_word_count( wp_strip_all_tags( (string) $post->post_content ) );
 		$bits  = array();
-		if ( $cats ) {
-			$bits[] = $cats[0]->name;
+		if ( $cat ) {
+			$bits[] = $cat->name;
 		}
 		$bits[] = get_the_date( '', $post );
 		/* translators: %d: minutes */
@@ -336,11 +357,11 @@ class WK_Site {
 	/** After the article: the booking strip, then more posts from the same category. */
 	public static function post_after( $post ) {
 		self::widget( 'wk-cta', array( 'layout' => 'card' ), 'wkpost2' );
-		// "Keep reading": more from the post's first category, else the latest posts; nothing when it's the only post.
+		// "Keep reading": more from the post's category, else the latest posts; nothing when it's the only post.
 		$cat  = '';
-		$cats = get_the_category( $post->ID );
-		if ( $cats && self::others( $post->ID, $cats[0]->term_id ) ) {
-			$cat = (string) $cats[0]->term_id;
+		$term = self::post_category( $post->ID );
+		if ( $term && self::others( $post->ID, $term->term_id ) ) {
+			$cat = (string) $term->term_id;
 		} elseif ( ! self::others( $post->ID, 0 ) ) {
 			return;
 		}

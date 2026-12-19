@@ -149,12 +149,12 @@ class WK_Posts_Widget extends WK_Widget {
 				$pager = self::pager( $paged, $total );
 			}
 			foreach ( $q as $p ) {
-				$cats    = get_the_category( $p->ID );
+				$cat     = WK_Site::post_category( $p->ID );
 				$words   = str_word_count( wp_strip_all_tags( $p->post_content ) );
 				$items[] = array(
 					'img'    => get_the_post_thumbnail_url( $p, 'large' ),
 					/* translators: %d: minutes */
-					'kicker' => ( $cats ? $cats[0]->name . ' · ' : '' ) . sprintf( __( '%d min read', 'wulf-kit' ), max( 1, (int) round( $words / 220 ) ) ),
+					'kicker' => ( $cat ? $cat->name . ' · ' : '' ) . sprintf( __( '%d min read', 'wulf-kit' ), max( 1, (int) round( $words / 220 ) ) ),
 					'title'  => get_the_title( $p ),
 					'text'   => wp_trim_words( get_the_excerpt( $p ), 14 ),
 					'link'   => array( 'url' => get_permalink( $p ) ),
