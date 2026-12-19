@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.36.1
+Stable tag: 1.36.2
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,11 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.36.2 =
+* The blog list's later pages say how many pages there are in their Rank Math title ("Blog | Page 2
+  of 21 | Wulf Diamond Jewelers"), as category pages already do. The number of pages is counted once
+  per visit instead of twice.
 
 = 1.36.1 =
 * Journal widget › Picture shape: "Wide, like a blog image (1.9:1)" shows a post's image (1200 × 630,

@@ -98,6 +98,16 @@ class WK_Site {
 		);
 	}
 
+	/** How many pages a blog list runs to, counted once per request. */
+	private static function list_pages( $list ) {
+		static $pages = array();
+		$key = (int) $list['count'] . ':' . (int) $list['cat'];
+		if ( ! isset( $pages[ $key ] ) ) {
+			$pages[ $key ] = (int) self::paged_query( $list['count'], $list['cat'], 1 )->max_num_pages;
+		}
+		return $pages[ $key ];
+	}
+
 	/**
 	 * The Journal widget with page numbers on a page built in Elementor, as array( count, cat ), or
 	 * null when the page has none.
@@ -139,7 +149,7 @@ class WK_Site {
 			return;
 		}
 		$list = self::paged_list( get_queried_object_id() );
-		if ( $list && $paged > (int) self::paged_query( $list['count'], $list['cat'], 1 )->max_num_pages ) {
+		if ( $list && $paged > self::list_pages( $list ) ) {
 			global $wp_query;
 			$wp_query->set_404();
 			status_header( 404 );
@@ -157,18 +167,19 @@ class WK_Site {
 	}
 
 	/**
-	 * "Page 2" in the Rank Math title of the blog list's later pages, right before the site name, as
-	 * WordPress itself does when Rank Math is off.
+	 * "Page 2 of 21" in the Rank Math title of the blog list's later pages, right before the site
+	 * name, as Rank Math's own %page% reads on category pages.
 	 */
 	public static function paged_title( $title ) {
 		$paged = (int) get_query_var( 'paged' );
-		if ( $paged < 2 || '' === trim( (string) $title ) || ! is_page() || ! self::paged_list( get_queried_object_id() ) ) {
+		$list  = $paged > 1 && is_page() ? self::paged_list( get_queried_object_id() ) : null;
+		if ( ! $list || '' === trim( (string) $title ) ) {
 			return $title;
 		}
 		$sep  = class_exists( '\RankMath\Helper' ) ? trim( (string) \RankMath\Helper::get_settings( 'titles.title_separator', '-' ) ) : '';
 		$sep  = '' !== $sep ? $sep : '-';
-		/* translators: %s: page number */
-		$page = ' ' . $sep . ' ' . sprintf( __( 'Page %s', 'wulf-kit' ), number_format_i18n( $paged ) );
+		/* translators: 1: page number, 2: number of pages */
+		$page = ' ' . $sep . ' ' . sprintf( __( 'Page %1$s of %2$s', 'wulf-kit' ), number_format_i18n( $paged ), number_format_i18n( max( $paged, self::list_pages( $list ) ) ) );
 		$site = ' ' . $sep . ' ' . wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
 		if ( strlen( $title ) > strlen( $site ) && substr( $title, -strlen( $site ) ) === $site ) {
 			return substr( $title, 0, -strlen( $site ) ) . $page . $site;
