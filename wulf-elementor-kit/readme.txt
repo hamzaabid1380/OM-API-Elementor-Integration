@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.34.1
+Stable tag: 1.34.2
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,12 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.34.2 =
+* Settings screen: browsers no longer fill your WordPress login into the review fields. The Google
+  API key is never printed back into the page: its field stays empty (leave it empty to keep the
+  saved key, or tick "Remove the saved key"), and a value that isn't an API key, such as a password,
+  is refused with a message and the saved key kept. Saving now also shows "Settings saved."
 
 = 1.34.1 =
 * Remote setup can install a new version of this kit or of the OM Catalog plugin

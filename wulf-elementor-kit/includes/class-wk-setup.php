@@ -181,6 +181,10 @@ class WK_Setup {
 					$errors[]      = 'kit.' . $key . ': not accepted';
 					$clean[ $key ] = $current[ $key ];
 				}
+				// A key that isn't an API key is refused too (the saved one stays); the value is never echoed.
+				if ( in_array( $key, self::SECRET, true ) && is_scalar( $value ) && '' !== trim( (string) $value ) && 0 !== strpos( (string) $value, '••••' ) && ( $clean[ $key ] ?? '' ) !== trim( (string) $value ) ) {
+					$errors[] = 'kit.' . $key . ': not accepted';
+				}
 			}
 			$diff = array();
 			foreach ( $clean as $key => $value ) {

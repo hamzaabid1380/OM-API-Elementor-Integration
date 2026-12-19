@@ -282,6 +282,11 @@ class WK_Settings {
 		register_setting( 'wk_settings', self::OPTION, array( 'sanitize_callback' => array( __CLASS__, 'sanitize' ) ) );
 	}
 
+	/** Does this look like an API key (letters, digits, - and _ only, 20 to 128 of them)? */
+	public static function api_key( $value ) {
+		return (bool) preg_match( '/^[A-Za-z0-9_-]{20,128}$/', (string) $value );
+	}
+
 	public static function sanitize( $in ) {
 		$def = self::defaults();
 		$out = array();
@@ -348,6 +353,19 @@ class WK_Settings {
 				$out[ $k ] = WK_Schema::geo( $val ) ? preg_replace( '/\s*,\s*/', ', ', trim( (string) $val ) ) : '';
 			} elseif ( 'price_range' === $k ) {
 				$out[ $k ] = mb_substr( sanitize_text_field( $val ), 0, 100 );
+			} elseif ( 'google_key' === $k ) {
+				$saved = (string) ( ( (array) get_option( self::OPTION, array() ) )['google_key'] ?? '' );
+				$key   = trim( is_scalar( $val ) ? (string) $val : '' );
+				if ( '' === $key && ! empty( $in['__form'] ) && empty( $in['google_key__remove'] ) ) {
+					$key = $saved; // Left empty on the settings screen, which never shows the key: it stays.
+				} elseif ( '' !== $key && ! self::api_key( $key ) ) {
+					// Not an API key (a browser may have filled in a password here): the saved key stays.
+					if ( ! empty( $in['__form'] ) ) {
+						add_settings_error( self::OPTION, 'wk_google_key', __( 'That doesn\'t look like a Google API key, so the saved key was kept. A key has only letters, digits, - and _. Your other changes were saved.', 'wulf-kit' ) );
+					}
+					$key = self::api_key( $saved ) ? $saved : '';
+				}
+				$out[ $k ] = $key;
 			} elseif ( 'featurable_id' === $k ) {
 				$out[ $k ] = WK_Reviews::featurable_id( is_scalar( $val ) ? (string) $val : '' ); // Also from a pasted link or embed code.
 			} elseif ( 'reviews_shortcode' === $k ) {
@@ -407,8 +425,21 @@ class WK_Settings {
 			echo '<div class="wk-media-row"><input type="url" class="regular-text code" id="wk-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( self::all()[ $key ] ) . '" placeholder="https://"> ';
 			echo '<button type="button" class="button wk-media-pick" data-for="wk-' . esc_attr( $key ) . '" data-title="' . esc_attr( $label ) . '">' . esc_html__( 'Choose from Media Library', 'wulf-kit' ) . '</button> ';
 			echo '<button type="button" class="button-link wk-media-clear" data-for="wk-' . esc_attr( $key ) . '"' . ( '' === (string) self::all()[ $key ] ? ' hidden' : '' ) . '>' . esc_html__( 'Remove', 'wulf-kit' ) . '</button></div>';
+		} elseif ( 'password' === $type ) {
+			// A saved key is never printed back into the page, and "new-password" stops browsers filling in a login here.
+			$saved = (string) self::all()[ $key ];
+			$hint  = '';
+			if ( '' !== $saved ) {
+				/* translators: %s: the last four characters of the saved key. */
+				$hint  = self::api_key( $saved ) ? sprintf( __( 'Saved: ends in %s', 'wulf-kit' ), substr( $saved, -4 ) ) : __( 'A key is saved', 'wulf-kit' );
+				$help .= ' ' . __( 'The saved key isn\'t shown here: leave the field empty to keep it.', 'wulf-kit' );
+			}
+			echo '<input type="password" class="regular-text" id="wk-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="" autocomplete="new-password" spellcheck="false" data-lpignore="true" data-1p-ignore="true"' . ( '' !== $hint ? ' placeholder="' . esc_attr( $hint ) . '"' : '' ) . '>';
+			if ( '' !== $saved ) {
+				echo ' <label><input type="checkbox" name="' . esc_attr( self::OPTION . '[' . $key . '__remove]' ) . '" value="1"> ' . esc_html__( 'Remove the saved key', 'wulf-kit' ) . '</label>';
+			}
 		} else {
-			echo '<input type="' . esc_attr( $type ) . '" class="regular-text" id="wk-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( self::all()[ $key ] ) . '">';
+			echo '<input type="' . esc_attr( $type ) . '" class="regular-text" id="wk-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( self::all()[ $key ] ) . '" autocomplete="off" data-lpignore="true" data-1p-ignore="true">';
 		}
 		if ( $help ) {
 			echo '<p class="description">' . wp_kses_post( $help ) . '</p>';
@@ -428,9 +459,11 @@ class WK_Settings {
 		?>
 		<div class="wrap wk-admin">
 			<h1><?php esc_html_e( 'Wulf Kit settings', 'wulf-kit' ); ?></h1>
+			<?php settings_errors(); // "Settings saved.", or why a value wasn't saved. ?>
 			<p><?php esc_html_e( 'These are used by every Wulf widget, so a change here updates the whole site. Each widget can still override colors and text in Elementor.', 'wulf-kit' ); ?></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'wk_settings' ); ?>
+				<input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[__form]" value="1">
 				<h2><?php esc_html_e( 'Your business', 'wulf-kit' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php
