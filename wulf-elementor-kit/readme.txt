@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.35.0
+Stable tag: 1.35.1
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,12 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.35.1 =
+* Remote setup can also mark Rank Math's account step as skipped and its setup wizard as done
+  (rank_math_registration_skip, rank_math_wizard_completed). Rank Math does nothing on a site until
+  one of those happens, so a Rank Math installed through the REST API can be switched on and set up
+  without the admin screens.
 
 = 1.35.0 =
 * With Rank Math (its Schema module on), the store's details join Rank Math's schema as the site's

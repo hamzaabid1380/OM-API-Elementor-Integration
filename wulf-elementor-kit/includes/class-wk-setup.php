@@ -115,6 +115,14 @@ class WK_Setup {
 				$id = absint( $v );
 				return ( 0 === $id || 'page' === get_post_type( $id ) ) ? $id : null;
 			},
+			// Rank Math stays switched off until its account step is skipped (or the site is connected);
+			// its own settings are then set through its own REST routes.
+			'rank_math_registration_skip' => static function ( $v ) {
+				return in_array( (string) $v, array( '0', '1' ), true ) ? (int) $v : null;
+			},
+			'rank_math_wizard_completed'  => static function ( $v ) {
+				return in_array( (string) $v, array( '0', '1' ), true ) ? (int) $v : null;
+			},
 		);
 	}
 
