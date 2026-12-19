@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.34.0
+Stable tag: 1.34.1
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -624,8 +624,19 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   wulf-kit/v1/setup. The same call can set the product page layout, the permalinks and search
   engine visibility, and clear the caches. Keys are shown masked. Turn it off once the site is set
   up.
+* While Remote setup is on, an administrator who may install plugins can also install a new
+  version of this kit or of the OM Catalog plugin at wulf-kit/v1/setup/plugin, with the zip as
+  the request's body. It works like Upload Plugin > Replace current with uploaded: the plugin
+  stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.34.1 =
+* Remote setup can install a new version of this kit or of the OM Catalog plugin
+  (wulf-kit/v1/setup/plugin), so updates no longer need Plugins > Add New > Upload Plugin. It takes
+  only those two plugins (a zip that holds anything else is refused), only from administrators who
+  may install plugins, and only while Remote setup is on. The plugin stays active and the caches
+  are cleared.
 
 = 1.34.0 =
 * Blog posts in the kit's look, with a title banner, the article, its tags, a booking strip and

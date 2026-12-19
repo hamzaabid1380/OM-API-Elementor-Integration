@@ -11,6 +11,14 @@
  *   GET  /wp-json/wulf-kit/v1/setup   { version, kit: {…}, options: {…} }  (keys are masked)
  *   POST /wp-json/wulf-kit/v1/setup   { kit: { key: value }, options: { name: value }, clear: [ "elementor", "cache" ] }
  *
+ * A new version of this kit or of the OM Catalog plugin, the same as Plugins › Add New › Upload
+ * Plugin › Replace current with uploaded. Only those two plugins, and only for administrators who
+ * may install plugins. The zip is the request's body, or one uploaded to the Media Library (it is
+ * deleted afterwards). The plugin stays active, and the caches are cleared.
+ *
+ *   POST /wp-json/wulf-kit/v1/setup/plugin?plugin=wulf-elementor-kit   (body: the zip, Content-Type: application/zip)
+ *   POST /wp-json/wulf-kit/v1/setup/plugin?plugin=om-catalog-integration&attachment=123
+ *
  * @package WulfKit
  */
 
@@ -20,6 +28,12 @@ class WK_Setup {
 
 	/** Kit settings that are only ever sent back masked. */
 	const SECRET = array( 'google_key' );
+
+	/** The plugins this can install a new version of: folder => the name in its main file's header. */
+	const PLUGINS = array(
+		'wulf-elementor-kit'     => 'Wulf Elementor Kit',
+		'om-catalog-integration' => 'Overnight Mountings Catalog Integration',
+	);
 
 	/** Permalink structures this sets (WordPress's own choices). */
 	const PERMALINKS = array( '', '/%postname%/', '/%year%/%monthnum%/%day%/%postname%/', '/%year%/%monthnum%/%postname%/', '/%category%/%postname%/', '/archives/%post_id%' );
@@ -45,6 +59,26 @@ class WK_Setup {
 				),
 			)
 		);
+		register_rest_route(
+			'wulf-kit/v1',
+			'/setup/plugin',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'install' ),
+				'permission_callback' => array( __CLASS__, 'may_install' ),
+				'args'                => array(
+					'plugin'     => array(
+						'required' => true,
+						'type'     => 'string',
+						'enum'     => array_keys( self::PLUGINS ),
+					),
+					'attachment' => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+				),
+			)
+		);
 	}
 
 	public static function allowed() {
@@ -53,6 +87,17 @@ class WK_Setup {
 		}
 		if ( '1' !== (string) WK_Settings::get( 'remote_setup' ) ) {
 			return new WP_Error( 'wk_setup_off', __( 'Remote setup is off (Wulf Kit › Settings › Remote setup).', 'wulf-kit' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	public static function may_install() {
+		$ok = self::allowed();
+		if ( true !== $ok ) {
+			return $ok;
+		}
+		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'update_plugins' ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'Only administrators who may install plugins can do this.', 'wulf-kit' ), array( 'status' => 403 ) );
 		}
 		return true;
 	}
@@ -184,19 +229,138 @@ class WK_Setup {
 		}
 
 		// Caches: Elementor's built CSS, and the page cache (cleared after any change too).
-		$clear = isset( $body['clear'] ) ? array_map( 'strval', (array) $body['clear'] ) : array();
-		if ( in_array( 'elementor', $clear, true ) && class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
+		$clear   = isset( $body['clear'] ) ? array_map( 'strval', (array) $body['clear'] ) : array();
+		$cleared = self::clear( $changed ? array_merge( $clear, array( 'cache' ) ) : $clear );
+
+		return rest_ensure_response( array_merge( self::state(), array( 'changed' => $changed, 'errors' => $errors, 'cleared' => $cleared ) ) );
+	}
+
+	/** Clears Elementor's built CSS ("elementor") and the page cache ("cache"); returns what it cleared. */
+	private static function clear( array $what ) {
+		$cleared = array();
+		if ( in_array( 'elementor', $what, true ) && class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
 			\Elementor\Plugin::$instance->files_manager->clear_cache();
 			$cleared[] = 'elementor';
 		}
-		if ( $changed || in_array( 'cache', $clear, true ) ) {
+		if ( in_array( 'cache', $what, true ) ) {
 			do_action( 'litespeed_purge_all' );
 			if ( function_exists( 'wp_cache_flush' ) ) {
 				wp_cache_flush();
 			}
 			$cleared[] = 'cache';
 		}
+		return $cleared;
+	}
 
-		return rest_ensure_response( array_merge( self::state(), array( 'changed' => $changed, 'errors' => $errors, 'cleared' => $cleared ) ) );
+	/* ------------------------------------------------------------------
+	 * A new version of the kit or the OM Catalog plugin
+	 * ------------------------------------------------------------------ */
+
+	public static function install( WP_REST_Request $request ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		$slug = (string) $request['plugin'];
+		$file = $slug . '/' . $slug . '.php';
+
+		// A copy of the zip to unpack: the upgrader deletes the file it unpacks.
+		$attachment = (int) $request['attachment'];
+		$tmp        = wp_tempnam( $slug . '.zip' );
+		if ( $attachment ) {
+			$source = get_attached_file( $attachment );
+			$ok     = $tmp && $source && 'zip' === strtolower( pathinfo( $source, PATHINFO_EXTENSION ) ) && copy( $source, $tmp );
+		} else {
+			$body = $request->get_body();
+			$ok   = $tmp && '' !== $body && false !== file_put_contents( $tmp, $body ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			unset( $body );
+		}
+		if ( ! $ok ) {
+			self::remove( $tmp );
+			return new WP_Error( 'wk_no_zip', __( 'Send the plugin zip as the body (Content-Type: application/zip), or the ID of a zip in the Media Library as attachment.', 'wulf-kit' ), array( 'status' => 400 ) );
+		}
+		$zip = self::check_zip( $tmp, $slug );
+		if ( is_wp_error( $zip ) ) {
+			self::remove( $tmp );
+			return $zip;
+		}
+
+		$path   = WP_PLUGIN_DIR . '/' . $file;
+		$from   = file_exists( $path ) ? get_plugin_data( $path, false, false )['Version'] : '';
+		$active = is_plugin_active( $file );
+
+		ob_start(); // Nothing the upgrader prints (a filesystem form, say) may end up in the JSON.
+		$skin     = new WP_Ajax_Upgrader_Skin();
+		$upgrader = new Plugin_Upgrader( $skin );
+		$result   = $upgrader->install( $tmp, array( 'overwrite_package' => true ) );
+		ob_end_clean();
+		self::remove( $tmp );
+
+		if ( true !== $result ) {
+			$error = is_wp_error( $result ) ? $result : $skin->get_errors();
+			return new WP_Error(
+				'wk_install_failed',
+				is_wp_error( $error ) && $error->has_errors() ? $error->get_error_message() : __( 'The plugin couldn\'t be installed.', 'wulf-kit' ),
+				array(
+					'status'   => 500,
+					'messages' => $skin->get_upgrade_messages(),
+				)
+			);
+		}
+
+		wp_clean_plugins_cache();
+		if ( $active && ! is_plugin_active( $file ) ) {
+			activate_plugin( $file );
+		}
+		if ( $attachment ) {
+			wp_delete_attachment( $attachment, true );
+		}
+
+		return rest_ensure_response(
+			array(
+				'plugin'   => $file,
+				'from'     => $from,
+				'to'       => $zip['version'],
+				'active'   => is_plugin_active( $file ),
+				'messages' => $skin->get_upgrade_messages(),
+				'cleared'  => self::clear( array( 'elementor', 'cache' ) ),
+			)
+		);
+	}
+
+	/** The zip holds the named plugin and nothing else: [ 'version' => … ], or an error. */
+	private static function check_zip( $zip_file, $slug ) {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			return new WP_Error( 'wk_zip', __( 'This server can\'t read zip files (PHP ZipArchive).', 'wulf-kit' ), array( 'status' => 500 ) );
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $zip_file ) ) {
+			return new WP_Error( 'wk_zip', __( 'That isn\'t a zip file.', 'wulf-kit' ), array( 'status' => 400 ) );
+		}
+		$main = '';
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			$name = str_replace( '\\', '/', (string) $zip->getNameIndex( $i ) );
+			if ( 0 !== strpos( $name, $slug . '/' ) || false !== strpos( $name, '..' ) ) {
+				$zip->close();
+				/* translators: %s: the plugin's folder */
+				return new WP_Error( 'wk_zip', sprintf( __( 'Everything in the zip must be in its %s folder.', 'wulf-kit' ), $slug ), array( 'status' => 400 ) );
+			}
+			if ( $slug . '/' . $slug . '.php' === $name ) {
+				$main = (string) $zip->getFromIndex( $i, 8192 );
+			}
+		}
+		$zip->close();
+		if ( ! preg_match( '/^[ \t\/*#@]*Plugin Name:(.*)$/mi', $main, $title ) || trim( $title[1] ) !== self::PLUGINS[ $slug ] || ! preg_match( '/^[ \t\/*#@]*Version:(.*)$/mi', $main, $version ) ) {
+			/* translators: %s: the plugin's name */
+			return new WP_Error( 'wk_zip', sprintf( __( 'The zip doesn\'t hold %s.', 'wulf-kit' ), self::PLUGINS[ $slug ] ), array( 'status' => 400 ) );
+		}
+		return array( 'version' => trim( $version[1] ) );
+	}
+
+	private static function remove( $file ) {
+		if ( $file && file_exists( $file ) ) {
+			wp_delete_file( $file );
+		}
 	}
 }

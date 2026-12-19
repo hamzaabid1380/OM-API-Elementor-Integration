@@ -630,7 +630,7 @@ class WK_Settings {
 
 				<h2><?php esc_html_e( 'Remote setup', 'wulf-kit' ); ?></h2>
 				<table class="form-table" role="presentation">
-					<?php self::field( 'remote_setup', __( 'Setup over the REST API', 'wulf-kit' ), 'check', __( 'Lets an administrator (signed in, or with an application password) read and change these settings, choose the product page layout and permalinks, and clear the caches through the REST API (wulf-kit/v1/setup). Turn it off once the site is set up.', 'wulf-kit' ) ); ?>
+					<?php self::field( 'remote_setup', __( 'Setup over the REST API', 'wulf-kit' ), 'check', __( 'Lets an administrator (signed in, or with an application password) read and change these settings, choose the product page layout and permalinks, install new versions of this kit and the OM Catalog plugin, and clear the caches through the REST API (wulf-kit/v1/setup). Turn it off once the site is set up.', 'wulf-kit' ) ); ?>
 				</table>
 
 				<h2><?php esc_html_e( 'OM catalog media', 'wulf-kit' ); ?></h2>
