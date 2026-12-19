@@ -1011,7 +1011,7 @@ class OM_Insights {
 		}
 		if ( $asked ) {
 			/* translators: %s: number of questions. */
-			$also['assistant'] = sprintf( _n( 'asked the jeweler assistant %s question', 'asked the jeweller assistant %s questions', $asked, 'om-catalog' ), number_format_i18n( $asked ) );
+			$also['assistant'] = sprintf( _n( 'asked the jeweler assistant %s question', 'asked the jeweler assistant %s questions', $asked, 'om-catalog' ), number_format_i18n( $asked ) );
 		}
 		if ( '' !== $first ) {
 			$lines[] = array( __( 'First page', 'om-catalog' ), $first, array() );

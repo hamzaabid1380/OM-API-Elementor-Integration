@@ -1044,7 +1044,7 @@ class OM_Settings {
 				<input type="hidden" id="om-email-nonce" value="<?php echo esc_attr( wp_create_nonce( 'om_email_admin' ) ); ?>" />
 
 				<h2 class="om-sec" data-om-tab="assistant">AI assistant</h2>
-				<p class="description">"Ask our jeweller": a friendly chat that answers questions and suggests real designs from your catalog, then hands over to your team (the chat comes with the inquiry). The plugin picks the matching designs itself; the AI only writes the reply, so it can't invent pieces or prices.</p>
+				<p class="description">"Ask our jeweler": a friendly chat that answers questions and suggests real designs from your catalog, then hands over to your team (the chat comes with the inquiry). The plugin picks the matching designs itself; the AI only writes the reply, so it can't invent pieces or prices.</p>
 				<table class="form-table">
 					<tr>
 						<th>Assistant</th>
@@ -1155,9 +1155,9 @@ class OM_Settings {
 						<th><label for="om_ai_name">Name &amp; texts</label></th>
 						<td>
 							<?php $om_ai_brand_name = trim( wp_strip_all_tags( (string) ( $om_ai_brand['name'] ?? '' ) ) ); $om_ai_brand_btn = trim( wp_strip_all_tags( (string) ( $om_ai_brand['launcher'] ?? '' ) ) ); ?>
-							<input type="text" id="om_ai_name" name="om_ai_name" value="<?php echo esc_attr( get_option( 'om_ai_name', '' ) ); ?>" class="regular-text" placeholder="<?php echo esc_attr( '' !== $om_ai_brand_name ? $om_ai_brand_name : 'Jewellery assistant' ); ?>" />
+							<input type="text" id="om_ai_name" name="om_ai_name" value="<?php echo esc_attr( get_option( 'om_ai_name', '' ) ); ?>" class="regular-text" placeholder="<?php echo esc_attr( '' !== $om_ai_brand_name ? $om_ai_brand_name : 'Jewelry assistant' ); ?>" />
 							<p class="description">Its name in the chat.<?php echo '' !== $om_ai_brand_name ? ' Empty = your shop\'s name (from your theme kit).' : ''; ?></p>
-							<input type="text" name="om_ai_launcher" value="<?php echo esc_attr( get_option( 'om_ai_launcher', '' ) ); ?>" class="regular-text" placeholder="<?php echo esc_attr( '' !== $om_ai_brand_btn ? $om_ai_brand_btn : 'Ask our jeweller' ); ?>" aria-label="Button text" style="margin-top:8px" />
+							<input type="text" name="om_ai_launcher" value="<?php echo esc_attr( get_option( 'om_ai_launcher', '' ) ); ?>" class="regular-text" placeholder="<?php echo esc_attr( '' !== $om_ai_brand_btn ? $om_ai_brand_btn : 'Ask our jeweler' ); ?>" aria-label="Button text" style="margin-top:8px" />
 							<p class="description">The button that opens the chat.</p>
 							<textarea name="om_ai_greeting" rows="3" class="large-text" aria-label="Greeting" style="margin-top:8px" placeholder="<?php echo esc_attr( OM_Assistant::front_config() ? OM_Assistant::front_config()['greeting'] : 'Hi! I’m here to help you find the perfect piece…' ); ?>"><?php echo esc_textarea( get_option( 'om_ai_greeting', '' ) ); ?></textarea>
 							<p class="description">The first message. Empty = the text shown.</p>

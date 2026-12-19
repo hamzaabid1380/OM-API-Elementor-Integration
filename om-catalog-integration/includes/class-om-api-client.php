@@ -331,6 +331,7 @@ class OM_API_Client {
 		$backup = false === strpos( $path, 'quotation' ) && false === strpos( $path, 'diamonds' );
 		$result = self::request_live( $path, $query );
 		if ( ! is_wp_error( $result ) ) {
+			$result = self::tidy_products( $result );
 			self::note_success();
 			if ( $backup ) {
 				set_transient( $key, $result, self::BACKUP_SECONDS );
@@ -347,11 +348,49 @@ class OM_API_Client {
 			if ( $backup ) {
 				$saved = get_transient( $key );
 				if ( false !== $saved ) {
-					return $saved;
+					return self::tidy_products( $saved );
 				}
 			}
 		}
 		return $result;
+	}
+
+	/**
+	 * Tidies what the catalog sends about its products, once, for every page that shows them. A name
+	 * that reads as plural for one piece ("Solitaire Bezel Engagement Rings") is made singular, and a
+	 * description that is only a label in capitals ("ENGAGEMENT RING") is dropped, so the page, the
+	 * search description and the product data don't show it as the piece's description.
+	 */
+	public static function tidy_products( $result ) {
+		if ( ! is_array( $result ) || empty( $result['products'] ) || ! is_array( $result['products'] ) ) {
+			return $result;
+		}
+		foreach ( $result['products'] as $i => $product ) {
+			if ( ! is_array( $product ) ) {
+				continue;
+			}
+			if ( isset( $product['title'] ) && is_string( $product['title'] ) ) {
+				$result['products'][ $i ]['title'] = self::singular_title( $product['title'] );
+			}
+			if ( isset( $product['description'] ) && is_string( $product['description'] ) && self::is_label( $product['description'] ) ) {
+				$result['products'][ $i ]['description'] = '';
+			}
+		}
+		return $result;
+	}
+
+	/** "Solitaire Bezel Engagement Rings" → "Solitaire Bezel Engagement Ring". Earrings, sets and pairs keep their plural. */
+	public static function singular_title( $title ) {
+		if ( preg_match( '/\bsets?\b|\bpairs?\b|\btrio\b|\bduo\b|&|\band\b/i', $title ) ) {
+			return $title;
+		}
+		return (string) preg_replace( '/\b(Engagement Ring|Wedding Ring|Wedding Band|Anniversary Band|Eternity Band|Band|Ring|Bracelet|Pendant|Necklace)s(\s*)$/i', '$1$2', $title );
+	}
+
+	/** A few words in capitals and no sentence ("ENGAGEMENT RING"): a label, not a description. */
+	public static function is_label( $text ) {
+		$text = trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $text ) ) );
+		return '' !== $text && str_word_count( $text ) <= 4 && strtoupper( $text ) === $text && ! preg_match( '/[.!?]/', $text );
 	}
 
 	/**

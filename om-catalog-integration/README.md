@@ -208,6 +208,19 @@ filters the same way. Without Rank Math the plugin prints them itself.
 own engagement ring*; the widget's Start screen › Title tag changes it), and the
 visible text uses American spelling (color, center, jeweler, jewelry).
 
+**1.51.1, tidier product data:** what the catalog sends about its products is
+tidied once, as it arrives, for every page that uses it (cards, product pages,
+search tags, Product schema, the assistant):
+
+- A name that reads as plural for one piece is made singular: *Solitaire Bezel
+  Engagement Rings* becomes *Solitaire Bezel Engagement Ring*. Earrings, studs,
+  sets and pairs keep their plural.
+- A description that is only a label in capitals (*ENGAGEMENT RING*) is
+  dropped. The product page then shows no Description section, and the search
+  description ends "…, from Wulf Diamond Jewelers." instead.
+- After an update the plugin fetches catalog data again once (its saved copies
+  are cleared), so the change shows straight away.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
