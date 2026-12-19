@@ -2199,6 +2199,9 @@ body.wk-day .wk .pgh.dark .btn-ghost:hover { --bd: #fff; border-color: #fff; bac
 .wk .wk-post-body figure { margin: 1.6em 0; }
 .wk .wk-post-body :is(figcaption, .wp-caption-text, .wp-element-caption) { margin-top: .5em; font-size: 14px; line-height: 1.5; color: var(--sub); }
 .wk .wk-post-body .aligncenter { display: block; margin-inline: auto; }
+/* A centred image keeps WordPress's own layout: as wide as the image, centred, its caption under it (1.35.2). */
+.wk .wk-post-body :is(.wp-block-image.aligncenter, .wp-block-image .aligncenter) { display: table; margin-inline: auto; text-align: center; }
+.wk .wk-post-body :is(.wp-block-image.aligncenter, .wp-block-image .aligncenter) > figcaption { display: table-caption; caption-side: bottom; }
 .wk .wk-post-body .alignleft { float: left; margin: .3em 1.4em 1em 0; max-width: 50%; }
 .wk .wk-post-body .alignright { float: right; margin: .3em 0 1em 1.4em; max-width: 50%; }
 .wk .wk-post-body::after { content: ""; display: table; clear: both; }

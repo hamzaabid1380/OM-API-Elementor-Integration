@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.35.1
+Stable tag: 1.35.2
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,12 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.35.2 =
+* Blog posts: a centred picture with a caption keeps WordPress's own layout again. The picture sits in the
+  middle at its own width, with its caption under it at the same width. Before, the article's rule for
+  centred pictures turned the frame into a plain block, so the picture sat on the left and its caption
+  wrapped in a narrow column.
 
 = 1.35.1 =
 * Remote setup can also mark Rank Math's account step as skipped and its setup wizard as done
