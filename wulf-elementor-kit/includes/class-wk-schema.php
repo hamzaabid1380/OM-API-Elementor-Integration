@@ -4,7 +4,8 @@
  * Settings (name, address, phone, opening hours, directions link) and a few optional extras (map pin,
  * price range, profiles elsewhere, a store photo). Google uses it to match the site to the shop in
  * search and on Maps; visitors don't see it. Left out when an SEO plugin already publishes local
- * business details, so Google never gets two versions.
+ * business details, so Google never gets two versions. With Rank Math's schema on, the store joins
+ * Rank Math's graph as the site's organization on every page, in place of a second entry.
  *
  * @package WulfKit
  */
@@ -17,10 +18,11 @@ class WK_Schema {
 
 	public static function init() {
 		add_action( 'wp_head', array( __CLASS__, 'print_store' ), 30 );
+		add_filter( 'rank_math/json_ld', array( __CLASS__, 'rank_math' ), 99 );
 	}
 
 	public static function print_store() {
-		if ( ! is_front_page() || ! self::on() ) {
+		if ( ! is_front_page() || ! self::on() || self::rank_math_graph() ) {
 			return;
 		}
 		echo '<script type="application/ld+json">' . wp_json_encode( self::store(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
@@ -29,6 +31,44 @@ class WK_Schema {
 	/** Switched on in Settings, and no SEO plugin publishes local business details already. */
 	public static function on() {
 		return (bool) apply_filters( 'wk_store_schema', '1' === WK_Settings::get( 'schema' ) && '' === self::other() );
+	}
+
+	/** Rank Math prints its own schema graph (its Schema module is on). */
+	public static function rank_math_graph() {
+		return class_exists( '\RankMath\Helper' ) && method_exists( '\RankMath\Helper', 'is_module_active' ) && \RankMath\Helper::is_module_active( 'rich-snippet' );
+	}
+
+	/**
+	 * Rank Math's graph with the store as the site's organization: the entry its web site, pages and
+	 * posts point to as publisher keeps its @id, and takes the store's type and details. Rank Math's
+	 * own logo and profiles are kept where the store has none.
+	 */
+	public static function rank_math( $data ) {
+		if ( ! is_array( $data ) || ! self::on() ) {
+			return $data;
+		}
+		$old   = isset( $data['publisher'] ) && is_array( $data['publisher'] ) ? $data['publisher'] : array();
+		$store = self::store();
+		unset( $store['@context'] );
+		$store['@id'] = ! empty( $old['@id'] ) && is_string( $old['@id'] ) ? $old['@id'] : home_url( '/#organization' );
+		if ( ! empty( $old['logo'] ) ) {
+			$store['logo'] = $old['logo']; // An image entry other parts of the graph may point to.
+		}
+		$same = array_values( array_unique( array_merge( (array) ( $store['sameAs'] ?? array() ), (array) ( $old['sameAs'] ?? array() ) ) ) );
+		if ( $same ) {
+			$store['sameAs'] = $same;
+		}
+		// Rank Math writes every "&" as "&amp;", which breaks a link with two parts: one part, or none.
+		if ( isset( $store['hasMap'] ) && false !== strpos( (string) $store['hasMap'], '&' ) ) {
+			parse_str( (string) wp_parse_url( (string) $store['hasMap'], PHP_URL_QUERY ), $args );
+			if ( ! empty( $args['query'] ) && is_string( $args['query'] ) ) {
+				$store['hasMap'] = 'https://www.google.com/maps?q=' . rawurlencode( $args['query'] );
+			} else {
+				unset( $store['hasMap'] );
+			}
+		}
+		$data['publisher'] = $store;
+		return $data;
 	}
 
 	/** The SEO plugin that already publishes local business details, if any. */

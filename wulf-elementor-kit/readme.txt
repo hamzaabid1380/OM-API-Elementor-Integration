@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.34.2
+Stable tag: 1.35.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,15 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.35.0 =
+* With Rank Math (its Schema module on), the store's details join Rank Math's schema as the site's
+  organization on every page, in place of a second business entry on the homepage: one business for
+  Google, with the address, hours, map pin, founding year and profiles from Wulf Kit > Settings.
+  Rank Math's logo and profiles are kept where the kit has none. The directions link is written
+  without "&", which Rank Math would turn into "&amp;".
+* "Update URI: false" in the plugin header: WordPress never offers to replace this plugin with a
+  plugin of the same name from wordpress.org.
 
 = 1.34.2 =
 * Settings screen: browsers no longer fill your WordPress login into the review fields. The Google

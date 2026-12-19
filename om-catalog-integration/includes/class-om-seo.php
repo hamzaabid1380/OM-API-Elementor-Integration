@@ -229,8 +229,16 @@ class OM_SEO {
 	public static function rank_math_title( $title ) {
 		$view = self::view();
 		if ( $view && $view['page'] > 1 && '' !== trim( (string) $title ) ) {
+			$sep = self::rank_math_separator();
 			/* translators: %s: page number. */
-			$title = $title . ' ' . self::rank_math_separator() . ' ' . sprintf( __( 'Page %s', 'om-catalog' ), number_format_i18n( $view['page'] ) );
+			$page = ' ' . $sep . ' ' . sprintf( __( 'Page %s', 'om-catalog' ), number_format_i18n( $view['page'] ) );
+			$site = ' ' . $sep . ' ' . wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
+			// Right after the page's own title, before the site name, where WordPress puts it.
+			if ( strlen( $title ) > strlen( $site ) && substr( $title, -strlen( $site ) ) === $site ) {
+				$title = substr( $title, 0, -strlen( $site ) ) . $page . $site;
+			} else {
+				$title .= $page;
+			}
 		}
 		return $title;
 	}

@@ -2,11 +2,12 @@
 /**
  * Plugin Name:       Wulf Elementor Kit
  * Description:       The Wulf Diamond Jewelers website kit for Elementor: every section as an editable widget, every page of the site as a ready-made template, a visit booking form wired to your leads, and site-wide brand settings.
- * Version:           1.34.2
+ * Version:           1.35.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Wulf Diamond Jewelers
  * Text Domain:       wulf-kit
+ * Update URI:        false
  * Elementor tested up to: 4.0.0
  *
  * @package WulfKit
@@ -14,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WK_VERSION', '1.34.2' );
+define( 'WK_VERSION', '1.35.0' );
 define( 'WK_FILE', __FILE__ );
 define( 'WK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WK_URL', plugin_dir_url( __FILE__ ) );

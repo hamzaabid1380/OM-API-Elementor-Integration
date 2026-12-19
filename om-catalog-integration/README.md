@@ -221,6 +221,13 @@ search tags, Product schema, the assistant):
 - After an update the plugin fetches catalog data again once (its saved copies
   are cleared), so the change shows straight away.
 
+**1.51.2, Rank Math titles:** with Rank Math, a catalog list's later pages are
+titled "Engagement Rings - Page 2 - Wulf Diamond Jewelers", as they are without it. The
+page number used to come after the site name. An update now fetches the catalog
+data again only when the way it is tidied changes, so updating to 1.51.2 keeps it. The
+plugin header now says "Update URI: false", so WordPress never offers to replace it with
+a plugin of the same name from wordpress.org.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
