@@ -39,6 +39,14 @@ class WK_Posts_Widget extends WK_Widget {
 		}
 		$this->add_control( 'cat', array( 'label' => __( 'Category', 'wulf-kit' ), 'type' => Controls_Manager::SELECT, 'default' => '', 'options' => $cats, 'condition' => array( 'source' => 'latest' ) ) );
 		$this->add_control( 'count', array( 'label' => __( 'How many', 'wulf-kit' ), 'type' => Controls_Manager::NUMBER, 'default' => 3, 'min' => 1, 'max' => 12, 'condition' => array( 'source' => 'latest' ) ) );
+		$this->add_control( 'paginate', array(
+			'label'        => __( 'Page numbers', 'wulf-kit' ),
+			'type'         => Controls_Manager::SWITCHER,
+			'default'      => '',
+			'return_value' => 'yes',
+			'description'  => __( 'Lists every post, "How many" to a page, with page numbers under the grid (/blog/page/2/ and on). For the main blog page.', 'wulf-kit' ),
+			'condition'    => array( 'source' => 'latest' ),
+		) );
 		$r = new Repeater();
 		$r->add_control( 'image', array( 'label' => __( 'Picture', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA ) );
 		$r->add_control( 'kicker', array( 'label' => __( 'Small label', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '' ) );
@@ -80,12 +88,59 @@ class WK_Posts_Widget extends WK_Widget {
 		$this->text_style( 'all', __( '"All articles" link', 'wulf-kit' ), '.shead .link', true );
 	}
 
+	/** Page numbers under the grid, as plain links that work without scripts. */
+	private static function pager( $paged, $total ) {
+		$links = paginate_links(
+			array(
+				'base'      => str_replace( 999999999, '%#%', esc_url( get_pagenum_link( 999999999 ) ) ),
+				'format'    => '',
+				'current'   => $paged,
+				'total'     => $total,
+				'mid_size'  => 1,
+				'end_size'  => 1,
+				'type'      => 'array',
+				'prev_text' => WK_Icons::svg( 'arr' ) . '<span class="sr">' . esc_html__( 'Newer posts', 'wulf-kit' ) . '</span>',
+				'next_text' => '<span class="sr">' . esc_html__( 'Older posts', 'wulf-kit' ) . '</span>' . WK_Icons::svg( 'arr' ),
+			)
+		);
+		if ( ! $links ) {
+			return '';
+		}
+		$out = '';
+		foreach ( $links as $l ) {
+			// The numbers and arrows take the kit's chip style; the "…" stays plain text.
+			$out .= false === strpos( $l, 'dots' ) ? preg_replace( '/class="/', 'class="opt ', $l, 1 ) : $l;
+		}
+		/* translators: 1: page number, 2: number of pages */
+		$label = sprintf( __( 'Blog pages, page %1$d of %2$d', 'wulf-kit' ), $paged, $total );
+		return '<nav class="wk-pager" aria-label="' . esc_attr( $label ) . '">' . $out . '</nav>';
+	}
+
 	protected function render() {
 		$s     = $this->get_settings_for_display();
 		$items = array();
-		if ( 'latest' === $s['source'] ) {
-			// On a post, the others (not the one being read).
-			$q = get_posts( array( 'numberposts' => max( 1, (int) $s['count'] ), 'post_status' => 'publish', 'category' => $s['cat'] ? (int) $s['cat'] : 0, 'exclude' => is_singular( 'post' ) ? array( get_queried_object_id() ) : array() ) );
+		$pager = '';
+		if ( 'main' === $s['source'] || 'latest' === $s['source'] ) {
+			if ( 'main' === $s['source'] ) {
+				// A category or tag page: the posts WordPress found for it.
+				global $wp_query;
+				$q     = $wp_query->posts;
+				$paged = WK_Site::current_page();
+				$total = (int) $wp_query->max_num_pages;
+			} elseif ( 'yes' === ( $s['paginate'] ?? '' ) && ! is_singular( 'post' ) ) {
+				$paged = WK_Site::current_page();
+				$pq    = WK_Site::paged_query( $s['count'], $s['cat'], $paged );
+				$q     = $pq->posts;
+				$total = (int) $pq->max_num_pages;
+			} else {
+				// On a post, the others (not the one being read).
+				$q     = get_posts( array( 'numberposts' => max( 1, (int) $s['count'] ), 'post_status' => 'publish', 'category' => $s['cat'] ? (int) $s['cat'] : 0, 'exclude' => is_singular( 'post' ) ? array( get_queried_object_id() ) : array() ) );
+				$paged = 1;
+				$total = 1;
+			}
+			if ( $total > 1 ) {
+				$pager = self::pager( $paged, $total );
+			}
 			foreach ( $q as $p ) {
 				$cats    = get_the_category( $p->ID );
 				$words   = str_word_count( wp_strip_all_tags( $p->post_content ) );
@@ -107,7 +162,8 @@ class WK_Posts_Widget extends WK_Widget {
 		$this->open( $s );
 		echo '<section class="' . esc_attr( $this->sec_class( $s ) ) . '"' . $this->anchor_attr( $s ) . '><div class="wrap">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$this->head( $s, $all );
-		echo '<div class="posts">';
+		// A full list (with page numbers) stacks on phones; a short teaser row stays a swipe row.
+		echo '<div class="posts' . ( 'main' === $s['source'] || $pager ? ' posts-list' : '' ) . '">';
 		foreach ( $items as $p ) {
 			// A post with no featured image shows the Wulf mark on the ivory tone, not an empty box.
 			echo '<article class="post"><div class="slot pv' . ( 'cover' === $s['fit'] ? ' fit-cover' : '' ) . ( $p['img'] ? '' : ' no-img' ) . '">' . ( $p['img'] ? '<img src="' . esc_url( $p['img'] ) . '" alt="" loading="lazy" decoding="async">' : WK_Icons::svg( 'mono' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -120,7 +176,7 @@ class WK_Posts_Widget extends WK_Widget {
 			}
 			echo '</article>';
 		}
-		echo '</div></div></section>';
+		echo '</div>' . $pager . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 		$this->close();
 	}
 }

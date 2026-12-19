@@ -8,6 +8,10 @@
  * - Blog posts: in the kit's look. A title banner with the breadcrumb, category, date and reading
  *   time; the article; a booking strip; three more posts from the same category. Posts built in
  *   Elementor keep their own layout.
+ * - Category and tag pages: in the same look. A title banner, the posts as cards, 12 to a page with
+ *   page numbers, and the booking strip.
+ * - The blog page's page numbers (Journal widget › Page numbers): /blog/page/2/ and on list the older
+ *   posts, name themselves as the canonical address, and a page past the last one answers 404.
  * - "Only on the first page of a catalog list": a switch on every section, container and widget
  *   (Advanced tab) that hides it on page 2 and on of the page's catalog (?om_page=2), so an
  *   introduction or FAQ isn't repeated on every page of the list.
@@ -24,6 +28,11 @@ class WK_Site {
 
 	public static function init() {
 		add_filter( 'template_include', array( __CLASS__, 'template' ), 99 );
+		add_action( 'pre_get_posts', array( __CLASS__, 'archive_size' ) );
+		add_action( 'wp', array( __CLASS__, 'paged_page_check' ) );
+		add_filter( 'rank_math/frontend/canonical', array( __CLASS__, 'paged_canonical' ) );
+		add_filter( 'get_canonical_url', array( __CLASS__, 'paged_canonical' ) );
+		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'paged_title' ), 20 );
 		add_action( 'elementor/element/after_section_end', array( __CLASS__, 'page_one_control' ), 10, 2 );
 		foreach ( array( 'widget', 'section', 'container' ) as $type ) {
 			add_filter( 'elementor/frontend/' . $type . '/should_render', array( __CLASS__, 'page_one_render' ), 10, 2 );
@@ -48,7 +57,182 @@ class WK_Site {
 			self::assets();
 			return WK_DIR . 'templates/single-post.php';
 		}
+		if ( self::kit_archive() ) {
+			self::assets();
+			return WK_DIR . 'templates/archive-posts.php';
+		}
 		return $template;
+	}
+
+	/** A category or tag page drawn in the kit's look (unless an Elementor Pro archive template is set). */
+	private static function kit_archive() {
+		if ( ! ( is_category() || is_tag() ) || '1' !== (string) WK_Settings::get( 'post_layout' ) ) {
+			return false;
+		}
+		return ! ( function_exists( 'elementor_location_exits' ) && elementor_location_exits( 'archive', true ) );
+	}
+
+	/** Category and tag pages list 12 posts to a page, like the blog page: four full rows of three. */
+	public static function archive_size( $q ) {
+		if ( ! is_admin() && $q->is_main_query() && ( $q->is_category() || $q->is_tag() ) && '1' === (string) WK_Settings::get( 'post_layout' ) ) {
+			$q->set( 'posts_per_page', 12 );
+		}
+	}
+
+	/** The page of the list being shown: /blog/page/3/ is 3. */
+	public static function current_page() {
+		return max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
+	}
+
+	/** The posts one page of a list shows, and (max_num_pages) how many pages it has. */
+	public static function paged_query( $count, $cat, $paged ) {
+		return new WP_Query(
+			array(
+				'post_type'           => 'post',
+				'post_status'         => 'publish',
+				'posts_per_page'      => max( 1, (int) $count ),
+				'paged'               => max( 1, (int) $paged ),
+				'cat'                 => $cat ? (int) $cat : 0,
+				'ignore_sticky_posts' => true,
+			)
+		);
+	}
+
+	/**
+	 * The Journal widget with page numbers on a page built in Elementor, as array( count, cat ), or
+	 * null when the page has none.
+	 */
+	private static function paged_list( $id ) {
+		static $found = array();
+		if ( ! $id ) {
+			return null;
+		}
+		if ( ! array_key_exists( $id, $found ) ) {
+			$found[ $id ] = null;
+			$data         = self::built_with_elementor( $id ) ? json_decode( (string) get_post_meta( $id, '_elementor_data', true ), true ) : null;
+			$stack        = is_array( $data ) ? $data : array();
+			while ( $stack ) {
+				$el = array_shift( $stack );
+				if ( ! is_array( $el ) ) {
+					continue;
+				}
+				$set = isset( $el['settings'] ) && is_array( $el['settings'] ) ? $el['settings'] : array();
+				if ( 'wk-posts' === ( $el['widgetType'] ?? '' ) && 'latest' === ( $set['source'] ?? '' ) && 'yes' === ( $set['paginate'] ?? '' ) ) {
+					$found[ $id ] = array(
+						'count' => max( 1, (int) ( $set['count'] ?? 3 ) ),
+						'cat'   => $set['cat'] ?? '',
+					);
+					break;
+				}
+				if ( ! empty( $el['elements'] ) && is_array( $el['elements'] ) ) {
+					$stack = array_merge( $el['elements'], $stack );
+				}
+			}
+		}
+		return $found[ $id ];
+	}
+
+	/** /blog/page/9/ past the last page of posts is "not found", not a copy of the blog page. */
+	public static function paged_page_check() {
+		$paged = (int) get_query_var( 'paged' );
+		if ( is_admin() || $paged < 2 || ! is_page() ) {
+			return;
+		}
+		$list = self::paged_list( get_queried_object_id() );
+		if ( $list && $paged > (int) self::paged_query( $list['count'], $list['cat'], 1 )->max_num_pages ) {
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( 404 );
+			nocache_headers();
+		}
+	}
+
+	/** Each page of the blog list is its own address for search engines, not a copy of page 1. */
+	public static function paged_canonical( $url ) {
+		$paged = (int) get_query_var( 'paged' );
+		if ( $url && $paged > 1 && is_page() && self::paged_list( get_queried_object_id() ) ) {
+			return get_pagenum_link( $paged, false );
+		}
+		return $url;
+	}
+
+	/**
+	 * "Page 2" in the Rank Math title of the blog list's later pages, right before the site name, as
+	 * WordPress itself does when Rank Math is off.
+	 */
+	public static function paged_title( $title ) {
+		$paged = (int) get_query_var( 'paged' );
+		if ( $paged < 2 || '' === trim( (string) $title ) || ! is_page() || ! self::paged_list( get_queried_object_id() ) ) {
+			return $title;
+		}
+		$sep  = class_exists( '\RankMath\Helper' ) ? trim( (string) \RankMath\Helper::get_settings( 'titles.title_separator', '-' ) ) : '';
+		$sep  = '' !== $sep ? $sep : '-';
+		/* translators: %s: page number */
+		$page = ' ' . $sep . ' ' . sprintf( __( 'Page %s', 'wulf-kit' ), number_format_i18n( $paged ) );
+		$site = ' ' . $sep . ' ' . wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
+		if ( strlen( $title ) > strlen( $site ) && substr( $title, -strlen( $site ) ) === $site ) {
+			return substr( $title, 0, -strlen( $site ) ) . $page . $site;
+		}
+		return $title . $page;
+	}
+
+	/** A category or tag page's banner: breadcrumb, the name, its description. */
+	public static function archive_banner() {
+		$term  = get_queried_object();
+		$blog  = self::blog_page();
+		$name  = $term instanceof WP_Term ? $term->name : wp_strip_all_tags( get_the_archive_title() );
+		$paged = self::current_page();
+		$total = (int) $GLOBALS['wp_query']->max_num_pages;
+		$bits  = array( __( 'The Wulf blog', 'wulf-kit' ) );
+		if ( $paged > 1 && $total > 1 ) {
+			/* translators: 1: page number, 2: number of pages */
+			$bits[] = sprintf( __( 'Page %1$d of %2$d', 'wulf-kit' ), $paged, $total );
+		}
+		self::widget(
+			'wk-pagehero',
+			array(
+				'crumbs'         => 'yes',
+				'crumb_mid'      => $blog ? get_the_title( $blog ) : __( 'Blog', 'wulf-kit' ),
+				'crumb_mid_link' => array( 'url' => $blog ? get_permalink( $blog ) : '' ),
+				'crumb_last'     => $name,
+				'eyebrow'        => implode( ' · ', $bits ),
+				'title'          => $name,
+				'title_tag'      => 'h1',
+				'lead'           => $term instanceof WP_Term ? wp_strip_all_tags( term_description( $term ) ) : '',
+				'tone'           => 'ivory',
+				'call_line'      => '',
+				'assure_note'    => '',
+				'trust'          => array(),
+				'media'          => 'none',
+				'spot'           => 'off',
+				'b1_text'        => '',
+				'b2_text'        => '',
+			),
+			'wkarch1'
+		);
+	}
+
+	/** A category or tag page's posts as cards, with page numbers, then the booking strip. */
+	public static function archive_list() {
+		if ( have_posts() ) {
+			self::widget(
+				'wk-posts',
+				array(
+					'source'   => 'main',
+					'fit'      => 'cover',
+					'eyebrow'  => '',
+					'title'    => '',
+					'lead'     => '',
+					'all_text' => '',
+					'rule'     => '',
+				),
+				'wkarch2'
+			);
+		} else {
+			$blog = self::blog_page();
+			echo '<div class="wk wk-prose"><section class="sec"><div class="wrap"><p class="lead">' . esc_html__( 'No posts here yet.', 'wulf-kit' ) . ( $blog ? ' <a href="' . esc_url( get_permalink( $blog ) ) . '">' . esc_html__( 'See all posts', 'wulf-kit' ) . '</a>' : '' ) . '</p></div></section></div>';
+		}
+		self::widget( 'wk-cta', array( 'layout' => 'card' ), 'wkarch3' );
 	}
 
 	/** The kit's and Elementor's styles, for the pages drawn here. */

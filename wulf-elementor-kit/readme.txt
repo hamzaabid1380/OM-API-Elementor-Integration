@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.35.2
+Stable tag: 1.36.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,18 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.36.0 =
+* Blog page numbers. The Journal widget has a "Page numbers" switch (with "My latest blog posts"): it
+  lists every post, "How many" to a page, with page numbers under the grid, so /blog/page/2/ and on
+  show the older posts instead of a copy of the first page. Each later page names itself as its
+  canonical address and has "Page 2" in its Rank Math title; a page past the last one is "not found"
+  (WordPress then sends it to the first page).
+* Category and tag pages in the kit's look (with Settings › Blog posts on): a title banner with the
+  breadcrumb, the category's name and description, the posts as cards, 12 to a page with page
+  numbers, and the booking strip. Before, they showed the theme's plain list.
+* A full list of posts (with page numbers, and on category pages) stacks on phones, two across on a
+  tablet, so the page numbers follow a list you scroll. Short rows of three stay swipe rows.
 
 = 1.35.2 =
 * Blog posts: a centred picture with a caption keeps WordPress's own layout again. The picture sits in the
