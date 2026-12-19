@@ -220,6 +220,7 @@ class WK_Site {
 				array(
 					'source'   => 'main',
 					'fit'      => 'cover',
+					'shape'    => 'wide',
 					'eyebrow'  => '',
 					'title'    => '',
 					'lead'     => '',
@@ -339,6 +340,8 @@ class WK_Site {
 				'source'   => 'latest',
 				'cat'      => $cat,
 				'count'    => 3,
+				'fit'      => 'cover',
+				'shape'    => 'wide',
 				'eyebrow'  => __( 'The journal', 'wulf-kit' ),
 				'title'    => __( 'Keep reading', 'wulf-kit' ),
 				'lead'     => '',

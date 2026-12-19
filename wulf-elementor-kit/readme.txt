@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.36.0
+Stable tag: 1.36.1
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,12 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.36.1 =
+* Journal widget › Picture shape: "Wide, like a blog image (1.9:1)" shows a post's image (1200 × 630,
+  often with words on it) whole and edge to edge. The 4:3 cards cut the sides off those images, and
+  with "Product on white" they sat small in a mostly empty box. Category pages and "Keep reading"
+  under a post use the wide shape; existing Journal widgets keep 4:3 until it's chosen.
 
 = 1.36.0 =
 * Blog page numbers. The Journal widget has a "Page numbers" switch (with "My latest blog posts"): it

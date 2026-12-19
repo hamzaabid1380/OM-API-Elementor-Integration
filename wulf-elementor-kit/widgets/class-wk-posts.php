@@ -71,6 +71,13 @@ class WK_Posts_Widget extends WK_Widget {
 			'default'   => 'contain',
 			'options'   => array( 'contain' => __( 'Product on white', 'wulf-kit' ), 'cover' => __( 'Fill the frame', 'wulf-kit' ) ),
 		) );
+		$this->add_control( 'shape', array(
+			'label'       => __( 'Picture shape', 'wulf-kit' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => '',
+			'options'     => array( '' => __( 'Photo (4:3)', 'wulf-kit' ), 'wide' => __( 'Wide, like a blog image (1.9:1)', 'wulf-kit' ) ),
+			'description' => __( 'Wide shows a blog post\'s image (1200 × 630) whole, words and all, edge to edge.', 'wulf-kit' ),
+		) );
 		$this->add_control( 'all_text', array( 'label' => __( '"All articles" text', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'All articles', 'wulf-kit' ), 'separator' => 'before' ) );
 		$this->add_control( 'all_link', array( 'label' => __( '"All articles" link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'default' => array( 'url' => get_option( 'page_for_posts' ) ? get_permalink( (int) get_option( 'page_for_posts' ) ) : home_url( '/blog/' ) ) ) );
 		$this->end_controls_section();
@@ -164,9 +171,10 @@ class WK_Posts_Widget extends WK_Widget {
 		$this->head( $s, $all );
 		// A full list (with page numbers) stacks on phones; a short teaser row stays a swipe row.
 		echo '<div class="posts' . ( 'main' === $s['source'] || $pager ? ' posts-list' : '' ) . '">';
+		$wide = 'wide' === ( $s['shape'] ?? '' );
 		foreach ( $items as $p ) {
 			// A post with no featured image shows the Wulf mark on the ivory tone, not an empty box.
-			echo '<article class="post"><div class="slot pv' . ( 'cover' === $s['fit'] ? ' fit-cover' : '' ) . ( $p['img'] ? '' : ' no-img' ) . '">' . ( $p['img'] ? '<img src="' . esc_url( $p['img'] ) . '" alt="" loading="lazy" decoding="async">' : WK_Icons::svg( 'mono' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<article class="post"><div class="slot pv' . ( 'cover' === $s['fit'] || $wide ? ' fit-cover' : '' ) . ( $wide ? ' shape-wide' : '' ) . ( $p['img'] ? '' : ' no-img' ) . '">' . ( $p['img'] ? '<img src="' . esc_url( $p['img'] ) . '" alt="" loading="lazy" decoding="async">' : WK_Icons::svg( 'mono' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			if ( $p['kicker'] ) {
 				echo '<small>' . esc_html( $p['kicker'] ) . '</small>';
 			}

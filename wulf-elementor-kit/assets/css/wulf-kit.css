@@ -806,6 +806,8 @@ body.wk-has-actbar { padding-bottom: 76px; }
 .wk.wk .slot.pv.fit-cover > img, .wk.wk .slot.pv.fit-cover > video { object-fit: cover; }
 .wk.wk .post .slot.pv { aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: var(--r); display: grid; place-items: center; }
 .wk.wk .post .slot.pv:not(.fit-cover) > img { width: 72%; height: 72%; }
+/* Wide cards (1.36.0): a blog image, 1200 × 630 and often with words on it, shows whole, edge to edge. */
+.wk.wk .post .slot.pv.shape-wide { aspect-ratio: 40 / 21; }
 /* One size for the piece in every frame (90%), centred; a photo filling its frame starts at its corner. */
 .wk.wk .slot.pv:not(.fit-cover) > :is(img, video), .wk.wk :is(.card, .tile, .post) .slot.pv:not(.fit-cover) > :is(img, video) { inset: 5%; width: 90%; height: 90%; }
 .wk.wk .slot.pv.fit-cover > :is(img, video), .wk.wk :is(.card, .tile, .post) .slot.pv.fit-cover > :is(img, video) { inset: 0; width: 100%; height: 100%; }
