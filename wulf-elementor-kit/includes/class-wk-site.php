@@ -317,6 +317,22 @@ class WK_Site {
 		return $real ? reset( $real ) : null;
 	}
 
+	/**
+	 * A post card's short text: the post's own excerpt, else its first real paragraph. WordPress's
+	 * automatic excerpt runs a post's opening heading into the paragraph after it.
+	 */
+	public static function card_text( $post, $words = 14 ) {
+		if ( ! has_excerpt( $post ) && preg_match_all( '#<p[^>]*>(.*?)</p>#is', (string) $post->post_content, $m ) ) {
+			foreach ( $m[1] as $para ) {
+				$text = trim( wp_strip_all_tags( strip_shortcodes( $para ) ) );
+				if ( str_word_count( $text ) >= 8 ) {
+					return wptexturize( wp_trim_words( $text, $words ) );
+				}
+			}
+		}
+		return wp_trim_words( get_the_excerpt( $post ), $words );
+	}
+
 	/** The post's banner: breadcrumb, category, date and reading time, title, photo. */
 	public static function post_banner( $post ) {
 		$blog  = self::blog_page();

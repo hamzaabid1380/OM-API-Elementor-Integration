@@ -156,7 +156,7 @@ class WK_Posts_Widget extends WK_Widget {
 					/* translators: %d: minutes */
 					'kicker' => ( $cat ? $cat->name . ' · ' : '' ) . sprintf( __( '%d min read', 'wulf-kit' ), max( 1, (int) round( $words / 220 ) ) ),
 					'title'  => get_the_title( $p ),
-					'text'   => wp_trim_words( get_the_excerpt( $p ), 14 ),
+					'text'   => WK_Site::card_text( $p, 14 ),
 					'link'   => array( 'url' => get_permalink( $p ) ),
 				);
 			}
