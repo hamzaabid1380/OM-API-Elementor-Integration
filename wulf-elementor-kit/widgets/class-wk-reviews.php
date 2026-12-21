@@ -41,9 +41,19 @@ class WK_Reviews_Widget extends WK_Widget {
 			'options'     => array(
 				'manual' => __( 'Typed in below', 'wulf-kit' ),
 				'google' => __( 'Google, live', 'wulf-kit' ),
+				'saved'  => __( 'Google reviews, this page\'s topic first', 'wulf-kit' ),
 				'plugin' => __( 'A reviews plugin (shortcode)', 'wulf-kit' ),
 			),
 			'description' => __( 'Google needs a free Featurable widget ID (or your own Google key and Place ID) in Wulf Kit › Settings › Google reviews. If none has arrived yet, the typed-in reviews show instead. A reviews plugin shows its own widget under the title, like Widgets for Google Reviews by Trustindex.', 'wulf-kit' ),
+		) );
+		$this->add_control( 'topic', array(
+			'label'       => __( 'This page is about', 'wulf-kit' ),
+			'type'        => Controls_Manager::TEXT,
+			'default'     => '',
+			'placeholder' => __( 'Repair', 'wulf-kit' ),
+			'label_block' => true,
+			'description' => __( 'Reviews about it come first, in the kit\'s own cards: Engagement ring, Wedding bands, Custom design, Repair, Appraisal or Selling. They are the 5-star Google reviews the live Google feed or Widgets for Google Reviews by Trustindex has saved; with none saved, the reviews plugin or the typed-in reviews show.', 'wulf-kit' ),
+			'condition'   => array( 'source' => 'saved' ),
 		) );
 		$this->add_control( 'shortcode', array(
 			'label'       => __( 'Shortcode', 'wulf-kit' ),
@@ -109,9 +119,40 @@ class WK_Reviews_Widget extends WK_Widget {
 	 * or the one in Settings, which every Reviews section follows. '' when none, or its plugin is off.
 	 */
 	private static function plugin_code( $s ) {
+		if ( 'saved' === ( $s['source'] ?? '' ) && self::saved( $s ) ) {
+			return ''; // Saved Google reviews show in the kit's own cards, matching the page.
+		}
 		$own  = 'plugin' === ( $s['source'] ?? '' ) ? WK_Reviews::clean_shortcode( $s['shortcode'] ?? '' ) : '';
 		$code = '' !== $own ? $own : (string) WK_Settings::get( 'reviews_shortcode' );
 		return WK_Reviews::shortcode_ready( $code ) ? $code : '';
+	}
+
+	/**
+	 * The saved 5-star Google reviews for "Google reviews, this page's topic first": the ones about the
+	 * page's topic, then the rest (newest first within each), as cards. Empty when none are saved.
+	 */
+	private static function saved( $s ) {
+		static $memo = array();
+		$key = WK_Proof::key( (string) ( $s['topic'] ?? '' ) );
+		if ( isset( $memo[ $key ] ) ) {
+			return $memo[ $key ];
+		}
+		$on = array();
+		$off = array();
+		foreach ( WK_Reviews::quotable() as $r ) {
+			$text = trim( (string) $r['text'] );
+			if ( strlen( $text ) < 40 ) {
+				continue; // "Great!" says little on a page about one thing.
+			}
+			$item = array( 'quote' => wp_trim_words( $text, 34, '…' ), 'name' => WK_Proof::name( $r['author'] ), 'what' => __( 'Google review', 'wulf-kit' ), 'stars' => 5 );
+			if ( '' !== $key && WK_Proof::about( $text ) === $key ) {
+				$on[] = $item;
+			} else {
+				$off[] = $item;
+			}
+		}
+		$memo[ $key ] = array_merge( $on, $off );
+		return $memo[ $key ];
 	}
 
 	/** The plugin's reviews under the section's title and link, in place of the cards. False when it shows nothing. */
@@ -141,6 +182,18 @@ class WK_Reviews_Widget extends WK_Widget {
 		$count  = $s['count'];
 		$link   = $s['g_link'];
 		$items  = array();
+		if ( 'saved' === $s['source'] ) {
+			$items = self::saved( $s );
+			$sum   = WK_Reviews::summary();
+			if ( $items && $sum ) {
+				$rating = number_format_i18n( $sum['rating'], 1 );
+				/* translators: %s: number of reviews */
+				$count = sprintf( __( 'Google rating · %s reviews', 'wulf-kit' ), number_format_i18n( $sum['count'] ) );
+				if ( $sum['url'] ) {
+					$link = array( 'url' => $sum['url'], 'is_external' => 'on' );
+				}
+			}
+		}
 		$g      = 'google' === $s['source'] ? WK_Reviews::google() : null;
 		if ( $g ) {
 			$rating = number_format_i18n( $g['rating'], 1 );

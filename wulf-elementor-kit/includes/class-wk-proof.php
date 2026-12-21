@@ -22,6 +22,12 @@ class WK_Proof {
 		'selling'    => '/\bsell|\bsold\b|\boffer|scrap|\bcoins?\b|\bcash\b/i',
 	);
 
+	/**
+	 * When a review talks about two things as much, which one it is about: the service before the
+	 * piece ("repairing my wife's engagement ring" is a repair review).
+	 */
+	const TIES = array( 'repair', 'custom', 'selling', 'appraisal', 'financing', 'engagement', 'wedding' );
+
 	public static function init() {
 		add_filter( 'om_product_assurance', array( __CLASS__, 'product' ), 10, 3 );
 	}
@@ -39,6 +45,23 @@ class WK_Proof {
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * What a review is mostly about: the topic its words name most often ('repair' for "had my rings
+	 * resized … deep cleaned them", though it mentions the engagement ring once); '' when none.
+	 */
+	public static function about( $words ) {
+		$best = '';
+		$most = 0;
+		foreach ( self::TIES as $k ) {
+			$n = isset( self::KEYS[ $k ] ) ? (int) preg_match_all( self::KEYS[ $k ], (string) $words ) : 0;
+			if ( $n > $most ) {
+				$best = $k;
+				$most = $n;
+			}
+		}
+		return $best;
 	}
 
 	/**
@@ -76,7 +99,7 @@ class WK_Proof {
 				if ( '' === $t ) {
 					continue;
 				}
-				$out[] = array( 'k' => self::key( $r['text'] ), 't' => $t, 'a' => self::name( $r['author'] ) );
+				$out[] = array( 'k' => self::about( $r['text'] ), 't' => $t, 'a' => self::name( $r['author'] ) );
 				if ( ++$n >= 12 ) {
 					break;
 				}

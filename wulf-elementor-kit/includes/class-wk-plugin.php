@@ -60,6 +60,7 @@ class WK_Plugin {
 		WK_Setup::init();
 		WK_Site::init();
 		WK_Proof::init();
+		WK_Shortcodes::init();
 		WK_Templates::init();
 		WK_Sets::init();
 		add_action( 'plugins_loaded', array( $this, 'boot' ), 20 );

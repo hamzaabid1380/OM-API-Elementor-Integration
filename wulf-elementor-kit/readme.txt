@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.38.0
+Stable tag: 1.39.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,21 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.39.0 =
+* Shop details inside text: [wk_hours] writes the opening hours in words ("Monday to Friday
+  10am–6pm and Saturday 10am–5pm, and closed Sunday"; format="short" for "Mon–Fri 10–6 · Sat
+  10–5"), [wk_address] the address and [wk_phone] the phone as a link to call it (line="2" for the
+  second phone, link="no" for plain text), all from Wulf Kit › Settings. In an FAQ answer, the FAQ
+  details Google reads say the same, and change with Settings.
+* Lists: "Tip under the lists", an optional note with the bulb under all the lists. In an item,
+  **words** between double stars are bold ("**D–F:** Colorless").
+* Reviews: a new source, "Google reviews, this page's topic first", with a topic such as Repair or
+  Selling. The section shows your saved Google reviews in the kit's own cards, the ones about that
+  topic first, with the live rating and count; while none are saved it shows the reviews plugin.
+* A Google review now counts as being about the topic it mentions most, so "resized our
+  engagement and wedding rings" is a repair review, not an engagement one, and a booking card or
+  visit section about engagement rings no longer quotes it.
 
 = 1.38.0 =
 * Wulf Kit › Settings › Booking: "Google Tag Manager" (a container ID like GTM-XXXXXXX) and
