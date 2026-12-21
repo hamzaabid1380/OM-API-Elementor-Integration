@@ -98,6 +98,8 @@ class WK_Settings {
 			'book_sub'      => 'Free, no obligation. We\'ll confirm by call or text.',
 			'book_topics'   => "Engagement ring | Any inspiration photos you love\nWedding bands | Your engagement ring, so we can match it\nCustom design | Sketches, photos or a family stone\nRepair | The piece that needs work\nAppraisal | The piece and any grading reports\nSelling | The pieces you want to sell and a photo ID",
 			'book_done'     => 'We\'ll confirm your visit on {day} ({time}) by {pref} within one business day.',
+			// After a booking request, open the Thank You page (where the ad and analytics tags count bookings).
+			'book_thanks'   => '1',
 			'track'         => '1',
 			// Next to the Book buttons: the rating, a short matching review, the promises.
 			'assure'        => '1',
@@ -312,7 +314,7 @@ class WK_Settings {
 				$out[ $k ] = sanitize_email( $val );
 			} elseif ( 'turn_speed' === $k ) {
 				$out[ $k ] = in_array( (string) $val, array( '0.5', '0.6', '0.75', '1' ), true ) ? (string) $val : $v;
-			} elseif ( in_array( $k, array( 'google_fonts', 'tray', 'actbar', 'book_pill', 'assistant_home', 'to_om_leads', 'calm_all', 'book_panel', 'track', 'schema', 'assure', 'g_live_quotes', 'welcome', 'post_layout', 'remote_setup' ), true ) ) {
+			} elseif ( in_array( $k, array( 'google_fonts', 'tray', 'actbar', 'book_pill', 'assistant_home', 'to_om_leads', 'calm_all', 'book_panel', 'book_thanks', 'track', 'schema', 'assure', 'g_live_quotes', 'welcome', 'post_layout', 'remote_setup' ), true ) ) {
 				$out[ $k ] = empty( $val ) ? '' : '1';
 			} elseif ( 'visit_map' === $k ) {
 				$out[ $k ] = in_array( (string) $val, array( 'google', 'drawn', 'none' ), true ) ? (string) $val : $v;
@@ -600,6 +602,7 @@ class WK_Settings {
 					self::field( 'book_sub', __( 'Under the title', 'wulf-kit' ) );
 					self::field( 'book_topics', __( 'Topics', 'wulf-kit' ), 'textarea', __( 'One per line. After a | you can add what to bring, shown on the thank-you screen. For example: <code>Repair | The piece that needs work</code>', 'wulf-kit' ) );
 					self::field( 'book_done', __( 'Thank-you message', 'wulf-kit' ), 'text', __( '{name}, {day}, {time} and {pref} are filled in.', 'wulf-kit' ) );
+					self::field( 'book_thanks', __( 'After a booking request', 'wulf-kit' ), 'check', __( 'Open the Thank You page (address /thank-you/) and show the visitor\'s details there, so Google Ads, Google Analytics and other tags that count a booking on that page keep counting. Untick to show the thank-you message in place. Nothing changes while there is no published Thank You page.', 'wulf-kit' ) );
 					self::field( 'track', __( 'Measure clicks and bookings', 'wulf-kit' ), 'check', __( 'Send button clicks, booking steps and booking requests to the Google Analytics, Google Tag Manager or Meta pixel already on your site. Nothing is sent when none is installed. Add <code>?wk_debug_events=1</code> to any page address to see them in the browser console.', 'wulf-kit' ) );
 					?>
 				</table>

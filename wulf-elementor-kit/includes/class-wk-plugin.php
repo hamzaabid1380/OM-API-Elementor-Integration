@@ -286,6 +286,24 @@ class WK_Plugin {
 		return '' !== $url ? $url : WK_Pages::url( 'ring-builder' );
 	}
 
+	/**
+	 * Where a booking request ends: the published Thank You page (the library's, else any page at
+	 * /thank-you/), so tags that count bookings on that page keep working. Empty: thank in place.
+	 */
+	public static function thanks_url() {
+		if ( ! WK_Settings::get( 'book_thanks' ) ) {
+			return '';
+		}
+		$b  = WK_Pages::built();
+		$id = ! empty( $b['thank-you'] ) ? (int) $b['thank-you'] : 0;
+		if ( ! $id || 'publish' !== get_post_status( $id ) ) {
+			$p  = get_page_by_path( 'thank-you', OBJECT, 'page' );
+			$id = ( $p && 'publish' === $p->post_status ) ? (int) $p->ID : 0;
+		}
+		$url = $id ? get_permalink( $id ) : '';
+		return (string) apply_filters( 'wk_thanks_url', $url ? $url : '' );
+	}
+
 	public static function js_config() {
 		$s = WK_Settings::all();
 		return array(
@@ -314,6 +332,7 @@ class WK_Plugin {
 			'proof'    => WK_Proof::for_js(),
 			'panel'    => (bool) $s['book_panel'] && ( '' === (string) $s['book_url'] || '#' === substr( (string) $s['book_url'], 0, 1 ) ),
 			'track'    => (bool) $s['track'],
+			'thanks'   => self::thanks_url(),
 			'bk'       => array(
 				'title'  => $s['book_title'],
 				'sub'    => $s['book_sub'],

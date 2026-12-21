@@ -626,6 +626,36 @@
 		} catch (e) {}
 		if (DEBUG && window.console) window.console.info('[Wulf event] ' + name + (sent.length ? ' → ' + sent.join(', ') : ' (no GA4 / GTM / Meta pixel on this page)'), params);
 	}
+	/* Booking requests end on the Thank You page (Wulf Kit › Settings, "After a booking request"), where the
+	   ad and analytics tags count a booking, and the details shown after sending go along. */
+	var BOOKED = 'wk_booked';
+	var samePath = function (u) { try { return new URL(u, location.href).pathname.replace(/\/+$/, '') === location.pathname.replace(/\/+$/, ''); } catch (e) { return false; } };
+	function bookedGo(card) {
+		if (!CFG.thanks || samePath(CFG.thanks) || (document.body && document.body.classList.contains('elementor-editor-active'))) return false;
+		try {
+			if (new URL(CFG.thanks, location.href).origin !== location.origin) return false;
+			sessionStorage.setItem(BOOKED, JSON.stringify({ h: card, t: Date.now() }));
+		} catch (e) { return false; }
+		// A moment for the events just sent to leave before the page changes.
+		setTimeout(function () { location.assign(CFG.thanks); }, 500);
+		return true;
+	}
+	function bookedShow() {
+		if (!CFG.thanks || !samePath(CFG.thanks)) return;
+		var d = null;
+		try { d = JSON.parse(sessionStorage.getItem(BOOKED) || 'null'); } catch (e) {}
+		if (!d || !d.h || Date.now() - (d.t || 0) > 30 * 60000) return;
+		var copy = $('.wk-pagehero .pgh-copy') || $('.wk .pgh-copy');
+		if (!copy || $('.wk-booked', copy)) return;
+		var box = document.createElement('div');
+		box.className = 'wk-booked'; box.setAttribute('role', 'status');
+		box.innerHTML = d.h;
+		var cta = $('.pgh-cta', copy), lead = $('.lead', copy);
+		if (cta) copy.insertBefore(box, cta); else if (lead) lead.insertAdjacentElement('afterend', box); else copy.appendChild(box);
+		// Their own confirmation message stands in for the page's general one.
+		if (lead && $('p', box)) lead.style.display = 'none';
+	}
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bookedShow); else bookedShow();
 	// Where a click came from, for reports: the section's widget ("hero", "spotlight", "header"…).
 	var where = function (n) { var w = n.closest('.wk[data-wk]'); return w ? w.dataset.wk : (n.closest('.actbar') ? 'phone_bar' : (n.closest('.bkpill') ? 'booking_bar_desktop' : (n.closest('.drawer') ? 'tray' : (n.closest('.wb') ? 'welcome_back' : 'page')))); };
 	document.addEventListener('click', function (e) {
@@ -759,12 +789,13 @@
 			var first = name.value.trim().split(' ')[0];
 			var msg = String(BK.done || '').replace('{name}', esc(first)).replace('{day}', '<b>' + esc(real ? dayTxt : (T.bkFlexDay || 'a day that suits you')) + '</b>').replace('{time}', esc(bkS.time ? bkS.time.n.toLowerCase() + ', ' + hshort(bkS.time.a) + '–' + hshort(bkS.time.b) : (T.bkAny || 'Any time').toLowerCase())).replace('{pref}', esc(pref.toLowerCase()));
 			var bring = topics.map(function (t) { return BRING[t]; }).filter(Boolean);
+			var bringH = bring.length ? '<p class="bk-bring-h">' + esc(T.bkBring || 'What to bring') + '</p><ul class="bk-bring">' + bring.map(function (b) { return '<li>' + icon('check') + esc(b) + '</li>'; }).join('') + '</ul>' : '';
+			var links = (real ? '<a class="btn btn-line btn-sm" download="wulf-visit.ics" href="' + bkIcs(bkS.day, bkS.time) + '">' + icon('calendar') + esc(T.bkCal || 'Add to my calendar') + '</a>' : '') +
+				(CFG.maps ? '<a class="btn btn-line btn-sm" href="' + esc(CFG.maps) + '" target="_blank" rel="noopener">' + icon('dir') + esc(T.bkDir || 'Get directions') + '</a>' : '');
+			if (bookedGo((msg ? '<p>' + msg + '</p>' : '') + bringH + (links ? '<div class="bk-done-btns">' + links + '</div>' : ''))) return;
 			var done = $('[data-bk-done]', bk);
-			done.innerHTML = '<span class="ok">' + icon('check') + '</span><h3 class="h3">' + esc(fmt(T.bkThanks || 'Thank you, %s.', first)) + '</h3>' + (msg ? '<p>' + msg + '</p>' : '') +
-				(bring.length ? '<p class="bk-bring-h">' + esc(T.bkBring || 'What to bring') + '</p><ul class="bk-bring">' + bring.map(function (b) { return '<li>' + icon('check') + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
-				'<div class="bk-done-btns">' + (real ? '<a class="btn btn-line btn-sm" download="wulf-visit.ics" href="' + bkIcs(bkS.day, bkS.time) + '">' + icon('calendar') + esc(T.bkCal || 'Add to my calendar') + '</a>' : '') +
-				(CFG.maps ? '<a class="btn btn-line btn-sm" href="' + esc(CFG.maps) + '" target="_blank" rel="noopener">' + icon('dir') + esc(T.bkDir || 'Get directions') + '</a>' : '') +
-				'<button class="btn btn-ink btn-sm" type="button" data-close>' + esc(T.bkDone || 'Done') + '</button></div>';
+			done.innerHTML = '<span class="ok">' + icon('check') + '</span><h3 class="h3">' + esc(fmt(T.bkThanks || 'Thank you, %s.', first)) + '</h3>' + (msg ? '<p>' + msg + '</p>' : '') + bringH +
+				'<div class="bk-done-btns">' + links + '<button class="btn btn-ink btn-sm" type="button" data-close>' + esc(T.bkDone || 'Done') + '</button></div>';
 			f.hidden = true; $('.bk-prog', bk).hidden = true; done.hidden = false; done.focus();
 			btn.disabled = false; btn.innerHTML = label;
 		}).catch(function (er) {
@@ -1587,9 +1618,14 @@
 			trayList().forEach(function (t) { fd.append('tray[]', t.name + (t.sub ? ' (' + t.sub + ')' : '')); });
 			sendForm(fd).then(function (res) {
 				if (!res || !res.success) throw new Error((res && res.data && res.data.msg) || '');
+				var lead = { form_type: 'visit_form', cta_location: 'visit', topic: topics.join(', ') };
+				track('generate_lead', lead, ['track', 'Lead']);
+				track('booking_request', lead, ['track', 'Schedule']);
 				var first = name.value.trim().split(' ')[0];
 				var msg = String(c.done || '').replace('{name}', esc(first)).replace('{day}', '<b>' + esc(form.elements.day.value) + '</b>').replace('{time}', esc(form.elements.time.value.toLowerCase())).replace('{pref}', esc(prefV.toLowerCase()));
 				var bring = (topics.length ? topics : Object.keys(c.bring || {}).slice(0, 1)).map(function (t) { return (c.bring || {})[t]; }).filter(Boolean);
+				var dir = CFG.maps ? '<a class="btn btn-line btn-sm" href="' + esc(CFG.maps) + '" target="_blank" rel="noopener">' + icon('dir') + esc(T.bkDir || 'Get directions') + '</a>' : '';
+				if (bookedGo((msg ? '<p>' + msg + '</p>' : '') + (bring.length ? '<p class="bk-bring-h">' + esc(T.bkBring || 'What to bring') + '</p><ul class="bk-bring">' + bring.map(function (b) { return '<li>' + icon('check') + esc(b) + '</li>'; }).join('') + '</ul>' : '') + (dir ? '<div class="bk-done-btns">' + dir + '</div>' : ''))) return;
 				var done = $('[data-done]', el.querySelector('.book'));
 				done.innerHTML = '<span class="ok">' + icon('check') + '</span><h3 class="h3">Thank you, ' + esc(first) + '.</h3><p>' + msg + '</p>' + (bring.length ? '<p style="font-weight:700;color:var(--ink);margin-top:6px">What to bring</p><ul>' + bring.map(function (b) { return '<li>' + icon('check') + esc(b) + '</li>'; }).join('') + '</ul>' : '') + (CFG.maps ? '<div class="visit-btns"><a class="btn btn-ink btn-sm" href="' + esc(CFG.maps) + '" target="_blank" rel="noopener">Get directions</a></div>' : '');
 				form.hidden = true; done.hidden = false; done.focus();

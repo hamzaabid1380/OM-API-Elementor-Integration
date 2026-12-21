@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.36.4
+Stable tag: 1.37.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,15 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.37.0 =
+* Booking requests end on the Thank You page. After the booking window or a visit section's form
+  sends, the visitor goes to the published page at /thank-you/, where the site's ad and analytics
+  tags count a booking (a page view there). The details they saw before (their day and time, what
+  to bring, Add to my calendar, Get directions) appear under the page's heading, in place of its
+  general line. Wulf Kit › Settings › Booking, "After a booking request": untick to thank in place,
+  as before. Nothing changes while no Thank You page is published. Filter: wk_thanks_url.
+* The visit section's form now sends generate_lead and booking_request, like the booking window.
 
 = 1.36.4 =
 * Blog cards take their short text from the post's own excerpt, else its first real paragraph.

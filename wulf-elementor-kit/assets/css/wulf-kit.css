@@ -1320,6 +1320,14 @@ body.wk-calm .wk.wk .split .eyebrow { color: var(--sub); }
 .wk.wk .bk-bring svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--gold-deep); }
 .wk.wk .bk-done-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .wk.wk .bk-done-btns svg { width: 17px; height: 17px; }
+/* The booking just sent, on the Thank You page: under the heading, in the page's own alignment. */
+.wk.wk .wk-booked { display: grid; gap: 10px; max-width: 560px; margin: 22px auto 2px; }
+.wk.wk .wk-booked p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); }
+.wk.wk .wk-booked p b { color: var(--ink); }
+.wk.wk .wk-booked .bk-done-btns { margin-top: 6px; }
+.wk.wk .pgh.center .wk-booked .bk-bring { justify-content: center; }
+.wk.wk .pgh.center .wk-booked .bk-done-btns { justify-content: center; }
+.wk.wk .pgh:not(.center) .wk-booked { margin-left: 0; }
 @media (max-width: 600px) {
 	.wk.wk .bk-panel { top: auto; left: 0; width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 0 0; box-shadow: 0 -30px 80px -40px rgba(0, 0, 0, .5); transform: translateY(102%); }
 	.wk.wk .bk-head { padding: 20px 18px 12px; }
