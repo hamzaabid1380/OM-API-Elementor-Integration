@@ -713,6 +713,25 @@ abstract class WK_Widget extends Widget_Base {
 		return '<a class="' . esc_attr( $class ) . '"' . self::link_attrs( $s[ $id . '_link' ] ?? '' ) . $topic . '>' . esc_html( $text ) . ( $arrow ? ' ' . WK_Icons::svg( 'arr', 'arr' ) : '' ) . '</a>';
 	}
 
+	/**
+	 * A photo's alt text: the description typed in the section, else the one saved with the photo in the
+	 * Media Library, else $fallback.
+	 */
+	protected function alt_text( $typed, $media, $fallback = '' ) {
+		$typed = trim( wp_strip_all_tags( (string) $typed ) );
+		if ( '' !== $typed ) {
+			return $typed;
+		}
+		$id = is_array( $media ) ? (int) ( $media['id'] ?? 0 ) : 0;
+		if ( $id ) {
+			$saved = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+			if ( '' !== $saved ) {
+				return $saved;
+			}
+		}
+		return trim( wp_strip_all_tags( str_replace( '*', '', (string) $fallback ) ) );
+	}
+
 	protected function img_url( $media, $fallback = '' ) {
 		if ( ! empty( $media['id'] ) ) {
 			$src = wp_get_attachment_image_url( (int) $media['id'], 'large' );

@@ -30,6 +30,7 @@ class WK_Visit_Widget extends WK_Widget {
 
 		$this->start_controls_section( 'c_place', array( 'label' => __( 'Showroom', 'wulf-kit' ) ) );
 		$this->add_control( 'photo', array( 'label' => __( 'Photo', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA, 'default' => array( 'url' => $m . 'showroom.webp' ) ) );
+		$this->add_control( 'photo_alt', array( 'label' => __( 'Photo description (alt text)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => sprintf( __( 'Describes the photo for screen readers and search, like "Engagement ring try-on at the counter". Empty: the photo\'s alt text from the Media Library, else %s.', 'wulf-kit' ), __( '"Inside [your store]\'s showroom in [town]"', 'wulf-kit' ) ) ) );
 		$this->add_control( 'map', array(
 			'label'       => __( 'Map', 'wulf-kit' ),
 			'type'        => Controls_Manager::SELECT,
@@ -167,7 +168,7 @@ class WK_Visit_Widget extends WK_Widget {
 		if ( $photo || 'none' !== $map ) {
 			echo '<div class="visit-media' . ( $photo && 'none' !== $map ? '' : ' one' ) . '">';
 			if ( $photo ) {
-				echo '<div class="slot ph"><img src="' . esc_url( $photo ) . '" alt="' . esc_attr__( 'Inside the showroom', 'wulf-kit' ) . '" loading="lazy" decoding="async"></div>';
+				echo '<div class="slot ph"><img src="' . esc_url( $photo ) . '" alt="' . esc_attr( $this->alt_text( $s['photo_alt'] ?? '', $s['photo'], self::showroom_alt() ) ) . '" loading="lazy" decoding="async"></div>';
 			}
 			if ( 'google' === $map ) {
 				$zoom = max( 12, min( 19, (int) WK_Settings::get( 'map_zoom', 16 ) ) );
@@ -271,4 +272,18 @@ class WK_Visit_Widget extends WK_Widget {
 	private static function drawn_map( $street ) {
 		return '<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="300" fill="#eef0f2"/><g stroke="#fff" stroke-width="12"><path d="M0 96H600M0 228H600M170 0V300M430 0V300"/></g><path d="M280 0V300" stroke="#fff" stroke-width="24"/><path d="M280 0V300" stroke="#e3e6ea" stroke-width="1"/><rect x="302" y="146" width="72" height="54" rx="4" fill="#e3e8e0"/><text transform="translate(289 160) rotate(-90)" text-anchor="middle" font-family="Manrope, sans-serif" font-size="13" font-weight="700" letter-spacing="1.6" fill="#6b7480">' . esc_html( $street ) . '</text><g transform="translate(332 178) scale(1.3)"><path d="M0 0s-13-11-13-22a13 13 0 0 1 26 0c0 11-13 22-13 22Z" fill="#0f1217"/><circle cy="-22" r="4.8" fill="#d6b97f"/></g></svg>';
 	}
+
+	/** "Inside Wulf Diamond Jewelers' showroom in Crown Point, IN", from Settings. */
+	private static function showroom_alt() {
+		$name = trim( (string) WK_Settings::get( 'name' ) );
+		if ( '' === $name ) {
+			return __( 'Inside the showroom', 'wulf-kit' );
+		}
+		$own  = preg_match( '/s$/i', $name ) ? $name . "'" : $name . "'s";
+		$addr = class_exists( 'WK_Schema' ) ? WK_Schema::address( WK_Settings::get( 'address' ) ) : null;
+		$town = ! empty( $addr['addressLocality'] ) ? $addr['addressLocality'] . ( ! empty( $addr['addressRegion'] ) ? ', ' . $addr['addressRegion'] : '' ) : '';
+		/* translators: 1: the store's name with 's, 2: its town */
+		return '' !== $town ? sprintf( __( 'Inside %1$s showroom in %2$s', 'wulf-kit' ), $own, $town ) : sprintf( __( 'Inside %s showroom', 'wulf-kit' ), $own );
+	}
+
 }

@@ -75,6 +75,8 @@ class WK_Fourcs_Widget extends WK_Widget {
 		$this->start_controls_section( 'c_more', array( 'label' => __( 'More', 'wulf-kit' ) ) );
 		$this->add_control( 'start', array( 'label' => __( 'Open on', 'wulf-kit' ), 'type' => Controls_Manager::SELECT, 'default' => 'color', 'options' => array( 'color' => 'Color', 'clarity' => 'Clarity', 'cut' => 'Cut', 'carat' => 'Carat' ) ) );
 		$this->button_fields( 'b2', __( 'Second button', 'wulf-kit' ), __( 'Compare them in person', 'wulf-kit' ), '#visit', 'Engagement ring' );
+		$this->add_control( 'guide_text', array( 'label' => __( 'Link under the buttons (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'separator' => 'before', 'placeholder' => __( 'Read the full 4Cs guide', 'wulf-kit' ), 'description' => __( 'A quiet text link, for example to a full guide page.', 'wulf-kit' ) ) );
+		$this->add_control( 'guide_link', array( 'label' => __( 'Link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'dynamic' => array( 'active' => true ) ) );
 		$this->end_controls_section();
 
 		$this->style_section();
@@ -130,6 +132,9 @@ class WK_Fourcs_Widget extends WK_Widget {
 		echo '<div class="cs-value"><small data-cs-label></small><b data-cs-val></b></div><input type="range" min="0" max="7" step="1" value="3" aria-label="' . esc_attr__( 'Grade', 'wulf-kit' ) . '" data-cs-range><div class="ticks" aria-hidden="true" data-cs-ticks></div>';
 		echo '<p class="cs-text" aria-live="polite" data-cs-text></p><p class="tip">' . WK_Icons::svg( 'bulb' ) . '<span data-cs-tip></span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<div class="cs-next"><a class="btn btn-gold" href="#" data-cs-go><span></span> ' . WK_Icons::svg( 'arr', 'arr' ) . '</a>' . $this->button( $s, 'b2', 'btn btn-ghost' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		if ( '' !== trim( (string) ( $s['guide_text'] ?? '' ) ) && ! empty( $s['guide_link']['url'] ) ) {
+			echo '<p class="cs-guide"><a class="link"' . self::link_attrs( $s['guide_link'] ) . '>' . esc_html( $s['guide_text'] ) . ' ' . WK_Icons::svg( 'arr' ) . '</a></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
 		echo '</div></div><div class="viz"><span class="viz-cap" data-viz-cap></span><div class="swap" data-viz></div></div></div></section>';
 		$this->close();
 	}

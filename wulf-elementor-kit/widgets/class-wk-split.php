@@ -62,6 +62,7 @@ class WK_Split_Widget extends WK_Widget {
 			'options' => array( 'contain' => __( 'Product on white', 'wulf-kit' ), 'cover' => __( 'Fill the frame', 'wulf-kit' ) ),
 		) );
 		$this->add_control( 'cap', array( 'label' => __( 'Caption (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '' ) );
+		$this->add_control( 'alt', array( 'label' => __( 'Photo description (alt text)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => sprintf( __( 'Describes the photo for screen readers and search, like "Engagement ring try-on at the counter". Empty: the photo\'s alt text from the Media Library, else %s.', 'wulf-kit' ), __( 'the caption or the title', 'wulf-kit' ) ) ) );
 		$this->end_controls_section();
 
 		$this->style_section();
@@ -136,7 +137,7 @@ class WK_Split_Widget extends WK_Widget {
 		}
 		echo '</div>';
 		if ( $img ) {
-			echo '<figure class="split-fig"><div class="split-media' . ( 'cover' === $s['fit'] ? ' fit-cover' : '' ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $s['cap'] ? $s['cap'] : wp_strip_all_tags( str_replace( '*', '', $s['title'] ) ) ) . '" loading="lazy" decoding="async"></div>';
+			echo '<figure class="split-fig"><div class="split-media' . ( 'cover' === $s['fit'] ? ' fit-cover' : '' ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $this->alt_text( $s['alt'] ?? '', $s['image'], $s['cap'] ? $s['cap'] : $s['title'] ) ) . '" loading="lazy" decoding="async"></div>';
 			if ( $s['cap'] ) {
 				echo '<figcaption class="split-cap">' . esc_html( $s['cap'] ) . '</figcaption>';
 			}

@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.39.1
+Stable tag: 1.40.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,14 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.40.0 =
+* "Photo description (alt text)" on the page hero, split, tiles and visit sections: what the photo
+  shows, for screen readers and search. Empty uses the alt text saved with the photo in the Media
+  Library, else what it used before (the caption or title).
+* The visit section's showroom photo is described as "Inside Wulf Diamond Jewelers' showroom in
+  Crown Point, IN" (the store's name and town from Settings), not "Inside the showroom".
+* 4Cs section: an optional quiet link under the buttons, such as "Read the full 4Cs guide".
 
 = 1.39.1 =
 * Remote setup can read and save a page's Elementor sections (GET and POST

@@ -87,6 +87,7 @@ class WK_Pagehero_Widget extends WK_Widget {
 		) );
 		$this->add_control( 'cap', array( 'label' => __( 'Caption (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'condition' => array( 'media!' => 'none' ) ) );
 		$this->add_control( 'cap_link', array( 'label' => __( 'Caption link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'condition' => array( 'media!' => 'none' ) ) );
+		$this->add_control( 'alt', array( 'label' => __( 'Photo description (alt text)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'condition' => array( 'media!' => 'none' ), 'description' => sprintf( __( 'Describes the photo for screen readers and search, like "Engagement ring try-on at the counter". Empty: the photo\'s alt text from the Media Library, else %s.', 'wulf-kit' ), __( 'the caption or the title', 'wulf-kit' ) ) ) );
 		$this->add_control( 'spot', array(
 			'label'       => __( 'Spotlight', 'wulf-kit' ),
 			'type'        => Controls_Manager::SELECT,
@@ -255,7 +256,7 @@ class WK_Pagehero_Widget extends WK_Widget {
 			if ( $day ) {
 				echo '<div class="pgh-case"><span class="steprows" data-steprows aria-hidden="true"></span>';
 			}
-			echo '<figure class="pgh-media' . esc_attr( $fit ) . ( $vid ? ' has-video' : '' ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( wp_strip_all_tags( $s['cap'] ? $s['cap'] : str_replace( '*', '', $s['title'] ) ) ) . '" decoding="async" fetchpriority="high">';
+			echo '<figure class="pgh-media' . esc_attr( $fit ) . ( $vid ? ' has-video' : '' ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $this->alt_text( $s['alt'] ?? '', $s['image'] ?? array(), $s['cap'] ? $s['cap'] : $s['title'] ) ) . '" decoding="async" fetchpriority="high">';
 			if ( $vid ) {
 				echo '<video class="pgh-v" muted loop playsinline preload="none" data-lazy data-src="' . esc_url( $vid ) . '" aria-hidden="true"></video>';
 			}

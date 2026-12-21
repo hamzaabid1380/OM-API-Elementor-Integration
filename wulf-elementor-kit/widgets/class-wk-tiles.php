@@ -32,6 +32,7 @@ class WK_Tiles_Widget extends WK_Widget {
 		$r->add_control( 'text', array( 'label' => __( 'Text', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 2, 'default' => '' ) );
 		$r->add_control( 'link', array( 'label' => __( 'Link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'dynamic' => array( 'active' => true ) ) );
 		$r->add_control( 'image', array( 'label' => __( 'Photo', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA ) );
+		$r->add_control( 'alt', array( 'label' => __( 'Photo description (alt text)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => sprintf( __( 'Describes the photo for screen readers and search, like "Engagement ring try-on at the counter". Empty: the photo\'s alt text from the Media Library, else %s.', 'wulf-kit' ), __( 'the title', 'wulf-kit' ) ) ) );
 		$r->add_control( 'video', array( 'label' => __( 'Turning video (optional)', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA, 'media_types' => array( 'video' ), 'description' => __( 'Plays while the tile is on screen.', 'wulf-kit' ) ) );
 		$r->add_control( 'big', array( 'label' => __( 'Big tile', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => '', 'return_value' => 'yes' ) );
 		$r->add_control( 'fit', array(
@@ -104,7 +105,7 @@ class WK_Tiles_Widget extends WK_Widget {
 			$cover = 'cover' === ( $t['fit'] ?? '' ) ? ' fit-cover' : '';
 			echo '<article class="tile' . ( 'yes' === $t['big'] ? ' big' : '' ) . '"><div class="slot pv' . esc_attr( $cover ) . '"' . ( $vid ? ' data-autoplay' : '' ) . '>';
 			if ( $img ) {
-				echo '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( $t['title'] ) . '" loading="lazy" decoding="async">';
+				echo '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( $this->alt_text( $t['alt'] ?? '', $t['image'] ?? array(), $t['title'] ) ) . '" loading="lazy" decoding="async">';
 			}
 			if ( $vid ) {
 				echo '<video muted loop playsinline preload="none" data-src="' . esc_url( $vid ) . '" aria-hidden="true"></video>';
