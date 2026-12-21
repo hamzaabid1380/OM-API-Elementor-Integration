@@ -19,6 +19,14 @@
  *   POST /wp-json/wulf-kit/v1/setup/plugin?plugin=wulf-elementor-kit   (body: the zip, Content-Type: application/zip)
  *   POST /wp-json/wulf-kit/v1/setup/plugin?plugin=om-catalog-integration&attachment=123
  *
+ * A page's Elementor sections, read and saved the way the Elementor editor saves them: the page's
+ * CSS and cached sections are rebuilt and WordPress keeps a revision, so Elementor › History ›
+ * Revisions can put the page back as it was. Only pages, and only for administrators who may edit
+ * the page.
+ *
+ *   GET  /wp-json/wulf-kit/v1/setup/page?id=123   { id, title, status, link, elements: […] }
+ *   POST /wp-json/wulf-kit/v1/setup/page          { id: 123, elements: […] }
+ *
  * @package WulfKit
  */
 
@@ -56,6 +64,36 @@ class WK_Setup {
 					'methods'             => 'POST',
 					'callback'            => array( __CLASS__, 'write' ),
 					'permission_callback' => array( __CLASS__, 'allowed' ),
+				),
+			)
+		);
+		register_rest_route(
+			'wulf-kit/v1',
+			'/setup/page',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( __CLASS__, 'page_read' ),
+					'permission_callback' => array( __CLASS__, 'may_edit_page' ),
+					'args'                => array(
+						'id' => array(
+							'required' => true,
+							'type'     => 'integer',
+							'minimum'  => 1,
+						),
+					),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, 'page_write' ),
+					'permission_callback' => array( __CLASS__, 'may_edit_page' ),
+					'args'                => array(
+						'id' => array(
+							'required' => true,
+							'type'     => 'integer',
+							'minimum'  => 1,
+						),
+					),
 				),
 			)
 		);
@@ -100,6 +138,87 @@ class WK_Setup {
 			return new WP_Error( 'rest_forbidden', __( 'Only administrators who may install plugins can do this.', 'wulf-kit' ), array( 'status' => 403 ) );
 		}
 		return true;
+	}
+
+	public static function may_edit_page( WP_REST_Request $request ) {
+		$ok = self::allowed();
+		if ( true !== $ok ) {
+			return $ok;
+		}
+		$id = (int) $request['id'];
+		if ( ! current_user_can( 'edit_post', $id ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'You may not edit this page.', 'wulf-kit' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/** The page's Elementor document, or an error when it isn't a page Elementor can edit. */
+	private static function page_document( $id ) {
+		$post = get_post( (int) $id );
+		if ( ! $post || 'page' !== $post->post_type ) {
+			return new WP_Error( 'wk_no_page', __( 'There is no page with that ID.', 'wulf-kit' ), array( 'status' => 404 ) );
+		}
+		if ( ! class_exists( '\Elementor\Plugin' ) || ! isset( \Elementor\Plugin::$instance->documents ) ) {
+			return new WP_Error( 'wk_no_elementor', __( 'Elementor is not active.', 'wulf-kit' ), array( 'status' => 409 ) );
+		}
+		$doc = \Elementor\Plugin::$instance->documents->get( $post->ID, false );
+		if ( ! $doc ) {
+			return new WP_Error( 'wk_no_document', __( 'Elementor cannot edit this page.', 'wulf-kit' ), array( 'status' => 409 ) );
+		}
+		return $doc;
+	}
+
+	public static function page_read( WP_REST_Request $request ) {
+		$doc = self::page_document( $request['id'] );
+		if ( is_wp_error( $doc ) ) {
+			return $doc;
+		}
+		$post = $doc->get_post();
+		return rest_ensure_response(
+			array(
+				'id'       => $post->ID,
+				'title'    => get_the_title( $post ),
+				'status'   => $post->post_status,
+				'link'     => get_permalink( $post ),
+				'elements' => $doc->is_built_with_elementor() ? (array) $doc->get_elements_data() : array(),
+			)
+		);
+	}
+
+	/** Saves the page's sections through Elementor, with a revision, and clears the page caches. */
+	public static function page_write( WP_REST_Request $request ) {
+		$doc = self::page_document( $request['id'] );
+		if ( is_wp_error( $doc ) ) {
+			return $doc;
+		}
+		$body     = (array) $request->get_json_params();
+		$elements = $body['elements'] ?? null;
+		if ( ! is_array( $elements ) || ( $elements && array_keys( $elements ) !== range( 0, count( $elements ) - 1 ) ) ) {
+			return new WP_Error( 'wk_bad_elements', __( 'Send the page\'s sections as a list in "elements".', 'wulf-kit' ), array( 'status' => 400 ) );
+		}
+		foreach ( $elements as $el ) {
+			if ( ! is_array( $el ) || empty( $el['id'] ) || empty( $el['elType'] ) ) {
+				return new WP_Error( 'wk_bad_elements', __( 'Every section needs an id and an elType.', 'wulf-kit' ), array( 'status' => 400 ) );
+			}
+		}
+		if ( ! $doc->is_built_with_elementor() ) {
+			$doc->set_is_built_with_elementor( true );
+		}
+		if ( ! $doc->save( array( 'elements' => $elements ) ) ) {
+			return new WP_Error( 'wk_not_saved', __( 'Elementor did not save the page.', 'wulf-kit' ), array( 'status' => 500 ) );
+		}
+		$post = $doc->get_post();
+		$revs = wp_get_post_revisions( $post->ID, array( 'numberposts' => 1, 'fields' => 'ids' ) );
+		do_action( 'litespeed_purge_post', $post->ID );
+		return rest_ensure_response(
+			array(
+				'id'       => $post->ID,
+				'saved'    => true,
+				'revision' => $revs ? (int) reset( $revs ) : 0,
+				'sections' => count( $elements ),
+				'cleared'  => self::clear( array( 'cache' ) ),
+			)
+		);
 	}
 
 	/** The WordPress options this can change, each with its check (null: not accepted). */

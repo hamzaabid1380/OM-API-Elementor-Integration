@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.39.0
+Stable tag: 1.39.1
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,12 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.39.1 =
+* Remote setup can read and save a page's Elementor sections (GET and POST
+  /wp-json/wulf-kit/v1/setup/page). It saves the way the Elementor editor does: the page's CSS and
+  cached sections are rebuilt, and WordPress keeps a revision, so Elementor › History › Revisions
+  can put the page back. Pages only, for administrators who may edit them, while Remote setup is on.
 
 = 1.39.0 =
 * Shop details inside text: [wk_hours] writes the opening hours in words ("Monday to Friday
