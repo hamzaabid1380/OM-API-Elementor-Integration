@@ -101,6 +101,9 @@ class WK_Settings {
 			// After a booking request, open the Thank You page (where the ad and analytics tags count bookings).
 			'book_thanks'   => '1',
 			'track'         => '1',
+			// Tracking code the kit puts on every page: a Tag Manager container, and a GA4 property not in it.
+			'gtm_id'        => '',
+			'ga4_id'        => '',
 			// Next to the Book buttons: the rating, a short matching review, the promises.
 			'assure'        => '1',
 			'g_rating'      => '',
@@ -342,6 +345,9 @@ class WK_Settings {
 			} elseif ( 'g_count' === $k ) {
 				$n         = (int) preg_replace( '/\D+/', '', (string) $val );
 				$out[ $k ] = $n > 0 ? (string) $n : '';
+			} elseif ( 'gtm_id' === $k || 'ga4_id' === $k ) {
+				$id        = strtoupper( trim( is_scalar( $val ) ? (string) $val : '' ) );
+				$out[ $k ] = preg_match( 'gtm_id' === $k ? '/^GTM-[A-Z0-9]{4,12}$/' : '/^G-[A-Z0-9]{4,16}$/', $id ) ? $id : '';
 			} elseif ( 'founded' === $k ) {
 				$out[ $k ] = preg_match( '/^(1[6-9]|20)\d{2}$/', trim( (string) $val ) ) ? trim( (string) $val ) : '';
 			} elseif ( 'not_found_page' === $k ) {
@@ -604,6 +610,8 @@ class WK_Settings {
 					self::field( 'book_done', __( 'Thank-you message', 'wulf-kit' ), 'text', __( '{name}, {day}, {time} and {pref} are filled in.', 'wulf-kit' ) );
 					self::field( 'book_thanks', __( 'After a booking request', 'wulf-kit' ), 'check', __( 'Open the Thank You page (address /thank-you/) and show the visitor\'s details there, so Google Ads, Google Analytics and other tags that count a booking on that page keep counting. Untick to show the thank-you message in place. Nothing changes while there is no published Thank You page.', 'wulf-kit' ) );
 					self::field( 'track', __( 'Measure clicks and bookings', 'wulf-kit' ), 'check', __( 'Send button clicks, booking steps and booking requests to the Google Analytics, Google Tag Manager or Meta pixel already on your site. Nothing is sent when none is installed. Add <code>?wk_debug_events=1</code> to any page address to see them in the browser console.', 'wulf-kit' ) );
+					self::field( 'gtm_id', __( 'Google Tag Manager', 'wulf-kit' ), 'text', __( 'Container ID, like GTM-XXXXXXX. Its code goes on every page, but not in the Elementor editor. Leave it empty on a staging copy, so test visits stay out of your reports.', 'wulf-kit' ) );
+					self::field( 'ga4_id', __( 'Google Analytics 4', 'wulf-kit' ), 'text', __( 'Only for a GA4 property that Tag Manager doesn\'t already load: its measurement ID, like G-XXXXXXXXXX.', 'wulf-kit' ) );
 					?>
 				</table>
 

@@ -75,6 +75,8 @@ class WK_Plugin {
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'load_after_theme' ), 999 );
 		add_action( 'elementor/editor/after_enqueue_styles', array( $this, 'editor_styles' ) );
+		add_action( 'wp_head', array( $this, 'tags_head' ), 1 );
+		add_action( 'wp_body_open', array( $this, 'tags_body' ), 1 );
 		add_action( 'wp_body_open', array( $this, 'site_header' ), 5 );
 		add_action( 'wp_footer', array( $this, 'site_footer' ), 5 );
 		add_action( 'wp_footer', array( $this, 'om_saved_css' ), 6 );
@@ -284,6 +286,37 @@ class WK_Plugin {
 	public static function designer_url() {
 		$url = function_exists( 'om_builder_url' ) ? (string) om_builder_url() : '';
 		return '' !== $url ? $url : WK_Pages::url( 'ring-builder' );
+	}
+
+	/** Tracking code goes on the site's pages, never in the Elementor editor or the Customizer. */
+	private static function tags_here() {
+		if ( is_admin() || is_feed() || is_customize_preview() || isset( $_GET['elementor-preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return false;
+		}
+		return ! ( class_exists( '\\Elementor\\Plugin' ) && isset( \Elementor\Plugin::$instance->preview ) && \Elementor\Plugin::$instance->preview->is_preview_mode() );
+	}
+
+	/** Google Tag Manager and a GA4 property (Wulf Kit › Settings), at the top of the head. */
+	public function tags_head() {
+		if ( ! self::tags_here() ) {
+			return;
+		}
+		$gtm = (string) WK_Settings::get( 'gtm_id' );
+		$ga4 = (string) WK_Settings::get( 'ga4_id' );
+		if ( preg_match( '/^GTM-[A-Z0-9]{4,12}$/', $gtm ) ) {
+			echo "<!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','" . esc_js( $gtm ) . "');</script>\n<!-- End Google Tag Manager -->\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed snippet, validated ID.
+		}
+		if ( preg_match( '/^G-[A-Z0-9]{4,16}$/', $ga4 ) ) {
+			echo '<script async src="https://www.googletagmanager.com/gtag/js?id=' . esc_attr( $ga4 ) . '"></script>' . "\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','" . esc_js( $ga4 ) . "');</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped,WordPress.WP.EnqueuedResources.NonEnqueuedScript -- Google's own snippet, validated ID.
+		}
+	}
+
+	/** Tag Manager's fallback for browsers without scripts, first thing in the body. */
+	public function tags_body() {
+		$gtm = (string) WK_Settings::get( 'gtm_id' );
+		if ( self::tags_here() && preg_match( '/^GTM-[A-Z0-9]{4,12}$/', $gtm ) ) {
+			echo '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=' . esc_attr( $gtm ) . '" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>' . "\n";
+		}
 	}
 
 	/**
