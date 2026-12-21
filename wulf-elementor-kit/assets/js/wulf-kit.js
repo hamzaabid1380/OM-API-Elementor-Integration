@@ -1566,6 +1566,8 @@
 			var cs = CS[tab], tx = txt[tab] || {};
 			if (reset) { rng.max = cs.ticks.length - 1; rng.value = cs.def; }
 			var v = +rng.value, grade = tab === 'carat' ? String(CARATS[v]) : cs.ticks[v];
+			var def = $('[data-cs-def]', el);
+			if (def) { def.textContent = tx.def || ''; def.hidden = !tx.def; }
 			$('[data-cs-label]', el).textContent = tx.label || '';
 			$('[data-cs-val]', el).textContent = tab === 'carat' ? CARATS[v].toFixed(2) + ' ct' : cs.ticks[v];
 			$('[data-cs-ticks]', el).innerHTML = tab === 'color' ? '' : cs.ticks.map(function (t, i) { return '<span class="' + (i === v ? 'on' : '') + '">' + esc(t) + '</span>'; }).join('');

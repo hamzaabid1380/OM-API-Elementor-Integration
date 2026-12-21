@@ -263,6 +263,7 @@ html .wk table:where(:not(.wk-foreign *)), html .wk td:where(:not(.wk-foreign *)
 .wk.wk .seg button[aria-selected="true"] { background: #fff; color: var(--ink); }
 .wk.wk .seg button:hover:not([aria-selected="true"]) { color: #fff; }
 .wk.wk .cs-panel { margin-top: 28px; display: grid; gap: 14px; }
+.wk.wk .cs-def { margin: 0; font-size: 16.5px; line-height: 1.55; color: #e4e7ec; }
 .wk.wk .cs-value { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .wk.wk .cs-value small { font: 700 12.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--sub-night); }
 .wk.wk .cs-value b { font: 400 34px/1 var(--serif); color: #fff; }
@@ -1262,6 +1263,7 @@ body.wk-calm .wk.wk .split .eyebrow { color: var(--sub); }
 .wk.wk :is(.is-light, .txt-dark) .cs-panel .ticks { color: var(--sub); }
 .wk.wk :is(.is-light, .txt-dark) .cs-panel .ticks span.on { color: var(--gold-ink); }
 .wk.wk :is(.is-light, .txt-dark) .cs-text { color: var(--text); }
+.wk.wk :is(.is-light, .txt-dark) .cs-def { color: var(--ink); }
 .wk.wk :is(.is-light, .txt-dark) .tip { color: var(--text); border-color: rgba(122, 91, 36, .3); }
 .wk.wk :is(.is-light, .txt-dark) .tip svg { color: var(--gold-ink); }
 

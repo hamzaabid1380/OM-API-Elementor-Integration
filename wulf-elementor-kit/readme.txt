@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.40.0
+Stable tag: 1.41.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,11 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.41.0 =
+* 4Cs section: each tab can show a short "what it is" line above the slider, such as "How well the
+  diamond's facets are angled and polished. It decides the sparkle." Empty by default, so existing
+  4Cs sections look the same.
 
 = 1.40.0 =
 * "Photo description (alt text)" on the page hero, split, tiles and visit sections: what the photo

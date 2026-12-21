@@ -61,6 +61,7 @@ class WK_Fourcs_Widget extends WK_Widget {
 		foreach ( self::defaults() as $c => $d ) {
 			$this->start_controls_section( 'c_' . $c, array( 'label' => $d['tab'] ) );
 			$this->add_control( $c . '_tab', array( 'label' => __( 'Tab name', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => $d['tab'] ) );
+			$this->add_control( $c . '_def', array( 'label' => __( 'What it is (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 2, 'default' => '', 'description' => __( 'One short line above the slider, shown while this tab is open.', 'wulf-kit' ) ) );
 			$this->add_control( $c . '_label', array( 'label' => __( 'Slider label', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => $d['label'] ) );
 			if ( 'carat' !== $c ) {
 				$this->add_control( $c . '_texts', array( 'label' => __( 'Explanation per grade (one line each)', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 6, 'default' => $d['texts'] ) );
@@ -106,6 +107,7 @@ class WK_Fourcs_Widget extends WK_Widget {
 		foreach ( array_keys( self::defaults() ) as $c ) {
 			$cfg['c'][ $c ] = array(
 				'tab'   => $s[ $c . '_tab' ],
+				'def'   => trim( (string) ( $s[ $c . '_def' ] ?? '' ) ),
 				'label' => $s[ $c . '_label' ],
 				'texts' => 'carat' === $c ? array( $s['carat_text'] ) : array_values( array_filter( array_map( 'trim', explode( "\n", (string) $s[ $c . '_texts' ] ) ) ) ),
 				'tip'   => $s[ $c . '_tip' ],
@@ -129,6 +131,8 @@ class WK_Fourcs_Widget extends WK_Widget {
 			echo '<button type="button" role="tab" id="' . esc_attr( $uid . '-' . $c ) . '" aria-controls="' . esc_attr( $uid . '-p' ) . '" aria-selected="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? '' : ' tabindex="-1"' ) . ' data-c="' . esc_attr( $c ) . '">' . esc_html( $d['tab'] ) . '</button>';
 		}
 		echo '</div><div class="cs-panel" id="' . esc_attr( $uid . '-p' ) . '" role="tabpanel" aria-labelledby="' . esc_attr( $uid . '-' . $s['start'] ) . '">';
+		$def = $cfg['c'][ $s['start'] ]['def'] ?? '';
+		echo '<p class="cs-def" data-cs-def' . ( '' === $def ? ' hidden' : '' ) . '>' . esc_html( $def ) . '</p>';
 		echo '<div class="cs-value"><small data-cs-label></small><b data-cs-val></b></div><input type="range" min="0" max="7" step="1" value="3" aria-label="' . esc_attr__( 'Grade', 'wulf-kit' ) . '" data-cs-range><div class="ticks" aria-hidden="true" data-cs-ticks></div>';
 		echo '<p class="cs-text" aria-live="polite" data-cs-text></p><p class="tip">' . WK_Icons::svg( 'bulb' ) . '<span data-cs-tip></span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<div class="cs-next"><a class="btn btn-gold" href="#" data-cs-go><span></span> ' . WK_Icons::svg( 'arr', 'arr' ) . '</a>' . $this->button( $s, 'b2', 'btn btn-ghost' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
