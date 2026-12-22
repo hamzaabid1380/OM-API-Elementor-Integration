@@ -278,6 +278,24 @@ class WK_Setup {
 				'failing'  => ! empty( $st['failing'] ),
 				'paused'   => method_exists( 'OM_API_Client', 'paused' ) && OM_API_Client::paused(),
 			);
+			// Its background refresh: when it last ran and what it did, and when it runs next.
+			$fmt  = static function ( $t ) {
+				return $t ? gmdate( 'Y-m-d H:i:s', (int) $t ) . ' UTC' : null;
+			};
+			$warm = (array) get_option( 'om_warm_status', array() );
+			$state['om']['warm'] = array(
+				'on'      => '1' === (string) get_option( 'om_warm_cache', '1' ),
+				'ran'     => $fmt( $warm['time'] ?? 0 ),
+				'pages'   => (int) ( $warm['pages'] ?? 0 ),
+				'tracked' => (int) ( $warm['tracked'] ?? 0 ),
+				'secs'    => (int) ( $warm['secs'] ?? 0 ),
+				'skipped' => $fmt( $warm['skipped'] ?? 0 ),
+				'next'    => $fmt( wp_next_scheduled( 'om_catalog_warm' ) ),
+			);
+			// Its calls to Overnight Mountings per minute (newest first) and what made them.
+			if ( method_exists( 'OM_API_Client', 'calls' ) ) {
+				$state['om']['calls'] = array_slice( OM_API_Client::calls(), 0, 30, true );
+			}
 			$line  = $request instanceof WP_REST_Request ? sanitize_title( (string) $request->get_param( 'om_line' ) ) : '';
 			$style = $request instanceof WP_REST_Request ? sanitize_text_field( (string) $request->get_param( 'om_style' ) ) : '';
 			if ( '' !== $line && '' !== $style ) {

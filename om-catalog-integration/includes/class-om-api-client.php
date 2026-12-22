@@ -51,6 +51,12 @@ class OM_API_Client {
 	/** When this request stops waiting on OM (microtime; 0 = from its first call). */
 	private static $deadline = 0.0;
 
+	/** Calls to Overnight Mountings per minute, the last hour (see calls()). */
+	const CALLS_OPTION = 'om_api_calls';
+
+	/** This request's calls to Overnight Mountings, written once when it ends (null until the first). */
+	private static $made = null;
+
 	/**
 	 * Forget the cached token and any cached auth failure. Called when the
 	 * credentials are saved, so new credentials take effect immediately.
@@ -192,6 +198,7 @@ class OM_API_Client {
 				),
 			)
 		);
+		self::count_call( 'sign-in', $response );
 
 		if ( is_wp_error( $response ) ) {
 			self::note_no_answer( $response->get_error_message(), $timeout, $started );
@@ -439,6 +446,7 @@ class OM_API_Client {
 				),
 			)
 		);
+		self::count_call( $path, $response );
 
 		if ( is_wp_error( $response ) ) {
 			self::note_no_answer( $response->get_error_message(), $timeout, $started );
@@ -472,6 +480,90 @@ class OM_API_Client {
 		}
 
 		return $body;
+	}
+
+	/** Notes one call to Overnight Mountings (and whether it said "too many requests") for calls(). */
+	private static function count_call( $path, $response ) {
+		if ( null === self::$made ) {
+			self::$made = array( 'n' => 0, 'prices' => 0, 'busy' => 0 );
+			add_action( 'shutdown', array( __CLASS__, 'save_calls' ) );
+		}
+		self::$made['n']++;
+		if ( false !== strpos( (string) $path, 'quotation' ) ) {
+			self::$made['prices']++;
+		}
+		if ( ! is_wp_error( $response ) && 429 === (int) wp_remote_retrieve_response_code( $response ) ) {
+			self::$made['busy']++;
+		}
+	}
+
+	/** Adds this request's calls to the minute it ends in (one write per request that made calls). */
+	public static function save_calls() {
+		if ( empty( self::$made['n'] ) ) {
+			return;
+		}
+		$minute = (int) ( floor( time() / 60 ) * 60 );
+		$all    = get_option( self::CALLS_OPTION, array() );
+		$all    = is_array( $all ) ? $all : array();
+		foreach ( array_keys( $all ) as $m ) {
+			if ( (int) $m <= $minute - HOUR_IN_SECONDS ) {
+				unset( $all[ $m ] );
+			}
+		}
+		$row = isset( $all[ $minute ] ) && is_array( $all[ $minute ] ) ? $all[ $minute ] : array();
+		foreach ( self::$made as $k => $v ) {
+			$row[ $k ] = (int) ( $row[ $k ] ?? 0 ) + (int) $v;
+		}
+		$by           = 'by ' . self::caller();
+		$row[ $by ]   = (int) ( $row[ $by ] ?? 0 ) + (int) self::$made['n'];
+		$all[ $minute ] = $row;
+		self::$made   = array( 'n' => 0, 'prices' => 0, 'busy' => 0 );
+		update_option( self::CALLS_OPTION, $all, false );
+	}
+
+	/**
+	 * What made this request: a background job, the admin, AJAX, the REST API, a crawler (by the
+	 * name in its user agent; nothing else of it is kept) or a page view.
+	 */
+	private static function caller() {
+		if ( wp_doing_cron() ) {
+			return 'cron';
+		}
+		if ( wp_doing_ajax() ) {
+			return 'ajax';
+		}
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			return 'rest';
+		}
+		if ( is_admin() ) {
+			return 'admin';
+		}
+		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only matched.
+		if ( '' === $ua ) {
+			return 'crawler (no name)';
+		}
+		if ( preg_match( '/([a-z0-9._-]*(?:bot|crawler|spider|slurp|scraper|fetcher))\b/', $ua, $m ) || preg_match( '/\b(curl|wget|python|go-http-client|java|okhttp|headlesschrome|httpclient|scrapy|node-fetch|axios|lighthouse)\b/', $ua, $m ) ) {
+			return 'crawler ' . substr( $m[1], 0, 30 );
+		}
+		return 'page view';
+	}
+
+	/**
+	 * Calls made to Overnight Mountings per minute, the last hour, newest first: "n" calls, of them
+	 * "prices" price quotes and "busy" answered "too many requests", and "by …" what made them.
+	 * Approximate: requests that end at the same moment can each miss the other's count.
+	 */
+	public static function calls() {
+		$all = get_option( self::CALLS_OPTION, array() );
+		$all = is_array( $all ) ? $all : array();
+		krsort( $all );
+		$out = array();
+		foreach ( $all as $m => $row ) {
+			if ( (int) $m > time() - HOUR_IN_SECONDS && is_array( $row ) ) {
+				$out[ gmdate( 'H:i', (int) $m ) . ' UTC' ] = $row;
+			}
+		}
+		return $out;
 	}
 
 	/** Product line codes + names, e.g. engagement-rings, wedding-bands. */

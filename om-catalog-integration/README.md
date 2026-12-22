@@ -240,6 +240,12 @@ of page caches (LiteSpeed's, and any that honor `DONOTCACHEPAGE` or no-cache
 headers), so the next visit builds it afresh. Before, LiteSpeed kept the error
 page for an hour.
 
+**1.51.4, a count of calls:** the plugin keeps, for the last hour, how many calls it made to
+Overnight Mountings each minute, how many were price quotes and how many were answered "too many
+requests", and what made them: page views, crawlers (by the name in their user agent; nothing else
+of it is kept), background jobs, AJAX, the REST API or the admin. One small write per request that
+called Overnight Mountings. For developers: `OM_API_Client::calls()`.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
