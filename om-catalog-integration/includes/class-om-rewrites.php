@@ -164,8 +164,10 @@ class OM_Rewrites {
 	/**
 	 * WordPress finds no post for these URLs and would send an HTTP 404 for
 	 * every product page. Claim the request: 200 when the product exists,
-	 * a real 404 status when it doesn't (the template still renders a
-	 * friendly message either way).
+	 * a real 404 status when it doesn't, and 503 ("try again shortly", never
+	 * cached) when Overnight Mountings couldn't answer, so a busy minute at OM
+	 * doesn't tell search engines the design is gone. The template still
+	 * renders a friendly message either way.
 	 */
 	public function handle_status( $preempt, $wp_query ) {
 		if ( ! $this->is_product_request() ) {
@@ -176,6 +178,10 @@ class OM_Rewrites {
 
 		if ( $this->current_product && ! is_wp_error( $this->current_product ) ) {
 			status_header( 200 );
+		} elseif ( om_is_outage( $this->current_product ) ) {
+			status_header( 503 );
+			header( 'Retry-After: 120' );
+			om_no_page_cache( 'OM catalog unavailable: product page' );
 		} else {
 			status_header( 404 );
 		}
@@ -212,7 +218,11 @@ class OM_Rewrites {
 	/** "Title – Site", with the separator of the site's other titles. Unescaped. */
 	private function full_title() {
 		$seo   = $this->seo();
-		$title = $seo ? $seo['title'] : __( 'Product not found', 'om-catalog' );
+		if ( $seo ) {
+			$title = $seo['title'];
+		} else {
+			$title = om_is_outage( $this->current_product ) ? __( 'Temporarily unavailable', 'om-catalog' ) : __( 'Product not found', 'om-catalog' );
+		}
 		$sep   = OM_SEO::rank_math() ? OM_SEO::rank_math_separator() : (string) apply_filters( 'document_title_separator', '-' );
 		return $title . ' ' . $sep . ' ' . wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
 	}

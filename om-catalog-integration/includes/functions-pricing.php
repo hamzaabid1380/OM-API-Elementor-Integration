@@ -93,6 +93,40 @@ function om_image_url( $image ) {
 }
 
 /**
+ * True when $error means Overnight Mountings couldn't answer just now (busy, down, a pause after
+ * "too many requests", this request out of time, sign-in failing), as opposed to a real "no such
+ * design" (none found, or OM's own 400, 404 or 410).
+ *
+ * @param mixed $error
+ * @return bool
+ */
+function om_is_outage( $error ) {
+	if ( ! is_wp_error( $error ) || 'om_not_found' === $error->get_error_code() ) {
+		return false;
+	}
+	$data = $error->get_error_data();
+	$code = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
+	return ! in_array( $code, array( 400, 404, 410 ), true );
+}
+
+/**
+ * Keeps the page being built out of page caches (LiteSpeed's, and any that honor DONOTCACHEPAGE
+ * or no-cache headers), so a page made while the catalog couldn't answer isn't kept and shown
+ * again for an hour: the next visit builds it afresh.
+ *
+ * @param string $why Shown in LiteSpeed's debug log.
+ */
+function om_no_page_cache( $why = 'OM catalog unavailable' ) {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	do_action( 'litespeed_control_set_nocache', $why );
+	if ( ! headers_sent() ) {
+		nocache_headers();
+	}
+}
+
+/**
  * What a visitor sees when the catalog can't load. Admins get the real
  * reason (missing credentials, an API error message) so they can fix it;
  * visitors get a calm, generic message instead of setup details.

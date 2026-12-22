@@ -228,6 +228,18 @@ data again only when the way it is tidied changes, so updating to 1.51.2 keeps i
 plugin header now says "Update URI: false", so WordPress never offers to replace it with
 a plugin of the same name from wordpress.org.
 
+**1.51.3, a busy catalog isn't "not found":** when Overnight Mountings can't
+answer (it is busy and says "too many requests", is down, or the plugin is
+waiting out a pause after that), a product page with no saved copy now answers
+503 "try again shortly" with Retry-After: 120, titled *Temporarily unavailable*,
+instead of 404 *Product not found*. Search engines then keep the page and come
+back, instead of dropping the design. A design that really is gone still
+answers 404. Any page built while a catalog call failed with nothing saved to
+show instead (a product page, a catalog list, the diamond search) is kept out
+of page caches (LiteSpeed's, and any that honor `DONOTCACHEPAGE` or no-cache
+headers), so the next visit builds it afresh. Before, LiteSpeed kept the error
+page for an hour.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

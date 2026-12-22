@@ -352,6 +352,10 @@ class OM_API_Client {
 				}
 			}
 		}
+		// Nothing to show in its place: the page built now lacks catalog data, so no page cache keeps it.
+		if ( om_is_outage( $result ) ) {
+			om_no_page_cache( 'OM catalog unavailable: ' . $result->get_error_code() );
+		}
 		return $result;
 	}
 
