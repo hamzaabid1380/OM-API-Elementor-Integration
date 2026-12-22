@@ -986,8 +986,9 @@ body.wk-has-actbar { padding-bottom: 76px; }
 .wk.wk .faq-a { padding: 0 6px 24px; max-width: 70ch; font-size: 16px; line-height: 1.7; color: var(--sub); }
 .wk.wk .faq-a > * + * { margin-top: 12px; }
 .wk.wk .faq-a a { color: var(--gold-ink); text-decoration: underline; text-underline-offset: 3px; }
-/* A question opened from a link (#its-link-name) stops clear of the sticky header. */
-.wk.wk .faq-list details[id] { scroll-margin-top: calc(var(--hd) + 16px); }
+/* A question opened from a link (#its-link-name) stops clear of the sticky header (its height is
+   measured by the script, since logos and the top strip change it). */
+.wk.wk .faq-list details[id] { scroll-margin-top: var(--wk-q-top, calc(var(--hd) + 16px)); }
 .wk.wk .faq-a ul { list-style: disc; padding-left: 1.2em; }
 .wk.wk .dark .faq-list details { border-color: var(--line-night); }
 .wk.wk .dark .faq-list summary { color: #fff; }

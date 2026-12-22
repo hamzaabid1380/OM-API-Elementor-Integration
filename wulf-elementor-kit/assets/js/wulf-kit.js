@@ -1055,20 +1055,33 @@
 		if (qt) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { pickTopic(qt, true); }); else pickTopic(qt, true); }
 	} catch (e) {}
 
-	/* A link to a question (#its-link-name) opens it: on arrival, on a click on this page, or on a hash change. */
-	function openQuestion(hash) {
+	/* A link to a question (#its-link-name) opens it: on arrival, on a click on this page, or on a hash change.
+	   It stops just below the sticky header, whatever that header's height is on this site and screen. */
+	function questionTop() {
+		var hd = document.querySelector('.wk .hd');
+		document.documentElement.style.setProperty('--wk-q-top', Math.round((hd ? hd.getBoundingClientRect().height : 0) + 16) + 'px');
+	}
+	function openQuestion(hash, arrived) {
 		if (!hash || hash.length < 2) return;
 		var el = null;
 		try { el = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
 		var d = el && el.closest ? el.closest('details') : null;
-		if (d) d.open = true;
+		if (!d) return;
+		questionTop();
+		d.open = true;
+		if (arrived) d.scrollIntoView({ block: 'start' });
 	}
 	document.addEventListener('click', function (e) {
 		var a = e.target.closest && e.target.closest('a[href*="#"]');
 		if (a && a.hash && a.host === location.host && a.pathname === location.pathname) openQuestion(a.hash);
 	});
 	window.addEventListener('hashchange', function () { openQuestion(location.hash); });
-	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { openQuestion(location.hash); }); else openQuestion(location.hash);
+	var onArrive = function () { questionTop(); openQuestion(location.hash, true); };
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onArrive); else onArrive();
+	// Once the page has fully loaded (photos can shift it), line it up again, unless the visitor has moved on.
+	var movedOn = false;
+	['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { movedOn = true; }, { once: true, passive: true }); });
+	window.addEventListener('load', function () { if (!movedOn && location.hash.length > 1) openQuestion(location.hash, true); });
 
 	/* ================= Widgets ================= */
 	var INIT = {};
