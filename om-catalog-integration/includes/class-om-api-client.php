@@ -901,10 +901,13 @@ class OM_API_Client {
 	}
 
 	/**
-	 * A visitor's choice put in a form OM prices. Platinum, palladium and silver are both a metal and
-	 * the only color of that metal, and OM rejects any other pairing ("Platinum color requires
-	 * Platinum metal"). Picked as a color, such a metal brings its metal along; a metal picked
-	 * instead, or another color picked on such a piece, leaves the other option for OM to choose.
+	 * A visitor's choice put in a form OM prices, as OM answers:
+	 * - the colors Platinum, Palladium and Silver need that metal ("Platinum color requires Platinum
+	 *   metal", "Silver color is only available with Silver metal"): picked as a color, the metal
+	 *   follows; another metal picked leaves the color for OM to choose;
+	 * - the metals Platinum and Palladium come only in their own color (OM prices any other color
+	 *   as that one): another color picked on them leaves the metal for OM to choose, its usual gold;
+	 * - Silver comes in White, Yellow and Rose too, at their own prices: those go to OM as they are.
 	 * $keep is the option the visitor just changed ('metal' or 'color'), or '' when not known.
 	 */
 	public static function valid_choice( $args, $keep = '' ) {
@@ -913,13 +916,14 @@ class OM_API_Client {
 		if ( '' === $metal || '' === $color || 0 === strcasecmp( $metal, $color ) ) {
 			return $args;
 		}
-		$own = array( 'platinum', 'palladium', 'silver' );
-		if ( in_array( strtolower( $color ), $own, true ) ) {
+		if ( in_array( strtolower( $color ), array( 'platinum', 'palladium', 'silver' ), true ) ) {
 			if ( 'color' === $keep ) {
+				// Silver picked as the color: Silver metal, still in Silver (OM's own pick for Silver metal is White).
 				$args['metal'] = $color;
+			} else {
+				unset( $args['color'] );
 			}
-			unset( $args['color'] );
-		} elseif ( in_array( strtolower( $metal ), $own, true ) ) {
+		} elseif ( in_array( strtolower( $metal ), array( 'platinum', 'palladium' ), true ) ) {
 			if ( 'color' === $keep ) {
 				unset( $args['metal'] );
 			} else {

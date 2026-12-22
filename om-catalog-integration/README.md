@@ -299,6 +299,15 @@ picks a gold), and a pair that still isn't made (10 KT Rose) is priced as the ne
 review, its picture and the request sent to the store name the pair priced, and show "Platinum"
 once rather than "Platinum Platinum".
 
+**1.51.11, metal and color as Overnight Mountings answers:** 1.51.7 took platinum, palladium and
+silver to come only in their own color. Asked directly, Overnight Mountings prices silver in White,
+Yellow and Rose too, each at its own price, so a visitor on Silver who picked White was moved to
+14 KT White at about five times the price. Now only its actual rules apply: the colors Platinum,
+Palladium and Silver need that metal (picking the color brings the metal and keeps the color),
+and platinum and palladium come only in their own color (another color picked on them moves to
+the setting's usual gold). Silver keeps the color picked. In the ring builder, the Metal and Color
+buttons follow the same rules, and an old link with Silver and Palladium color is priced in Silver.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

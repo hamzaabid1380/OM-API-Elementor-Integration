@@ -1037,20 +1037,37 @@ class OM_Ring_Builder {
 		$metal  = in_array( $state['metal'], $metals, true ) ? $state['metal'] : (string) ( $setting['default_metal'] ?? '' );
 		$color  = in_array( $state['color'], $colors, true ) ? $state['color'] : (string) ( $setting['default_color'] ?? '' );
 
+		// The colors Platinum, Palladium and Silver need that metal (see OM_API_Client::valid_choice()).
+		$own  = static function ( $value ) {
+			return in_array( strtolower( trim( (string) $value ) ), array( 'platinum', 'palladium', 'silver' ), true );
+		};
+		$same = static function ( $value, $list ) {
+			foreach ( $list as $item ) {
+				if ( 0 === strcasecmp( $item, $value ) ) {
+					return $item;
+				}
+			}
+			return '';
+		};
+
 		// An old link can carry a metal and color OM doesn't make together (14 KT with Silver color):
 		// price the nearest pair it makes, and show that pair everywhere below.
 		$setting_price = null;
 		$price_note    = '';
 		$not_made      = null;
 		$choice        = OM_API_Client::valid_choice( array( 'metal' => $metal, 'color' => $color ) );
+		if ( ! isset( $choice['color'] ) && '' !== $same( $metal, $colors ) ) {
+			// The color had to go (Palladium with Silver metal): the metal's own color, when offered.
+			$choice['color'] = $same( $metal, $colors );
+		}
 		if ( om_markup_is_configured() ) {
 			$quote = OM_API_Client::get_quotation(
 				$state['line'],
 				array_filter(
 					array(
 						'styleNumber' => $state['style'],
-						'metal'       => $metal,
-						'color'       => $color,
+						'metal'       => (string) ( $choice['metal'] ?? '' ),
+						'color'       => (string) ( $choice['color'] ?? '' ),
 						'level'       => $level,
 						'quality'     => 'Semi-Mount' === $level ? (string) ( $setting['default_quality'] ?? '' ) : '',
 					)
@@ -1064,11 +1081,14 @@ class OM_Ring_Builder {
 					'color' => (string) ( $quote['color'] ?? ( $choice['color'] ?? '' ) ),
 				);
 				if ( ! empty( $quote['om_asked'] ) ) {
-					$not_made   = array( 'metal' => $metal, 'color' => $color );
+					$not_made   = array(
+						'metal' => (string) ( $quote['om_asked']['metal'] ?? '' ),
+						'color' => (string) ( $quote['om_asked']['color'] ?? '' ),
+					);
 					$price_note = sprintf(
 						/* translators: 1: the metal and color picked, e.g. "10 KT Rose"; 2: the ones priced instead, e.g. "10 KT White". */
 						__( 'Not made in %1$s. Price shown for %2$s.', 'om-catalog' ),
-						OM_Ajax::choice_label( $metal, $color ),
+						OM_Ajax::choice_label( $not_made['metal'], $not_made['color'] ),
 						OM_Ajax::choice_label( $choice['metal'], $choice['color'] )
 					);
 				}
@@ -1158,20 +1178,11 @@ class OM_Ring_Builder {
 				'subject'       => trim( (string) $atts['request_subject'] ),
 			);
 
-		// Each pill keeps the other choice when OM makes the pair. Platinum, palladium and silver
-		// come only in their own color, so picking one as the metal picks it as the color too (and
-		// as a color, picks it as the metal); leaving one picks a gold for the other.
-		$own   = static function ( $value ) {
-			return in_array( strtolower( trim( (string) $value ) ), array( 'platinum', 'palladium', 'silver' ), true );
-		};
-		$same  = static function ( $value, $list ) {
-			foreach ( $list as $item ) {
-				if ( 0 === strcasecmp( $item, $value ) ) {
-					return $item;
-				}
-			}
-			return '';
-		};
+		// Each pill keeps the other choice, except where OM's rules say otherwise (see
+		// OM_API_Client::valid_choice()): the metals Platinum, Palladium and Silver come with their
+		// own color, those colors need that metal, leaving one of those colors picks the setting's
+		// usual color, and another color picked on platinum or palladium picks its usual gold. Any
+		// other pair goes to OM, which prices the nearest one it makes, with a note.
 		$plain = static function ( $list, $default ) use ( $own ) {
 			if ( '' !== $default && ! $own( $default ) && in_array( $default, $list, true ) ) {
 				return $default;
@@ -1185,15 +1196,21 @@ class OM_Ring_Builder {
 		};
 		$pair = static function ( $key, $value ) use ( $own, $same, $plain, $metals, $colors, $metal, $color, $setting, $not_made ) {
 			$is_metal = 'metal' === $key;
-			$other    = $is_metal ? $color : $metal;
-			$list     = $is_metal ? $colors : $metals;
-			if ( $own( $value ) ) {
-				$match = $same( $value, $list );
-				$other = '' !== $match ? $match : ( $is_metal ? '' : $other );
-			} elseif ( $own( $other ) ) {
-				$other = $plain( $list, (string) ( $setting[ $is_metal ? 'default_color' : 'default_metal' ] ?? '' ) );
+			if ( $is_metal ) {
+				$to = array( 'metal' => $value, 'color' => $color );
+				if ( $own( $value ) && '' !== $same( $value, $colors ) ) {
+					$to['color'] = $same( $value, $colors );
+				} elseif ( $own( $color ) && 0 !== strcasecmp( $color, $value ) ) {
+					$to['color'] = $plain( $colors, (string) ( $setting['default_color'] ?? '' ) );
+				}
+			} else {
+				$to = array( 'metal' => $metal, 'color' => $value );
+				if ( $own( $value ) && '' !== $same( $value, $metals ) ) {
+					$to['metal'] = $same( $value, $metals );
+				} elseif ( ! $own( $value ) && in_array( strtolower( $metal ), array( 'platinum', 'palladium' ), true ) ) {
+					$to['metal'] = $plain( $metals, (string) ( $setting['default_metal'] ?? '' ) );
+				}
 			}
-			$to = $is_metal ? array( 'metal' => $value, 'color' => $other ) : array( 'metal' => $other, 'color' => $value );
 			// The pair OM just said it doesn't make (10 KT Rose): that pill leaves the other choice to
 			// the setting's default (14 KT Rose) rather than land on the same note again.
 			if ( $not_made && 0 === strcasecmp( $to['metal'], $not_made['metal'] ) && 0 === strcasecmp( $to['color'], $not_made['color'] ) ) {
