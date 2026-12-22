@@ -21,12 +21,65 @@ class OM_Settings {
 		add_action( 'admin_notices', array( $this, 'maybe_show_api_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 
+		add_action( 'rest_api_init', array( $this, 'register_connection_route' ) );
+
 		// New credentials take effect immediately: drop the cached token and
 		// any remembered login failure.
 		foreach ( array( 'om_client_id', 'om_client_secret' ) as $option ) {
 			add_action( 'add_option_' . $option, array( 'OM_API_Client', 'clear_auth_cache' ) );
 			add_action( 'update_option_' . $option, array( 'OM_API_Client', 'clear_auth_cache' ) );
 		}
+	}
+
+	/**
+	 * GET /wp-json/om-catalog/v1/connection (admins only, read only): the connection to Overnight
+	 * Mountings as the Settings page shows it, its calls per minute the last hour (what made them)
+	 * and the background refresh. Nothing secret: no login, no token.
+	 */
+	public function register_connection_route() {
+		register_rest_route(
+			'om-catalog/v1',
+			'/connection',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'connection_report' ),
+				'permission_callback' => static function () {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
+	}
+
+	public static function connection_report() {
+		$utc  = static function ( $t ) {
+			return $t ? gmdate( 'Y-m-d H:i:s', (int) $t ) . ' UTC' : null;
+		};
+		$st   = OM_API_Client::status();
+		$warm = (array) get_option( OM_Warmer::STATUS, array() );
+		return rest_ensure_response(
+			array(
+				'version' => OM_CATALOG_VERSION,
+				'now'     => $utc( time() ),
+				'last_ok' => $utc( $st['ok_at'] ?? 0 ),
+				'problem' => array(
+					'at'      => $utc( $st['err_at'] ?? 0 ),
+					'message' => (string) ( $st['err_msg'] ?? '' ),
+					'on'      => (string) ( $st['err_on'] ?? '' ),
+					'code'    => (int) ( $st['err_code'] ?? 0 ),
+				),
+				'failing' => ! empty( $st['failing'] ),
+				'paused'  => OM_API_Client::paused(),
+				'calls'   => OM_API_Client::calls(),
+				'refresh' => array(
+					'on'      => OM_Warmer::enabled(),
+					'ran'     => $utc( $warm['time'] ?? 0 ),
+					'pages'   => (int) ( $warm['pages'] ?? 0 ),
+					'tracked' => (int) ( $warm['tracked'] ?? 0 ),
+					'skipped' => $utc( $warm['skipped'] ?? 0 ),
+					'next'    => $utc( wp_next_scheduled( OM_Warmer::HOOK ) ),
+				),
+			)
+		);
 	}
 
 	public function add_settings_page() {

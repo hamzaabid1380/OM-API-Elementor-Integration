@@ -252,6 +252,11 @@ caches. A page that is whole but lacks something Overnight Mountings didn't send
 price, a row of similar designs) is kept for 5 minutes (LiteSpeed), so it is tried again soon
 without every visit asking Overnight Mountings again.
 
+**1.51.6, a connection report:** `GET /wp-json/om-catalog/v1/connection` (admins only, read
+only) gives the connection to Overnight Mountings as the Settings page shows it (last good call,
+last problem, whether calls are paused), the calls per minute of the last hour and what made them,
+and the background refresh's last and next run. It holds no login or token.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
