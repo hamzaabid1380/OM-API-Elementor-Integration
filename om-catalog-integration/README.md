@@ -290,6 +290,15 @@ could still read as Overnight Mountings' pricing being down. Now only failures w
 through since count toward that; while other prices still go through, each broken piece just
 waits on its own.
 
+**1.51.10, ring builder metal and color:** the review step's Metal and Color buttons changed one
+and kept the other, so going from Silver to 14 KT asked for 14 KT in Silver color, which
+Overnight Mountings doesn't make, and the setting's price and the total went blank (live saw this
+from real visitors). Now platinum, palladium and silver pick their own color (and leaving them
+picks a gold), and a pair that still isn't made (10 KT Rose) is priced as the nearest one, with
+"Not made in 10 KT Rose. Price shown for 10 KT White." under the price, as on product pages. The
+review, its picture and the request sent to the store name the pair priced, and show "Platinum"
+once rather than "Platinum Platinum".
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

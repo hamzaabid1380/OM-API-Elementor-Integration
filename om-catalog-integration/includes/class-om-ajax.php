@@ -244,7 +244,7 @@ class OM_Ajax {
 	}
 
 	/** "14 KT Rose", kept on one line; a metal that is its own color, like platinum, once ("Platinum"). */
-	private static function choice_label( $metal, $color ) {
+	public static function choice_label( $metal, $color ) {
 		$metal = trim( (string) $metal );
 		$color = trim( (string) $color );
 		if ( '' === $color || 0 === strcasecmp( $metal, $color ) ) {

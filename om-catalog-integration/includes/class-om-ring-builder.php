@@ -225,6 +225,20 @@ class OM_Ring_Builder {
 		);
 	}
 
+	/**
+	 * "14 KT White", or "Platinum" once when the color is the metal itself. Takes the metal and the
+	 * color, or one array of both.
+	 */
+	private static function metal_label( $metal, $color = '' ) {
+		if ( is_array( $metal ) ) {
+			$color = (string) ( $metal['color'] ?? '' );
+			$metal = (string) ( $metal['metal'] ?? '' );
+		}
+		$metal = trim( (string) $metal );
+		$color = trim( (string) $color );
+		return ( '' === $color || 0 === strcasecmp( $metal, $color ) ) ? $metal : trim( $metal . ' ' . $color );
+	}
+
 	/** The centre-stone shape a setting is designed for, if it says. */
 	private static function setting_shape( $product ) {
 		foreach ( array( 'shape', 'center_shape', 'center_stone_shape' ) as $key ) {
@@ -905,7 +919,7 @@ class OM_Ring_Builder {
 			);
 		};
 
-		$setting_meta = $setting ? implode( ' · ', array_filter( array( trim( $state['metal'] . ' ' . $state['color'] ), null !== $setting_price ? sprintf( /* translators: %s: price. */ __( 'from %s', 'om-catalog' ), om_format_price_short( $setting_price ) ) : '' ), 'strlen' ) ) : '';
+		$setting_meta = $setting ? implode( ' · ', array_filter( array( self::metal_label( OM_API_Client::valid_choice( array( 'metal' => $state['metal'], 'color' => $state['color'] ) ) ), null !== $setting_price ? sprintf( /* translators: %s: price. */ __( 'from %s', 'om-catalog' ), om_format_price_short( $setting_price ) ) : '' ), 'strlen' ) ) : '';
 		$diamond_meta = $diamond ? implode( ' · ', array_filter( array( ! empty( $diamond['is_lab'] ) ? __( 'Lab-grown', 'om-catalog' ) : __( 'Natural', 'om-catalog' ), null !== $diamond_price ? om_format_price_short( $diamond_price ) : '' ), 'strlen' ) ) : '';
 
 		$chips = array(
@@ -1023,7 +1037,12 @@ class OM_Ring_Builder {
 		$metal  = in_array( $state['metal'], $metals, true ) ? $state['metal'] : (string) ( $setting['default_metal'] ?? '' );
 		$color  = in_array( $state['color'], $colors, true ) ? $state['color'] : (string) ( $setting['default_color'] ?? '' );
 
+		// An old link can carry a metal and color OM doesn't make together (14 KT with Silver color):
+		// price the nearest pair it makes, and show that pair everywhere below.
 		$setting_price = null;
+		$price_note    = '';
+		$not_made      = null;
+		$choice        = OM_API_Client::valid_choice( array( 'metal' => $metal, 'color' => $color ) );
 		if ( om_markup_is_configured() ) {
 			$quote = OM_API_Client::get_quotation(
 				$state['line'],
@@ -1035,12 +1054,28 @@ class OM_Ring_Builder {
 						'level'       => $level,
 						'quality'     => 'Semi-Mount' === $level ? (string) ( $setting['default_quality'] ?? '' ) : '',
 					)
-				)
+				),
+				''
 			);
 			if ( ! is_wp_error( $quote ) && isset( $quote['price'] ) ) {
 				$setting_price = om_apply_markup( floatval( $quote['price'] ) );
+				$choice        = array(
+					'metal' => (string) ( $quote['metal'] ?? ( $choice['metal'] ?? '' ) ),
+					'color' => (string) ( $quote['color'] ?? ( $choice['color'] ?? '' ) ),
+				);
+				if ( ! empty( $quote['om_asked'] ) ) {
+					$not_made   = array( 'metal' => $metal, 'color' => $color );
+					$price_note = sprintf(
+						/* translators: 1: the metal and color picked, e.g. "10 KT Rose"; 2: the ones priced instead, e.g. "10 KT White". */
+						__( 'Not made in %1$s. Price shown for %2$s.', 'om-catalog' ),
+						OM_Ajax::choice_label( $metal, $color ),
+						OM_Ajax::choice_label( $choice['metal'], $choice['color'] )
+					);
+				}
 			}
 		}
+		$metal = (string) ( $choice['metal'] ?? '' );
+		$color = (string) ( $choice['color'] ?? '' );
 		$later         = ! $diamond;
 		$diamond       = $later ? array() : $diamond;
 		$diamond_price = isset( $diamond['price'] ) ? om_diamond_retail( $diamond['price'] ) : null;
@@ -1058,7 +1093,7 @@ class OM_Ring_Builder {
 				__( 'Setting: %1$s (style %2$s, %3$s). Diamond: not chosen yet — to choose with the shop, or the customer’s own stone.', 'om-catalog' ),
 				(string) ( $setting['title'] ?? '' ),
 				$state['style'],
-				trim( $metal . ' ' . $color )
+				self::metal_label( $metal, $color )
 			);
 			/* translators: %s: setting. */
 			$title = sprintf( __( '%s (setting — diamond to choose)', 'om-catalog' ), (string) ( $setting['title'] ?? '' ) );
@@ -1068,7 +1103,7 @@ class OM_Ring_Builder {
 				__( 'Setting: %1$s (style %2$s, %3$s). Diamond: %4$s (lot %5$s).', 'om-catalog' ),
 				(string) ( $setting['title'] ?? '' ),
 				$state['style'],
-				trim( $metal . ' ' . $color ),
+				self::metal_label( $metal, $color ),
 				OM_Diamonds::describe( $diamond ),
 				(string) ( $diamond['lot_number'] ?? '' )
 			);
@@ -1123,13 +1158,56 @@ class OM_Ring_Builder {
 				'subject'       => trim( (string) $atts['request_subject'] ),
 			);
 
-		$pill_links = static function ( $values, $current, $key, $link ) {
+		// Each pill keeps the other choice when OM makes the pair. Platinum, palladium and silver
+		// come only in their own color, so picking one as the metal picks it as the color too (and
+		// as a color, picks it as the metal); leaving one picks a gold for the other.
+		$own   = static function ( $value ) {
+			return in_array( strtolower( trim( (string) $value ) ), array( 'platinum', 'palladium', 'silver' ), true );
+		};
+		$same  = static function ( $value, $list ) {
+			foreach ( $list as $item ) {
+				if ( 0 === strcasecmp( $item, $value ) ) {
+					return $item;
+				}
+			}
+			return '';
+		};
+		$plain = static function ( $list, $default ) use ( $own ) {
+			if ( '' !== $default && ! $own( $default ) && in_array( $default, $list, true ) ) {
+				return $default;
+			}
+			foreach ( $list as $item ) {
+				if ( ! $own( $item ) ) {
+					return $item;
+				}
+			}
+			return '';
+		};
+		$pair = static function ( $key, $value ) use ( $own, $same, $plain, $metals, $colors, $metal, $color, $setting, $not_made ) {
+			$is_metal = 'metal' === $key;
+			$other    = $is_metal ? $color : $metal;
+			$list     = $is_metal ? $colors : $metals;
+			if ( $own( $value ) ) {
+				$match = $same( $value, $list );
+				$other = '' !== $match ? $match : ( $is_metal ? '' : $other );
+			} elseif ( $own( $other ) ) {
+				$other = $plain( $list, (string) ( $setting[ $is_metal ? 'default_color' : 'default_metal' ] ?? '' ) );
+			}
+			$to = $is_metal ? array( 'metal' => $value, 'color' => $other ) : array( 'metal' => $other, 'color' => $value );
+			// The pair OM just said it doesn't make (10 KT Rose): that pill leaves the other choice to
+			// the setting's default (14 KT Rose) rather than land on the same note again.
+			if ( $not_made && 0 === strcasecmp( $to['metal'], $not_made['metal'] ) && 0 === strcasecmp( $to['color'], $not_made['color'] ) ) {
+				$to[ $is_metal ? 'color' : 'metal' ] = '';
+			}
+			return $to;
+		};
+		$pill_links = static function ( $values, $current, $key, $link ) use ( $pair ) {
 			$out = '';
 			foreach ( $values as $value ) {
 				$out .= sprintf(
 					'<a class="om-rb-pill%s" href="%s"%s>%s</a>',
 					$value === $current ? ' is-active' : '',
-					esc_url( $link( array( $key => $value, 'step' => 'review' ) ) ),
+					esc_url( $link( array_merge( $pair( $key, $value ), array( 'step' => 'review' ) ) ) ),
 					$value === $current ? ' aria-current="true"' : '',
 					esc_html( $value )
 				);
@@ -1146,7 +1224,7 @@ class OM_Ring_Builder {
 								<span class="om-rb-hero-stone" aria-hidden="true"><?php echo OM_Diamonds::shape_icon( $later ? (string) self::setting_shape( $setting ) : (string) ( $diamond['shape'] ?? 'Round' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></span>
 								<span class="om-rb-hero-text">
 									<span class="om-rb-hero-line"><?php echo esc_html( $later ? __( 'Center stone: to choose with us', 'om-catalog' ) : OM_Diamonds::describe( $diamond ) ); ?></span>
-									<span class="om-rb-hero-meta"><?php echo esc_html( implode( ' · ', array_filter( array( trim( $metal . ' ' . $color ), $later ? '' : ( ! empty( $diamond['is_lab'] ) ? __( 'Lab-grown', 'om-catalog' ) : __( 'Natural', 'om-catalog' ) ) ), 'strlen' ) ) ); ?></span>
+									<span class="om-rb-hero-meta"><?php echo esc_html( implode( ' · ', array_filter( array( self::metal_label( $metal, $color ), $later ? '' : ( ! empty( $diamond['is_lab'] ) ? __( 'Lab-grown', 'om-catalog' ) : __( 'Natural', 'om-catalog' ) ) ), 'strlen' ) ) ); ?></span>
 								</span>
 							</p>
 						<?php endif; ?>
@@ -1158,12 +1236,15 @@ class OM_Ring_Builder {
 						<div class="om-review-info">
 							<p class="om-review-kicker"><?php esc_html_e( 'Setting', 'om-catalog' ); ?></p>
 							<p class="om-review-title"><a href="<?php echo esc_url( $setting_url ); ?>"><?php echo esc_html( $setting['title'] ?? $state['style'] ); ?></a></p>
-							<p class="om-review-meta"><?php echo esc_html( implode( ' · ', array_filter( array( 'Style ' . $state['style'], trim( $metal . ' ' . $color ) ) ) ) ); ?></p>
+							<p class="om-review-meta"><?php echo esc_html( implode( ' · ', array_filter( array( 'Style ' . $state['style'], self::metal_label( $metal, $color ) ) ) ) ); ?></p>
 							<?php if ( '' !== $head_text ) : ?>
 								<p class="om-review-meta om-rb-head-note"><?php echo esc_html( $head_text ); ?></p>
 							<?php endif; ?>
 							<?php if ( null !== $setting_price ) : ?>
 								<p class="om-review-price"><?php echo esc_html( om_format_price( $setting_price ) ); ?></p>
+							<?php endif; ?>
+							<?php if ( '' !== $price_note ) : ?>
+								<p class="om-review-meta om-rb-price-note"><?php echo esc_html( $price_note ); ?></p>
 							<?php endif; ?>
 							<a class="om-review-change" href="<?php echo esc_url( $link( array( 'step' => 'setting' ) ) ); ?>"><?php esc_html_e( 'Change setting', 'om-catalog' ); ?></a>
 						</div>
