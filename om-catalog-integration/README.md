@@ -284,6 +284,12 @@ before, and other pieces keep theirs), and all price lookups wait only when thre
 pieces fail within two minutes, which is also when the "calls are failing" notice appears. The
 connection report lists those pieces under `pieces_waiting`.
 
+**1.51.9, broken pieces aren't an outage:** several lab-grown rings fail the same way on the live
+site (L0368R-EM-2.75, L0230R-EM-3), so three of them opened within two minutes, say by a crawler,
+could still read as Overnight Mountings' pricing being down. Now only failures with no price going
+through since count toward that; while other prices still go through, each broken piece just
+waits on its own.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

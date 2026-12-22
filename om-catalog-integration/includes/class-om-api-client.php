@@ -56,9 +56,14 @@ class OM_API_Client {
 	const PIECE_PAUSE_SECONDS = 600;
 	/** Pieces whose pricing failed lately (line|style => at, until, code, message). */
 	const PRICE_FAILS_OPTION = 'om_api_price_fails';
-	/** This many different pieces failing within PRICE_OUTAGE_WINDOW seconds means OM's pricing is down. */
+	/**
+	 * This many different pieces failing within PRICE_OUTAGE_WINDOW seconds, with no price going
+	 * through in between, means OM's pricing is down.
+	 */
 	const PRICE_OUTAGE_PIECES = 3;
 	const PRICE_OUTAGE_WINDOW = 120;
+	/** When a price lookup last went through: OM's pricing is up. */
+	const PRICE_OK_TRANSIENT = 'om_api_price_ok';
 	/** A combination OM can't make is answered from memory this long instead of asked again. */
 	const REJECTED_QUOTE_SECONDS = 600;
 	/** The last combination OM couldn't make (not a connection problem), for the connection report. */
@@ -123,7 +128,9 @@ class OM_API_Client {
 	 * A price lookup OM's pricing couldn't answer (a 5xx, after the retry its API guide asks for). It is
 	 * often that one piece, again and again ("no price can be computed for 'L0368R-EM-2.75'") while
 	 * other pieces price fine, so that piece alone waits PIECE_PAUSE_SECONDS. Several different
-	 * pieces failing within PRICE_OUTAGE_WINDOW is OM's pricing down: all price lookups wait.
+	 * pieces failing within PRICE_OUTAGE_WINDOW with no price going through in between is OM's
+	 * pricing down: all price lookups wait. (Several broken pieces opened in a row, say by a crawler,
+	 * aren't an outage while other prices still go through.)
 	 */
 	private static function price_failed( $path, $query, $code, $message ) {
 		$now   = time();
@@ -135,9 +142,10 @@ class OM_API_Client {
 			'message' => mb_substr( $message, 0, 300 ),
 		);
 		update_option( self::PRICE_FAILS_OPTION, $fails, false );
+		$since  = max( $now - self::PRICE_OUTAGE_WINDOW - 1, (int) get_transient( self::PRICE_OK_TRANSIENT ) );
 		$lately = 0;
 		foreach ( $fails as $fail ) {
-			if ( (int) $fail['at'] >= $now - self::PRICE_OUTAGE_WINDOW ) {
+			if ( (int) $fail['at'] > $since ) {
 				$lately++;
 			}
 		}
@@ -145,6 +153,26 @@ class OM_API_Client {
 			self::pause_prices( sprintf( 'HTTP %d on %d pieces', $code, $lately ) );
 			/* translators: 1: number of pieces, 2: Overnight Mountings' message. */
 			self::note_problem( $path, sprintf( __( 'Overnight Mountings’ pricing failed for %1$d pieces within two minutes: %2$s', 'om-catalog' ), $lately, $message ), $code );
+		}
+	}
+
+	/**
+	 * Notes that OM's pricing is up (see price_failed()): at most every 10 seconds, but always when a
+	 * piece failed since the last note, so a failure is never counted as after a later success.
+	 */
+	private static function price_went_through() {
+		$ok    = (int) get_transient( self::PRICE_OK_TRANSIENT );
+		$fresh = time() - $ok >= 10;
+		if ( ! $fresh ) {
+			foreach ( self::price_fails() as $fail ) {
+				if ( (int) $fail['at'] >= $ok ) {
+					$fresh = true;
+					break;
+				}
+			}
+		}
+		if ( $fresh ) {
+			set_transient( self::PRICE_OK_TRANSIENT, time(), DAY_IN_SECONDS );
 		}
 	}
 
@@ -854,6 +882,7 @@ class OM_API_Client {
 		$quote = self::request( 'products/' . $product_line . '/quotation', $args );
 		if ( ! is_wp_error( $quote ) && isset( $quote['price'] ) ) {
 			set_transient( $cache_key, $quote, self::QUOTE_CACHE_SECONDS );
+			self::price_went_through();
 		} elseif ( self::cannot_make( $quote ) || self::error_status( $quote ) === 404 ) {
 			set_transient( $cache_key, array( 'om_rejected' => $quote->get_error_message(), 'status' => self::error_status( $quote ) ), self::REJECTED_QUOTE_SECONDS );
 		}
