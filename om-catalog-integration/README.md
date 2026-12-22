@@ -302,7 +302,7 @@ once rather than "Platinum Platinum".
 **1.51.11, metal and color as Overnight Mountings answers:** 1.51.7 took platinum, palladium and
 silver to come only in their own color. Asked directly, Overnight Mountings prices silver in White,
 Yellow and Rose too, each at its own price, so a visitor on Silver who picked White was moved to
-14 KT White at about five times the price. Now only its actual rules apply: the colors Platinum,
+14 KT White at about six times the price. Now only its actual rules apply: the colors Platinum,
 Palladium and Silver need that metal (picking the color brings the metal and keeps the color),
 and platinum and palladium come only in their own color (another color picked on them moves to
 the setting's usual gold). Silver keeps the color picked. In the ring builder, the Metal and Color
