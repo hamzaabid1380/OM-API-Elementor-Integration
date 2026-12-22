@@ -263,8 +263,31 @@ class WK_Setup {
 		);
 	}
 
-	public static function read() {
-		return rest_ensure_response( self::state() );
+	public static function read( $request = null ) {
+		$state = self::state();
+		// The OM catalog's connection, as its own Settings page shows it (read only). With ?om_line=…&om_style=…
+		// it also looks one product up, so a page that shows "temporarily unavailable" can be explained.
+		if ( class_exists( 'OM_API_Client' ) ) {
+			$st          = OM_API_Client::status();
+			$state['om'] = array(
+				'ok_at'    => empty( $st['ok_at'] ) ? null : gmdate( 'Y-m-d H:i:s', (int) $st['ok_at'] ) . ' UTC',
+				'err_at'   => empty( $st['err_at'] ) ? null : gmdate( 'Y-m-d H:i:s', (int) $st['err_at'] ) . ' UTC',
+				'err_msg'  => (string) ( $st['err_msg'] ?? '' ),
+				'err_on'   => (string) ( $st['err_on'] ?? '' ),
+				'err_code' => (int) ( $st['err_code'] ?? 0 ),
+				'failing'  => ! empty( $st['failing'] ),
+				'paused'   => method_exists( 'OM_API_Client', 'paused' ) && OM_API_Client::paused(),
+			);
+			$line  = $request instanceof WP_REST_Request ? sanitize_title( (string) $request->get_param( 'om_line' ) ) : '';
+			$style = $request instanceof WP_REST_Request ? sanitize_text_field( (string) $request->get_param( 'om_style' ) ) : '';
+			if ( '' !== $line && '' !== $style ) {
+				$p                    = OM_API_Client::get_product_by_style( $line, $style );
+				$state['om']['probe'] = is_wp_error( $p )
+					? array( 'error' => $p->get_error_code(), 'message' => $p->get_error_message(), 'status' => (int) ( ( (array) $p->get_error_data() )['status'] ?? 0 ) )
+					: array( 'found' => (string) ( $p['styleNumber'] ?? $style ) );
+			}
+		}
+		return rest_ensure_response( $state );
 	}
 
 	public static function write( WP_REST_Request $request ) {

@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.42.1
+Stable tag: 1.42.2
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,11 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.42.2 =
+* Remote setup (admins only): the setup address also reports the OM catalog's connection, as its
+  Settings page shows it, and can look one product up, to explain a product page that says the catalog
+  is unavailable. Read only.
 
 = 1.42.1 =
 * FAQ links: an opened question stops just below the header at its real height. With a taller logo or
