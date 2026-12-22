@@ -19,6 +19,37 @@ class WK_Schema {
 	public static function init() {
 		add_action( 'wp_head', array( __CLASS__, 'print_store' ), 30 );
 		add_filter( 'rank_math/json_ld', array( __CLASS__, 'rank_math' ), 99 );
+		add_filter( 'rank_math/schema/add_global_entities', array( __CLASS__, 'global_entities' ) );
+		add_filter( 'rank_math/json_ld', array( __CLASS__, 'catalog_page' ), 98 );
+	}
+
+	/**
+	 * Rank Math adds its web site and web page entries (and the store, as their publisher) only to a
+	 * page with a schema of its own, and pages here have none unless one is chosen. Every page gets
+	 * them, as the home page and blog posts do.
+	 */
+	public static function global_entities( $add ) {
+		return $add || is_page();
+	}
+
+	/** A page that shows the catalog's products is a collection of them. */
+	public static function catalog_page( $data ) {
+		if ( is_array( $data ) && 'WebPage' === ( $data['WebPage']['@type'] ?? '' ) && is_page() && self::has_catalog( get_queried_object_id() ) ) {
+			$data['WebPage']['@type'] = 'CollectionPage';
+		}
+		return $data;
+	}
+
+	/** The page holds the OM catalog (its Elementor widget or its shortcode). */
+	private static function has_catalog( $post_id ) {
+		if ( ! $post_id ) {
+			return false;
+		}
+		if ( false !== strpos( (string) get_post_meta( $post_id, '_elementor_data', true ), '"om_catalog_widget"' ) ) {
+			return true;
+		}
+		$post = get_post( $post_id );
+		return $post && has_shortcode( (string) $post->post_content, 'om_catalog' );
 	}
 
 	public static function print_store() {

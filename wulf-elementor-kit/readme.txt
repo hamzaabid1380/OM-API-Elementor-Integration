@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.41.1
+Stable tag: 1.41.2
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,12 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.41.2 =
+* Search data (with Rank Math): every page now carries the site and page entries Google reads (WebSite,
+  WebPage and the store as publisher), as the home page and blog posts already did. Rank Math only added
+  them to a page with a schema of its own, so catalog pages and new pages went without.
+* A page that shows the OM catalog is marked as a collection page (CollectionPage).
 
 = 1.41.1 =
 * Page banners: a product photo on white stays inside its frame on phones and tablets. It spilled out
