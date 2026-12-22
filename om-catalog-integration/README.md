@@ -276,6 +276,14 @@ and the background refresh's last and next run. It holds no login or token.
 - The calls-per-minute counts no longer lose calls when several pages finish at once, and they
   count Overnight Mountings' "down" answers (5xx) separately from "busy" ones (429).
 
+**1.51.8, one piece Overnight Mountings can't price:** one lab-grown ring (L0368R-EM-2.75) gets
+"the pricing system could not be reached" every time while every other piece prices fine, and
+1.51.7 took that for its pricing being down: each view of that ring held back every price for a
+minute. Now a piece whose price fails is left alone for 10 minutes (its page shows no price, as
+before, and other pieces keep theirs), and all price lookups wait only when three different
+pieces fail within two minutes, which is also when the "calls are failing" notice appears. The
+connection report lists those pieces under `pieces_waiting`.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

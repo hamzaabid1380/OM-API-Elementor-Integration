@@ -71,6 +71,17 @@ class OM_Settings {
 				'failing' => ! empty( $st['failing'] ),
 				'paused'  => OM_API_Client::paused(),
 				'prices_paused' => OM_API_Client::prices_paused(),
+				// Pieces OM's pricing couldn't answer for lately, each left alone for a while.
+				'pieces_waiting' => array_map(
+					static function ( $fail ) use ( $utc ) {
+						return array(
+							'failed'  => $utc( $fail['at'] ?? 0 ),
+							'until'   => $utc( $fail['until'] ?? 0 ),
+							'message' => (string) ( $fail['message'] ?? '' ),
+						);
+					},
+					OM_API_Client::price_fails()
+				),
 				// A combination OM can't make, which a visitor picked: not a connection problem.
 				'cannot_make'   => $rejected ? array(
 					'at'      => $utc( $rejected['at'] ?? 0 ),

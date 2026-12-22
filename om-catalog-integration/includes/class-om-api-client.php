@@ -49,9 +49,16 @@ class OM_API_Client {
 	const PAUSE_TRANSIENT = 'om_api_pause';
 	/** "Too many requests" waits this long unless OM says how long (its Retry-After header); OM asks for a minute. */
 	const BUSY_SECONDS = 60;
-	/** When only OM's pricing is down, price lookups alone wait this long; products and lists go on. */
+	/** When OM's pricing is down, price lookups alone wait this long; products and lists go on. */
 	const PRICE_PAUSE_SECONDS   = 60;
 	const PRICE_PAUSE_TRANSIENT = 'om_api_pause_prices';
+	/** A piece OM's pricing can't answer for (a 5xx for that piece alone) is left alone this long. */
+	const PIECE_PAUSE_SECONDS = 600;
+	/** Pieces whose pricing failed lately (line|style => at, until, code, message). */
+	const PRICE_FAILS_OPTION = 'om_api_price_fails';
+	/** This many different pieces failing within PRICE_OUTAGE_WINDOW seconds means OM's pricing is down. */
+	const PRICE_OUTAGE_PIECES = 3;
+	const PRICE_OUTAGE_WINDOW = 120;
 	/** A combination OM can't make is answered from memory this long instead of asked again. */
 	const REJECTED_QUOTE_SECONDS = 600;
 	/** The last combination OM couldn't make (not a connection problem), for the connection report. */
@@ -107,9 +114,56 @@ class OM_API_Client {
 		set_transient( self::PAUSE_TRANSIENT, mb_substr( (string) $why, 0, 200 ), max( 30, min( 300, (int) $seconds ) ) );
 	}
 
-	/** Price lookups wait a while (OM's pricing is briefly down); products and lists go on. */
+	/** Price lookups wait a while (OM's pricing is down); products and lists go on. */
 	private static function pause_prices( $why, $seconds = self::PRICE_PAUSE_SECONDS ) {
 		set_transient( self::PRICE_PAUSE_TRANSIENT, mb_substr( (string) $why, 0, 200 ), max( 30, min( 300, (int) $seconds ) ) );
+	}
+
+	/**
+	 * A price lookup OM's pricing couldn't answer (a 5xx, after the retry its API guide asks for). It is
+	 * often that one piece, again and again ("no price can be computed for 'L0368R-EM-2.75'") while
+	 * other pieces price fine, so that piece alone waits PIECE_PAUSE_SECONDS. Several different
+	 * pieces failing within PRICE_OUTAGE_WINDOW is OM's pricing down: all price lookups wait.
+	 */
+	private static function price_failed( $path, $query, $code, $message ) {
+		$now   = time();
+		$fails = self::price_fails();
+		$fails[ self::piece_key( $path, $query ) ] = array(
+			'at'      => $now,
+			'until'   => $now + self::PIECE_PAUSE_SECONDS,
+			'code'    => (int) $code,
+			'message' => mb_substr( $message, 0, 300 ),
+		);
+		update_option( self::PRICE_FAILS_OPTION, $fails, false );
+		$lately = 0;
+		foreach ( $fails as $fail ) {
+			if ( (int) $fail['at'] >= $now - self::PRICE_OUTAGE_WINDOW ) {
+				$lately++;
+			}
+		}
+		if ( $lately >= self::PRICE_OUTAGE_PIECES ) {
+			self::pause_prices( sprintf( 'HTTP %d on %d pieces', $code, $lately ) );
+			/* translators: 1: number of pieces, 2: Overnight Mountings' message. */
+			self::note_problem( $path, sprintf( __( 'Overnight Mountings’ pricing failed for %1$d pieces within two minutes: %2$s', 'om-catalog' ), $lately, $message ), $code );
+		}
+	}
+
+	/** Pieces whose pricing failed and which still wait (line|style => at, until, code, message). */
+	public static function price_fails() {
+		$fails = get_option( self::PRICE_FAILS_OPTION, array() );
+		$fails = is_array( $fails ) ? $fails : array();
+		foreach ( $fails as $key => $fail ) {
+			if ( ! is_array( $fail ) || (int) ( $fail['until'] ?? 0 ) <= time() ) {
+				unset( $fails[ $key ] );
+			}
+		}
+		return $fails;
+	}
+
+	/** "engagement-rings|L0368R-EM-2.75" for a price lookup. */
+	private static function piece_key( $path, $query ) {
+		$line = preg_replace( '#^products/([^/]+)/quotation$#', '$1', (string) $path );
+		return $line . '|' . (string) ( ( (array) $query )['styleNumber'] ?? '' );
 	}
 
 	/** Price lookups are waiting (see pause_prices()). */
@@ -140,9 +194,12 @@ class OM_API_Client {
 	}
 
 	/** Why a call was skipped, or false when it may go out, with the seconds it may take. */
-	private static function gate( $path = '' ) {
+	private static function gate( $path = '', $query = array() ) {
 		if ( self::is_price_call( $path ) && self::prices_paused() ) {
-			return new WP_Error( 'om_api_paused', __( 'Overnight Mountings couldn’t price a piece a moment ago, so price lookups wait a minute.', 'om-catalog' ), array( 'status' => 0 ) );
+			return new WP_Error( 'om_api_paused', __( 'Overnight Mountings’ pricing is down, so price lookups wait a minute.', 'om-catalog' ), array( 'status' => 0 ) );
+		}
+		if ( self::is_price_call( $path ) && isset( self::price_fails()[ self::piece_key( $path, $query ) ] ) ) {
+			return new WP_Error( 'om_api_paused', __( 'Overnight Mountings couldn’t price this piece a few minutes ago, so it’s tried again later.', 'om-catalog' ), array( 'status' => 0 ) );
 		}
 		if ( self::paused() ) {
 			return new WP_Error( 'om_api_paused', __( 'Overnight Mountings didn’t answer a moment ago, so calls wait a couple of minutes and the last saved copy is used.', 'om-catalog' ), array( 'status' => 0 ) );
@@ -401,6 +458,8 @@ class OM_API_Client {
 					),
 					false
 				);
+			} elseif ( self::is_price_call( $path ) && $status >= 500 ) {
+				// One piece OM can't price (see price_failed()) isn't a connection problem.
 			} elseif ( 'om_auth_failed' !== $result->get_error_code() && ! self::skipped( $result ) ) {
 				self::note_problem( $path, $result->get_error_message(), $status );
 			}
@@ -473,7 +532,7 @@ class OM_API_Client {
 		if ( is_wp_error( $token ) ) {
 			return $token;
 		}
-		$skip = self::gate( $path );
+		$skip = self::gate( $path, $query );
 		if ( $skip ) {
 			return $skip;
 		}
@@ -522,22 +581,21 @@ class OM_API_Client {
 		}
 
 		// Overloaded: "too many requests" counts every call on the login, so all calls wait as long as OM
-		// asks (a minute, it says). Down: when only its pricing is ("the pricing system could not be
-		// reached"), price lookups alone wait, so product pages and lists still load.
+		// asks (a minute, it says). Down: all calls wait, except when a price lookup fails, which is
+		// often that one piece (see price_failed() below).
 		if ( 429 === (int) $code ) {
 			self::pause( 'HTTP 429 on ' . $path, self::retry_after( $response, self::BUSY_SECONDS ) );
-		} elseif ( (int) $code >= 500 ) {
-			if ( self::is_price_call( $path ) ) {
-				self::pause_prices( 'HTTP ' . (int) $code . ' on ' . $path );
-			} else {
-				self::pause( 'HTTP ' . (int) $code . ' on ' . $path );
-			}
+		} elseif ( (int) $code >= 500 && ! self::is_price_call( $path ) ) {
+			self::pause( 'HTTP ' . (int) $code . ' on ' . $path );
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
 
 		if ( $code < 200 || $code >= 300 ) {
 			$message = isset( $body['error']['message'] ) ? $body['error']['message'] : 'Overnight Mountings API error (' . $code . ').';
+			if ( $code >= 500 && self::is_price_call( $path ) ) {
+				self::price_failed( $path, $query, (int) $code, (string) $message );
+			}
 			return new WP_Error( 'om_api_error', $message, array( 'status' => $code ) );
 		}
 
