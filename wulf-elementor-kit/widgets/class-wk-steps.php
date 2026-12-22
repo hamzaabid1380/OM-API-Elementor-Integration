@@ -42,7 +42,7 @@ class WK_Steps_Widget extends WK_Widget {
 		$r->add_control( 'icon', array( 'label' => __( 'Icon', 'wulf-kit' ), 'type' => Controls_Manager::SELECT, 'default' => 'spark', 'options' => WK_Icons::options() ) );
 		$r->add_control( 'image', array( 'label' => __( 'Photo (optional, Showcase look)', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA, 'default' => array( 'url' => '' ) ) );
 		$r->add_control( 'title', array( 'label' => __( 'Title', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '' ) );
-		$r->add_control( 'text', array( 'label' => __( 'Text', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 3, 'default' => '' ) );
+		$r->add_control( 'text', array( 'label' => __( 'Text', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 3, 'default' => '', 'description' => self::link_tip() ) );
 		$this->add_control( 'items', array(
 			'label'       => __( 'Steps', 'wulf-kit' ),
 			'type'        => Controls_Manager::REPEATER,
@@ -112,14 +112,14 @@ class WK_Steps_Widget extends WK_Widget {
 				} else {
 					echo '<span class="tl-n" aria-hidden="true">' . esc_html( $num ) . '</span>';
 				}
-				echo '<h3 class="h3">' . esc_html( $it['title'] ) . '</h3>' . ( $it['text'] ? '<p>' . esc_html( $it['text'] ) . '</p>' : '' ) . '</li>';
+				echo '<h3 class="h3">' . esc_html( $it['title'] ) . '</h3>' . ( $it['text'] ? '<p>' . self::linked( $it['text'] ) . '</p>' : '' ) . '</li>';
 			}
 			echo '</ol>';
 		} else {
 			echo '<ol class="steps" style="--n:' . (int) max( 1, min( 4, count( $items ) ) ) . '">';
 			foreach ( $items as $i => $it ) {
 				$mk = 'icon' === $s['marker'] ? WK_Icons::svg( $it['icon'] ) : (string) ( $i + 1 );
-				echo '<li><span class="st-mk" aria-hidden="true">' . $mk . '</span><h3 class="h3">' . esc_html( $it['title'] ) . '</h3>' . ( $it['text'] ? '<p>' . esc_html( $it['text'] ) . '</p>' : '' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo '<li><span class="st-mk" aria-hidden="true">' . $mk . '</span><h3 class="h3">' . esc_html( $it['title'] ) . '</h3>' . ( $it['text'] ? '<p>' . self::linked( $it['text'] ) . '</p>' : '' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			echo '</ol>';
 		}

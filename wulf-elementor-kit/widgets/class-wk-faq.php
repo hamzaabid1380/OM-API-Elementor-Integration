@@ -32,6 +32,7 @@ class WK_Faq_Widget extends WK_Widget {
 		$r = new Repeater();
 		$r->add_control( 'q', array( 'label' => __( 'Question', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'label_block' => true ) );
 		$r->add_control( 'a', array( 'label' => __( 'Answer', 'wulf-kit' ), 'type' => Controls_Manager::WYSIWYG, 'default' => '' ) );
+		$r->add_control( 'link_id', array( 'label' => __( 'Link name (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => __( 'Lets other text open this question directly, with a link to #name (for example #coin-cleaning). Letters, numbers and dashes.', 'wulf-kit' ) ) );
 		$this->add_control( 'items', array(
 			'label'       => __( 'Questions', 'wulf-kit' ),
 			'type'        => Controls_Manager::REPEATER,
@@ -110,7 +111,8 @@ class WK_Faq_Widget extends WK_Widget {
 		$ld = array();
 		foreach ( array_values( $items ) as $i => $it ) {
 			$answer = $this->parse_text_editor( (string) $it['a'] );
-			echo '<details' . ( 0 === $i && 'yes' === $s['open_first'] ? ' open' : '' ) . '><summary><span>' . esc_html( $it['q'] ) . '</span><span class="pm" aria-hidden="true"></span></summary><div class="faq-a">' . wp_kses_post( $answer ) . '</div></details>';
+			$qid = sanitize_title( (string) ( $it['link_id'] ?? '' ) );
+			echo '<details' . ( $qid ? ' id="' . esc_attr( $qid ) . '"' : '' ) . ( 0 === $i && 'yes' === $s['open_first'] ? ' open' : '' ) . '><summary><span>' . esc_html( $it['q'] ) . '</span><span class="pm" aria-hidden="true"></span></summary><div class="faq-a">' . wp_kses_post( $answer ) . '</div></details>';
 			$ld[] = array(
 				'@type'          => 'Question',
 				'name'           => wp_strip_all_tags( $it['q'] ),

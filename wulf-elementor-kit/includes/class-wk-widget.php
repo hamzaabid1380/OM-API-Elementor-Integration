@@ -634,6 +634,37 @@ abstract class WK_Widget extends Widget_Base {
 		return $a ? ' id="' . esc_attr( $a ) . '"' : '';
 	}
 
+	/** Shown under short-text fields that can hold links (see linked()). */
+	protected static function link_tip() {
+		return esc_html__( 'To link words to a page of this site, write <a href="/sterling-silver/">sterling</a>. #name links to a part of this page.', 'wulf-kit' );
+	}
+
+	/**
+	 * Short plain text that may link words to this site's own pages, written as
+	 * <a href="/sterling-silver/">sterling</a>: a path, a #part of the page or this site's address.
+	 * Everything else is shown as typed, so text without links prints exactly as before.
+	 */
+	public static function linked( $text ) {
+		return self::site_links( esc_html( (string) $text ) );
+	}
+
+	/** In text already escaped, turns <a href="…">words</a> back into a link when it stays on this site. */
+	public static function site_links( $escaped ) {
+		$escaped = (string) $escaped;
+		if ( false === strpos( $escaped, '&lt;a ' ) ) {
+			return $escaped;
+		}
+		return (string) preg_replace_callback(
+			'#&lt;a\s+href=(&quot;|&\#039;)(.+?)\1\s*&gt;(.+?)&lt;/a&gt;#su',
+			static function ( $m ) {
+				$url  = wp_specialchars_decode( $m[2], ENT_QUOTES );
+				$own  = preg_match( '#^(\#[\w-]+|/(?!/)[^\s"\'<>]*|' . preg_quote( home_url( '/' ), '#' ) . '[^\s"\'<>]*)$#u', $url );
+				return $own ? '<a class="txt-link" href="' . esc_url( $url ) . '">' . $m[3] . '</a>' : $m[3];
+			},
+			$escaped
+		);
+	}
+
 	/** Title with *stars* turned into gold italics. */
 	public static function rich( $text ) {
 		$t = esc_html( (string) $text );

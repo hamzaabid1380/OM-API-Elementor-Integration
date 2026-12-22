@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.41.2
+Stable tag: 1.42.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,14 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.42.0 =
+* Links in short texts: a Split section's tick list, a step's text, list items and the tip under the
+  lists can now link words to the site's own pages. Write the link as an HTML link tag around the words,
+  with a page path such as /sterling-silver/ or a #part of the page. Links to other sites show as plain
+  words, and text without links prints exactly as before.
+* FAQ: a question can have a link name. A link to #that-name opens the question and stops just below the
+  sticky header, on arrival, on a click on the same page, or when the address changes.
 
 = 1.41.2 =
 * Search data (with Rank Math): every page now carries the site and page entries Google reads (WebSite,

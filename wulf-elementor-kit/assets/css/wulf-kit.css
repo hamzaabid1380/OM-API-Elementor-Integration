@@ -908,11 +908,11 @@ body.wk-has-actbar { padding-bottom: 76px; }
 .wk.wk .split .h2 { margin-top: 14px; }
 .wk.wk .split-text { margin-top: 18px; font-size: 17px; line-height: 1.72; color: var(--sub); }
 .wk.wk .split-text > * + * { margin-top: 14px; }
-.wk.wk .split-text a { color: var(--gold-ink); text-decoration: underline; text-underline-offset: 3px; }
+.wk.wk .split-text a, .wk.wk a.txt-link { color: var(--gold-ink); text-decoration: underline; text-underline-offset: 3px; }
 .wk.wk .split-text b, .wk.wk .split-text strong { color: var(--ink); }
 .wk.wk .dark .split-text { color: var(--sub-night); }
 .wk.wk .dark .split-text b, .wk.wk .dark .split-text strong { color: #fff; }
-.wk.wk .dark .split-text a { color: var(--gold); }
+.wk.wk .dark .split-text a, .wk.wk .dark a.txt-link { color: var(--gold); }
 .wk.wk .tick-list { display: grid; gap: 12px; margin-top: 24px; }
 .wk.wk .tick-list li { display: flex; gap: 12px; align-items: flex-start; font: 600 15.5px/1.45 var(--sans); color: var(--ink); }
 .wk.wk .tick-list svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: var(--gold-ink); }
@@ -986,6 +986,8 @@ body.wk-has-actbar { padding-bottom: 76px; }
 .wk.wk .faq-a { padding: 0 6px 24px; max-width: 70ch; font-size: 16px; line-height: 1.7; color: var(--sub); }
 .wk.wk .faq-a > * + * { margin-top: 12px; }
 .wk.wk .faq-a a { color: var(--gold-ink); text-decoration: underline; text-underline-offset: 3px; }
+/* A question opened from a link (#its-link-name) stops clear of the sticky header. */
+.wk.wk .faq-list details[id] { scroll-margin-top: calc(var(--hd) + 16px); }
 .wk.wk .faq-a ul { list-style: disc; padding-left: 1.2em; }
 .wk.wk .dark .faq-list details { border-color: var(--line-night); }
 .wk.wk .dark .faq-list summary { color: #fff; }
@@ -2484,7 +2486,7 @@ body.wk-day .wk.wk .pgh .eyebrow { display: flex; width: fit-content; margin-bot
 body.wk-day .wk.wk .pgh.center .eyebrow { margin-inline: auto; }
 /* Small gold text reads brown on light paper: links in text are ink with a gold underline, small labels ink, step
    numbers grey, the hallmark ink in a gold frame; icons take the heading gold (a graphic needs less contrast than text). */
-body.wk-day .wk.wk :is(.prose, .faq-a, .split-text) a { color: var(--ink); text-decoration-color: var(--gold-hd); text-decoration-thickness: 1.5px; }
+body.wk-day .wk.wk :is(.prose, .faq-a, .split-text) a, body.wk-day .wk.wk a.txt-link { color: var(--ink); text-decoration-color: var(--gold-hd); text-decoration-thickness: 1.5px; }
 body.wk-day .wk.wk :is(.bk-eye, .qz-count, .qz-lbl, .sc-lab, .st-tease-copy .eyebrow) { color: var(--text); }
 body.wk-day .wk.wk .dark :is(.bk-eye, .qz-count, .qz-lbl, .sc-lab, .st-tease-copy .eyebrow) { color: var(--gold); }
 body.wk-day .wk.wk :is(.path-n, .vs-n) { color: var(--sub); }

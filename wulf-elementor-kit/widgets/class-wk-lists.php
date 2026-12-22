@@ -30,7 +30,7 @@ class WK_Lists_Widget extends WK_Widget {
 		$r->add_control( 'icon', array( 'label' => __( 'Icon', 'wulf-kit' ), 'type' => Controls_Manager::SELECT, 'default' => 'none', 'options' => WK_Icons::options() ) );
 		$r->add_control( 'title', array( 'label' => __( 'Title', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'label_block' => true ) );
 		$r->add_control( 'text', array( 'label' => __( 'Short text (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 2, 'default' => '' ) );
-		$r->add_control( 'items', array( 'label' => __( 'Items, one per line', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 8, 'default' => '', 'description' => __( 'Start a line with ** to make it all bold (**Morgan dollars), or wrap words in ** to make just them bold (**D–F:** Colorless).', 'wulf-kit' ) ) );
+		$r->add_control( 'items', array( 'label' => __( 'Items, one per line', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 8, 'default' => '', 'description' => __( 'Start a line with ** to make it all bold (**Morgan dollars), or wrap words in ** to make just them bold (**D–F:** Colorless).', 'wulf-kit' ) . ' ' . self::link_tip() ) );
 		$r->add_control( 'link_text', array( 'label' => __( 'Link text (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '' ) );
 		$r->add_control( 'link', array( 'label' => __( 'Link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'dynamic' => array( 'active' => true ) ) );
 		$this->add_control( 'groups', array(
@@ -56,7 +56,7 @@ class WK_Lists_Widget extends WK_Widget {
 			'rows'        => 3,
 			'default'     => '',
 			'separator'   => 'before',
-			'description' => __( 'A short tip or note, shown under the lists with a light bulb, like the tips in the 4Cs section.', 'wulf-kit' ),
+			'description' => __( 'A short tip or note, shown under the lists with a light bulb, like the tips in the 4Cs section.', 'wulf-kit' ) . ' ' . self::link_tip(),
 		) );
 		$this->end_controls_section();
 
@@ -105,7 +105,7 @@ class WK_Lists_Widget extends WK_Widget {
 			if ( $lines ) {
 				echo '<ul>';
 				foreach ( $lines as $l ) {
-					echo '<li>' . self::item( $l ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in item().
+					echo '<li>' . self::site_links( self::item( $l ) ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in item().
 				}
 				echo '</ul>';
 			}
@@ -117,7 +117,7 @@ class WK_Lists_Widget extends WK_Widget {
 		echo '</div>';
 		$note = trim( (string) ( $s['note'] ?? '' ) );
 		if ( '' !== $note ) {
-			echo '<p class="tip lists-tip">' . WK_Icons::svg( 'bulb' ) . '<span>' . esc_html( $note ) . '</span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<p class="tip lists-tip">' . WK_Icons::svg( 'bulb' ) . '<span>' . self::linked( $note ) . '</span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</div></section>';
 		$this->close();

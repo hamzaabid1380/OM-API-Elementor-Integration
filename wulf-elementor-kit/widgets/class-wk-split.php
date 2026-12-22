@@ -30,7 +30,7 @@ class WK_Split_Widget extends WK_Widget {
 		$this->add_control( 'title_tag', array( 'label' => __( 'Title tag', 'wulf-kit' ), 'type' => Controls_Manager::SELECT, 'default' => 'h2', 'options' => array( 'h1' => 'H1', 'h2' => 'H2', 'h3' => 'H3', 'div' => 'div' ) ) );
 		$this->add_control( 'text', array( 'label' => __( 'Text', 'wulf-kit' ), 'type' => Controls_Manager::WYSIWYG, 'default' => '<p>' . __( 'Write a few friendly sentences here.', 'wulf-kit' ) . '</p>' ) );
 		$r = new Repeater();
-		$r->add_control( 'text', array( 'label' => __( 'Point', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'label_block' => true ) );
+		$r->add_control( 'text', array( 'label' => __( 'Point', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'label_block' => true, 'description' => self::link_tip() ) );
 		$this->add_control( 'points', array(
 			'label'       => __( 'Tick list', 'wulf-kit' ),
 			'type'        => Controls_Manager::REPEATER,
@@ -127,7 +127,7 @@ class WK_Split_Widget extends WK_Widget {
 		if ( $s['points'] ) {
 			echo '<ul class="tick-list">';
 			foreach ( $s['points'] as $p ) {
-				echo '<li>' . WK_Icons::svg( $s['icon'] ) . '<span>' . esc_html( $p['text'] ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo '<li>' . WK_Icons::svg( $s['icon'] ) . '<span>' . self::linked( $p['text'] ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			echo '</ul>';
 		}
