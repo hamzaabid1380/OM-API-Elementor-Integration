@@ -246,6 +246,12 @@ requests", and what made them: page views, crawlers (by the name in their user a
 of it is kept), background jobs, AJAX, the REST API or the admin. One small write per request that
 called Overnight Mountings. For developers: `OM_API_Client::calls()`.
 
+**1.51.5, cache rules for a busy catalog:** a page that shows *Our catalog is temporarily
+unavailable* in place of catalog content, and a product page answering 503, are never kept by page
+caches. A page that is whole but lacks something Overnight Mountings didn't send just now (a
+price, a row of similar designs) is kept for 5 minutes (LiteSpeed), so it is tried again soon
+without every visit asking Overnight Mountings again.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

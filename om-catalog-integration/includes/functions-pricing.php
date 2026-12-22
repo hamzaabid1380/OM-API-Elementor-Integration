@@ -127,6 +127,17 @@ function om_no_page_cache( $why = 'OM catalog unavailable' ) {
 }
 
 /**
+ * Lets page caches keep the page being built for at most $seconds (LiteSpeed's), for a page that
+ * is whole but lacks something the catalog didn't send just now (a price, a row of similar
+ * designs): it is tried again soon, without every visit asking Overnight Mountings again.
+ *
+ * @param int $seconds
+ */
+function om_short_page_cache( $seconds = 300 ) {
+	do_action( 'litespeed_control_set_ttl', max( 60, (int) $seconds ) );
+}
+
+/**
  * What a visitor sees when the catalog can't load. Admins get the real
  * reason (missing credentials, an API error message) so they can fix it;
  * visitors get a calm, generic message instead of setup details.
@@ -135,6 +146,10 @@ function om_no_page_cache( $why = 'OM catalog unavailable' ) {
  * @return string
  */
 function om_public_error_message( $error ) {
+	if ( om_is_outage( $error ) ) {
+		// The page shows this in place of catalog content: no page cache keeps it.
+		om_no_page_cache( 'OM catalog unavailable: ' . $error->get_error_code() );
+	}
 	if ( is_wp_error( $error ) && current_user_can( 'manage_options' ) ) {
 		/* translators: %s: error message from the plugin or the Overnight Mountings API. */
 		return sprintf( __( 'Catalog error (only admins see this): %s', 'om-catalog' ), $error->get_error_message() );

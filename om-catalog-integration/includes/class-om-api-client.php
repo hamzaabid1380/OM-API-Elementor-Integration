@@ -359,9 +359,11 @@ class OM_API_Client {
 				}
 			}
 		}
-		// Nothing to show in its place: the page built now lacks catalog data, so no page cache keeps it.
+		// Nothing to show in its place: the page built now lacks some catalog data, so page caches keep
+		// it only briefly. A page that shows the "unavailable" message instead isn't kept at all (see
+		// om_public_error_message() and the product page's 503).
 		if ( om_is_outage( $result ) ) {
-			om_no_page_cache( 'OM catalog unavailable: ' . $result->get_error_code() );
+			om_short_page_cache( 300 );
 		}
 		return $result;
 	}
