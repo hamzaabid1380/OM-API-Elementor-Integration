@@ -124,6 +124,15 @@
 		$wrap.find('.om-sticky-price').text(priceText || '');
 	}
 
+	// The line under the price: "Updates with your choices", or why the price is for a nearby
+	// combination ("Not made in 10 KT Rose. Price shown for 14 KT Rose.").
+	function setPriceNote($wrap, text) {
+		var $note = $wrap.find('.om-price-note');
+		if (!$note.length) { return; }
+		if ($note.data('omDefault') === undefined) { $note.data('omDefault', $note.text()); }
+		$note.text(text || $note.data('omDefault')).toggleClass('is-adjusted', !!text);
+	}
+
 	// Product options can be dropdowns or radio groups (swatches/pills).
 	function optVal($wrap, name) {
 		var $radio = $wrap.find('input[name="' + name + '"]:checked');
@@ -180,7 +189,9 @@
 			color: optVal($wrap, 'color'),
 			level: optVal($wrap, 'level'),
 			quality: optVal($wrap, 'quality'),
-			fingerSize: /^[\d.]+$/.test(optVal($wrap, 'finger_size')) ? optVal($wrap, 'finger_size') : ''
+			fingerSize: /^[\d.]+$/.test(optVal($wrap, 'finger_size')) ? optVal($wrap, 'finger_size') : '',
+			// Kept if OM can't make the combination; the other option moves to one it makes.
+			changed: this.name
 		}).done(function (response) {
 			if (seq !== quoteSeq) {
 				return; // A newer change is in flight; ignore this answer.
@@ -192,6 +203,7 @@
 				$.each(response.data.config || {}, function (name, value) {
 					if (value) { setOpt($wrap, name, value); }
 				});
+				setPriceNote($wrap, response.data.note || '');
 				applyMediaColor($wrap);
 				applySetColor($wrap);
 			} else {

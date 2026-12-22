@@ -54,8 +54,9 @@ class OM_Settings {
 		$utc  = static function ( $t ) {
 			return $t ? gmdate( 'Y-m-d H:i:s', (int) $t ) . ' UTC' : null;
 		};
-		$st   = OM_API_Client::status();
-		$warm = (array) get_option( OM_Warmer::STATUS, array() );
+		$st       = OM_API_Client::status();
+		$warm     = (array) get_option( OM_Warmer::STATUS, array() );
+		$rejected = OM_API_Client::rejected();
 		return rest_ensure_response(
 			array(
 				'version' => OM_CATALOG_VERSION,
@@ -69,6 +70,13 @@ class OM_Settings {
 				),
 				'failing' => ! empty( $st['failing'] ),
 				'paused'  => OM_API_Client::paused(),
+				'prices_paused' => OM_API_Client::prices_paused(),
+				// A combination OM can't make, which a visitor picked: not a connection problem.
+				'cannot_make'   => $rejected ? array(
+					'at'      => $utc( $rejected['at'] ?? 0 ),
+					'message' => (string) ( $rejected['message'] ?? '' ),
+					'asked'   => (array) ( $rejected['asked'] ?? array() ),
+				) : null,
 				'calls'   => OM_API_Client::calls(),
 				'refresh' => array(
 					'on'      => OM_Warmer::enabled(),

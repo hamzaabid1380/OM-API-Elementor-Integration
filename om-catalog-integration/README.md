@@ -257,6 +257,25 @@ only) gives the connection to Overnight Mountings as the Settings page shows it 
 last problem, whether calls are paused), the calls per minute of the last hour and what made them,
 and the background refresh's last and next run. It holds no login or token.
 
+**1.51.7, prices when Overnight Mountings can't price, or can't make, a choice:**
+
+- When only its pricing is down (a 503, "the pricing system could not be reached"), price
+  lookups alone wait a minute; product pages and lists keep loading. Before, every call waited
+  two minutes, and product pages without a saved copy said "Temporarily unavailable".
+- "Too many requests" waits as long as Overnight Mountings asks (its Retry-After, else the
+  minute its message names) instead of two minutes.
+- A combination it doesn't make ("10 KT cannot be manufactured in Rose", "Platinum color
+  requires Platinum metal") no longer blanks the price on the product page. The option the
+  visitor just picked is kept and the other moves to one it makes, so picking Rose on a 10 KT
+  ring shows 14 KT Rose. The line under the price then says "Not made in 10 KT Rose. Price shown
+  for 14 KT Rose." and goes back to "Updates with your choices" at the next change. Platinum,
+  palladium and silver are their own color, so those switch without a note.
+- Such a combination is remembered for 10 minutes instead of asked again, and it isn't a
+  connection problem: no "calls are failing" notice. The connection report lists the last one
+  under `cannot_make`, and whether prices alone are waiting under `prices_paused`.
+- The calls-per-minute counts no longer lose calls when several pages finish at once, and they
+  count Overnight Mountings' "down" answers (5xx) separately from "busy" ones (429).
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

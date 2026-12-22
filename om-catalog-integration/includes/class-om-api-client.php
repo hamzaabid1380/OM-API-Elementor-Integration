@@ -47,6 +47,15 @@ class OM_API_Client {
 	const REQUEST_BUDGET  = 20;
 	const PAUSE_SECONDS   = 120;
 	const PAUSE_TRANSIENT = 'om_api_pause';
+	/** "Too many requests" waits this long unless OM says how long (its Retry-After header); OM asks for a minute. */
+	const BUSY_SECONDS = 60;
+	/** When only OM's pricing is down, price lookups alone wait this long; products and lists go on. */
+	const PRICE_PAUSE_SECONDS   = 60;
+	const PRICE_PAUSE_TRANSIENT = 'om_api_pause_prices';
+	/** A combination OM can't make is answered from memory this long instead of asked again. */
+	const REJECTED_QUOTE_SECONDS = 600;
+	/** The last combination OM couldn't make (not a connection problem), for the connection report. */
+	const REJECTED_OPTION = 'om_api_rejected';
 
 	/** When this request stops waiting on OM (microtime; 0 = from its first call). */
 	private static $deadline = 0.0;
@@ -94,8 +103,35 @@ class OM_API_Client {
 		delete_transient( self::PAUSE_TRANSIENT );
 	}
 
-	private static function pause( $why ) {
-		set_transient( self::PAUSE_TRANSIENT, mb_substr( (string) $why, 0, 200 ), self::PAUSE_SECONDS );
+	private static function pause( $why, $seconds = self::PAUSE_SECONDS ) {
+		set_transient( self::PAUSE_TRANSIENT, mb_substr( (string) $why, 0, 200 ), max( 30, min( 300, (int) $seconds ) ) );
+	}
+
+	/** Price lookups wait a while (OM's pricing is briefly down); products and lists go on. */
+	private static function pause_prices( $why, $seconds = self::PRICE_PAUSE_SECONDS ) {
+		set_transient( self::PRICE_PAUSE_TRANSIENT, mb_substr( (string) $why, 0, 200 ), max( 30, min( 300, (int) $seconds ) ) );
+	}
+
+	/** Price lookups are waiting (see pause_prices()). */
+	public static function prices_paused() {
+		return false !== get_transient( self::PRICE_PAUSE_TRANSIENT );
+	}
+
+	/** A price lookup (a quote), as opposed to a product, list or sign-in call. */
+	private static function is_price_call( $path ) {
+		return false !== strpos( (string) $path, 'quotation' );
+	}
+
+	/** The seconds OM asks to wait (its Retry-After header), or $default. */
+	private static function retry_after( $response, $default ) {
+		$after = is_wp_error( $response ) ? '' : trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( '' !== $after && ctype_digit( $after ) ) {
+			return (int) $after;
+		}
+		if ( '' !== $after && false !== strtotime( $after ) ) {
+			return max( 0, strtotime( $after ) - time() );
+		}
+		return $default;
 	}
 
 	/** A call this plugin skipped itself (paused, or out of time), as opposed to an answer from OM. */
@@ -104,7 +140,10 @@ class OM_API_Client {
 	}
 
 	/** Why a call was skipped, or false when it may go out, with the seconds it may take. */
-	private static function gate() {
+	private static function gate( $path = '' ) {
+		if ( self::is_price_call( $path ) && self::prices_paused() ) {
+			return new WP_Error( 'om_api_paused', __( 'Overnight Mountings couldn’t price a piece a moment ago, so price lookups wait a minute.', 'om-catalog' ), array( 'status' => 0 ) );
+		}
 		if ( self::paused() ) {
 			return new WP_Error( 'om_api_paused', __( 'Overnight Mountings didn’t answer a moment ago, so calls wait a couple of minutes and the last saved copy is used.', 'om-catalog' ), array( 'status' => 0 ) );
 		}
@@ -349,7 +388,20 @@ class OM_API_Client {
 		// A real "no such thing" (404) is an answer, not an outage.
 		if ( 404 !== $status && 'om_missing_credentials' !== $result->get_error_code() ) {
 			// Skipped calls (paused, out of time) aren't new problems: the one that started the pause was noted.
-			if ( 'om_auth_failed' !== $result->get_error_code() && ! self::skipped( $result ) ) {
+			if ( self::is_price_call( $path ) && in_array( $status, array( 400, 422 ), true ) ) {
+				// OM rejected the choice priced (say, the Platinum color with a gold metal): the
+				// connection is fine, so no "calls are failing" notice; the report still shows it.
+				update_option(
+					self::REJECTED_OPTION,
+					array(
+						'at'      => time(),
+						'on'      => (string) $path,
+						'message' => mb_substr( $result->get_error_message(), 0, 300 ),
+						'asked'   => array_intersect_key( (array) $query, array_flip( array( 'styleNumber', 'metal', 'color', 'level', 'quality' ) ) ),
+					),
+					false
+				);
+			} elseif ( 'om_auth_failed' !== $result->get_error_code() && ! self::skipped( $result ) ) {
 				self::note_problem( $path, $result->get_error_message(), $status );
 			}
 			if ( $backup ) {
@@ -421,7 +473,7 @@ class OM_API_Client {
 		if ( is_wp_error( $token ) ) {
 			return $token;
 		}
-		$skip = self::gate();
+		$skip = self::gate( $path );
 		if ( $skip ) {
 			return $skip;
 		}
@@ -469,9 +521,17 @@ class OM_API_Client {
 			return self::request_live( $path, $query, $retry_auth, false );
 		}
 
-		// Down or overloaded: give it a couple of minutes.
-		if ( (int) $code >= 500 || 429 === (int) $code ) {
-			self::pause( 'HTTP ' . (int) $code . ' on ' . $path );
+		// Overloaded: "too many requests" counts every call on the login, so all calls wait as long as OM
+		// asks (a minute, it says). Down: when only its pricing is ("the pricing system could not be
+		// reached"), price lookups alone wait, so product pages and lists still load.
+		if ( 429 === (int) $code ) {
+			self::pause( 'HTTP 429 on ' . $path, self::retry_after( $response, self::BUSY_SECONDS ) );
+		} elseif ( (int) $code >= 500 ) {
+			if ( self::is_price_call( $path ) ) {
+				self::pause_prices( 'HTTP ' . (int) $code . ' on ' . $path );
+			} else {
+				self::pause( 'HTTP ' . (int) $code . ' on ' . $path );
+			}
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -487,40 +547,67 @@ class OM_API_Client {
 	/** Notes one call to Overnight Mountings (and whether it said "too many requests") for calls(). */
 	private static function count_call( $path, $response ) {
 		if ( null === self::$made ) {
-			self::$made = array( 'n' => 0, 'prices' => 0, 'busy' => 0 );
+			self::$made = array( 'n' => 0, 'prices' => 0, 'busy' => 0, 'down' => 0 );
 			add_action( 'shutdown', array( __CLASS__, 'save_calls' ) );
 		}
 		self::$made['n']++;
 		if ( false !== strpos( (string) $path, 'quotation' ) ) {
 			self::$made['prices']++;
 		}
-		if ( ! is_wp_error( $response ) && 429 === (int) wp_remote_retrieve_response_code( $response ) ) {
+		$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		if ( 429 === $code ) {
 			self::$made['busy']++;
+		} elseif ( $code >= 500 ) {
+			self::$made['down']++;
 		}
 	}
 
-	/** Adds this request's calls to the minute it ends in (one write per request that made calls). */
+	/**
+	 * Adds this request's calls to the minute it ends in (one write per request that made calls). On a
+	 * busy site several requests end at once, so the write only lands if nobody wrote in between;
+	 * otherwise it reads the counts again and retries, and no request's calls are lost.
+	 */
 	public static function save_calls() {
 		if ( empty( self::$made['n'] ) ) {
 			return;
 		}
-		$minute = (int) ( floor( time() / 60 ) * 60 );
-		$all    = get_option( self::CALLS_OPTION, array() );
-		$all    = is_array( $all ) ? $all : array();
-		foreach ( array_keys( $all ) as $m ) {
-			if ( (int) $m <= $minute - HOUR_IN_SECONDS ) {
-				unset( $all[ $m ] );
+		global $wpdb;
+		$made       = self::$made;
+		$by         = 'by ' . self::caller();
+		self::$made = array( 'n' => 0, 'prices' => 0, 'busy' => 0, 'down' => 0 );
+		$minute     = (int) ( floor( time() / 60 ) * 60 );
+		for ( $try = 0; $try < 5; $try++ ) {
+			$old = self::calls_raw();
+			$all = null === $old ? array() : maybe_unserialize( $old );
+			$all = is_array( $all ) ? $all : array();
+			foreach ( array_keys( $all ) as $m ) {
+				if ( (int) $m <= $minute - HOUR_IN_SECONDS ) {
+					unset( $all[ $m ] );
+				}
+			}
+			$row = isset( $all[ $minute ] ) && is_array( $all[ $minute ] ) ? $all[ $minute ] : array();
+			foreach ( $made as $k => $v ) {
+				$row[ $k ] = (int) ( $row[ $k ] ?? 0 ) + (int) $v;
+			}
+			$row[ $by ]     = (int) ( $row[ $by ] ?? 0 ) + (int) $made['n'];
+			$all[ $minute ] = $row;
+			if ( null === $old ) {
+				add_option( self::CALLS_OPTION, $all, '', false );
+				break;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a compare-and-swap; the options API has none.
+			if ( $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", maybe_serialize( $all ), self::CALLS_OPTION, $old ) ) ) {
+				break;
 			}
 		}
-		$row = isset( $all[ $minute ] ) && is_array( $all[ $minute ] ) ? $all[ $minute ] : array();
-		foreach ( self::$made as $k => $v ) {
-			$row[ $k ] = (int) ( $row[ $k ] ?? 0 ) + (int) $v;
-		}
-		$by           = 'by ' . self::caller();
-		$row[ $by ]   = (int) ( $row[ $by ] ?? 0 ) + (int) self::$made['n'];
-		$all[ $minute ] = $row;
-		self::$made   = array( 'n' => 0, 'prices' => 0, 'busy' => 0 );
-		update_option( self::CALLS_OPTION, $all, false );
+		wp_cache_delete( self::CALLS_OPTION, 'options' );
+	}
+
+	/** The stored counts as saved, read past any object cache (null when none yet). */
+	private static function calls_raw() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read past the object cache, see save_calls().
+		return $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1", self::CALLS_OPTION ) );
 	}
 
 	/**
@@ -556,7 +643,8 @@ class OM_API_Client {
 	 * Approximate: requests that end at the same moment can each miss the other's count.
 	 */
 	public static function calls() {
-		$all = get_option( self::CALLS_OPTION, array() );
+		$raw = self::calls_raw();
+		$all = null === $raw ? array() : maybe_unserialize( $raw );
 		$all = is_array( $all ) ? $all : array();
 		krsort( $all );
 		$out = array();
@@ -657,14 +745,50 @@ class OM_API_Client {
 	}
 
 	/**
-	 * Get a live wholesale quote for a configuration. Identical
-	 * configurations are reused for QUOTE_CACHE_SECONDS; errors are not
-	 * cached.
+	 * Get a live wholesale quote for a configuration. Identical configurations are reused for
+	 * QUOTE_CACHE_SECONDS, and one OM can't make for REJECTED_QUOTE_SECONDS; outages aren't kept.
+	 *
+	 * Without $keep the configuration is priced exactly as given. With it (a visitor's own choice on
+	 * the product page: 'metal' or 'color' for the option just changed, '' for another), a
+	 * combination OM doesn't make is priced as the nearest one it does, and the quote then carries
+	 * 'om_asked' (the metal and color asked) beside the metal and color OM priced.
 	 */
-	public static function get_quotation( $product_line, $args ) {
+	public static function get_quotation( $product_line, $args, $keep = null ) {
+		$args = (array) $args;
+		if ( null === $keep ) {
+			return self::quote_once( $product_line, $args );
+		}
+		$args  = self::valid_choice( $args, $keep );
+		$quote = self::quote_once( $product_line, $args );
+		if ( ! self::cannot_make( $quote ) ) {
+			return $quote;
+		}
+		// OM can't make this combination ("10 KT cannot be manufactured in Rose"): price the nearest one
+		// it makes, keeping the option the visitor just chose and letting OM pick the other.
+		$near = $args;
+		if ( 'color' === $keep && isset( $near['metal'] ) ) {
+			unset( $near['metal'] );
+		} elseif ( isset( $near['color'] ) ) {
+			unset( $near['color'] );
+		} else {
+			return $quote;
+		}
+		$alt = self::quote_once( $product_line, $near );
+		if ( is_wp_error( $alt ) || ! isset( $alt['price'] ) ) {
+			return $quote;
+		}
+		$alt['om_asked'] = array_intersect_key( $args, array_flip( array( 'metal', 'color' ) ) );
+		return $alt;
+	}
+
+	/** One price lookup, from memory when OM priced (5 minutes) or couldn't make (10 minutes) the same choice. */
+	private static function quote_once( $product_line, $args ) {
 		ksort( $args );
 		$cache_key = 'om_quote_' . md5( $product_line . '|' . wp_json_encode( $args ) );
 		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) && isset( $cached['om_rejected'] ) ) {
+			return new WP_Error( 'om_api_error', (string) $cached['om_rejected'], array( 'status' => (int) ( $cached['status'] ?? 400 ) ) );
+		}
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
@@ -672,8 +796,56 @@ class OM_API_Client {
 		$quote = self::request( 'products/' . $product_line . '/quotation', $args );
 		if ( ! is_wp_error( $quote ) && isset( $quote['price'] ) ) {
 			set_transient( $cache_key, $quote, self::QUOTE_CACHE_SECONDS );
+		} elseif ( self::cannot_make( $quote ) || self::error_status( $quote ) === 404 ) {
+			set_transient( $cache_key, array( 'om_rejected' => $quote->get_error_message(), 'status' => self::error_status( $quote ) ), self::REJECTED_QUOTE_SECONDS );
 		}
 		return $quote;
+	}
+
+	/** OM's HTTP status in an error from request(), or 0. */
+	private static function error_status( $error ) {
+		$data = is_wp_error( $error ) ? $error->get_error_data() : null;
+		return is_array( $data ) ? (int) ( $data['status'] ?? 0 ) : 0;
+	}
+
+	/** OM answered that it can't make the combination asked (400/422), as opposed to an outage. */
+	private static function cannot_make( $quote ) {
+		return in_array( self::error_status( $quote ), array( 400, 422 ), true );
+	}
+
+	/**
+	 * A visitor's choice put in a form OM prices. Platinum, palladium and silver are both a metal and
+	 * the only color of that metal, and OM rejects any other pairing ("Platinum color requires
+	 * Platinum metal"). Picked as a color, such a metal brings its metal along; a metal picked
+	 * instead, or another color picked on such a piece, leaves the other option for OM to choose.
+	 * $keep is the option the visitor just changed ('metal' or 'color'), or '' when not known.
+	 */
+	public static function valid_choice( $args, $keep = '' ) {
+		$metal = trim( (string) ( $args['metal'] ?? '' ) );
+		$color = trim( (string) ( $args['color'] ?? '' ) );
+		if ( '' === $metal || '' === $color || 0 === strcasecmp( $metal, $color ) ) {
+			return $args;
+		}
+		$own = array( 'platinum', 'palladium', 'silver' );
+		if ( in_array( strtolower( $color ), $own, true ) ) {
+			if ( 'color' === $keep ) {
+				$args['metal'] = $color;
+			}
+			unset( $args['color'] );
+		} elseif ( in_array( strtolower( $metal ), $own, true ) ) {
+			if ( 'color' === $keep ) {
+				unset( $args['metal'] );
+			} else {
+				unset( $args['color'] );
+			}
+		}
+		return $args;
+	}
+
+	/** The last combination OM couldn't make (time, call, its message, the choice asked), or null. */
+	public static function rejected() {
+		$r = get_option( self::REJECTED_OPTION, null );
+		return is_array( $r ) ? $r : null;
 	}
 
 	/** Navigation taxonomy (collections/categories) for one product line. */

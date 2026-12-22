@@ -243,6 +243,18 @@ class OM_Ajax {
 		);
 	}
 
+	/** "14 KT Rose", kept on one line; a metal that is its own color, like platinum, once ("Platinum"). */
+	private static function choice_label( $metal, $color ) {
+		$metal = trim( (string) $metal );
+		$color = trim( (string) $color );
+		if ( '' === $color || 0 === strcasecmp( $metal, $color ) ) {
+			$label = $metal;
+		} else {
+			$label = '' === $metal ? $color : $metal . ' ' . $color;
+		}
+		return str_replace( ' ', "\u{00A0}", $label );
+	}
+
 	public function handle_get_quote() {
 		// No markup configured: never expose wholesale pricing. Don't even
 		// call the quotation endpoint.
@@ -256,6 +268,8 @@ class OM_Ajax {
 		};
 		$line         = sanitize_title( $field( 'line' ) );
 		$style_number = $field( 'styleNumber' );
+		// The option the visitor just changed: kept if OM can't make the combination.
+		$keep = in_array( $field( 'changed' ), array( 'metal', 'color' ), true ) ? $field( 'changed' ) : '';
 		// phpcs:enable
 
 		if ( '' === $line || '' === $style_number ) {
@@ -275,7 +289,8 @@ class OM_Ajax {
 					// the stock size otherwise).
 					'fingerSize'  => is_numeric( $field( 'fingerSize' ) ) ? (string) max( 0, min( 15, (float) $field( 'fingerSize' ) ) ) : '',
 				)
-			)
+			),
+			$keep
 		);
 
 		if ( is_wp_error( $quote ) || ! isset( $quote['price'] ) ) {
@@ -284,10 +299,22 @@ class OM_Ajax {
 
 		$retail = om_apply_markup( floatval( $quote['price'] ) );
 
+		// Priced a nearby combination because OM doesn't make the one picked: say so under the price.
+		$note = '';
+		if ( ! empty( $quote['om_asked'] ) ) {
+			$note = sprintf(
+				/* translators: 1: the metal and color picked, e.g. "10 KT Rose"; 2: the ones priced instead, e.g. "14 KT Rose". */
+				__( 'Not made in %1$s. Price shown for %2$s.', 'om-catalog' ),
+				self::choice_label( $quote['om_asked']['metal'] ?? '', $quote['om_asked']['color'] ?? '' ),
+				self::choice_label( $quote['metal'] ?? '', $quote['color'] ?? '' )
+			);
+		}
+
 		wp_send_json_success(
 			array(
 				'price_formatted' => om_format_price( $retail ),
 				'price_raw'       => $retail,
+				'note'            => $note,
 				// The configuration OM actually priced (e.g. Platinum forces
 				// White), so the dropdowns can be synced to match.
 				'config'          => array(
