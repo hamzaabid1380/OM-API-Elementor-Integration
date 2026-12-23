@@ -38,6 +38,7 @@ function om_apply_markup( $wholesale_price ) {
 		$retail = $wholesale_price * ( 1 + ( $value / 100 ) );
 	}
 
+	om_price_on_page();
 	return round( $retail, 2 );
 }
 
@@ -134,7 +135,74 @@ function om_no_page_cache( $why = 'OM catalog unavailable' ) {
  * @param int $seconds
  */
 function om_short_page_cache( $seconds = 300 ) {
-	do_action( 'litespeed_control_set_ttl', max( 60, (int) $seconds ) );
+	om_cap_page_cache( $seconds );
+}
+
+/**
+ * Lets page caches keep the page being built for at most $seconds. The shortest time asked for while
+ * the page is built wins (a page missing a price: 5 minutes, over a page with prices: 12 hours), and
+ * a time longer than the site's own cache setting is never asked for: this only shortens.
+ *
+ * LiteSpeed is the cache this speaks to (others ignore it); its own default keeps a page a week.
+ *
+ * @param int $seconds
+ */
+function om_cap_page_cache( $seconds ) {
+	static $asked = 0;
+	$seconds = max( 60, (int) $seconds );
+	if ( $asked && $asked <= $seconds ) {
+		return;
+	}
+	// The site's own time for this page (LiteSpeed's setting; 0 or not a number when unknown).
+	$own = apply_filters( 'litespeed_conf', function_exists( 'is_front_page' ) && is_front_page() ? 'cache-ttl_frontpage' : 'cache-ttl_pub' );
+	if ( is_numeric( $own ) && (int) $own > 0 && (int) $own <= $seconds ) {
+		return;
+	}
+	$asked = $seconds;
+	do_action( 'litespeed_control_set_ttl', $seconds, 'OM catalog prices' );
+}
+
+/**
+ * A page that shows a catalog price is kept in page caches for at most 12 hours, as long as the
+ * catalog keeps a piece's price: the first price a visitor sees is then never more than about a day
+ * old, and matches the one they get when they pick another metal (that one is always fresh).
+ * Only pages being built for a visitor: not the admin area, background requests or emails.
+ */
+function om_price_on_page() {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		return;
+	}
+	om_cap_page_cache( (int) apply_filters( 'om_price_page_cache_seconds', 12 * HOUR_IN_SECONDS ) );
+}
+
+/**
+ * When the markup or the no-price wording changes, every cached page shows the old prices or wording
+ * until it expires: empty the page cache at once (LiteSpeed's; other caches listen for their own).
+ */
+function om_watch_price_settings() {
+	$options = array( 'om_markup_type', 'om_markup_value', 'om_diamond_markup_type', 'om_diamond_markup_value', 'om_price_placeholder', 'om_price_link' );
+	foreach ( $options as $option ) {
+		add_action( 'update_option_' . $option, 'om_price_setting_changed', 10, 2 );
+		add_action( 'add_option_' . $option, 'om_purge_page_caches', 10, 0 );
+	}
+}
+
+/** A price setting was saved: empty the page cache only when its value really changed ("3" and 3.0 are the same). */
+function om_price_setting_changed( $old, $new ) {
+	if ( is_scalar( $old ) && is_scalar( $new ) && (string) $old === (string) $new ) {
+		return;
+	}
+	om_purge_page_caches();
+}
+
+/** Empties the site's page cache (LiteSpeed), once per request however many settings changed. */
+function om_purge_page_caches() {
+	static $done = false;
+	if ( $done ) {
+		return;
+	}
+	$done = true;
+	do_action( 'litespeed_purge_all', 'OM catalog price settings changed' );
 }
 
 /**
@@ -177,6 +245,9 @@ function om_diamond_markup_multiplier() {
 /** Retail price of a loose diamond, or null when no markup is configured. */
 function om_diamond_retail( $wholesale ) {
 	$m = om_diamond_markup_multiplier();
+	if ( $m > 0 ) {
+		om_price_on_page();
+	}
 	return $m > 0 ? round( floatval( $wholesale ) * $m, 2 ) : null;
 }
 

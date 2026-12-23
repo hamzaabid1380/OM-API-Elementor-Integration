@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.42.5
+Stable tag: 1.42.6
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,14 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.42.6 =
+* Catalog pieces show the catalog's own price: a piece in the first-screen showcase, the ring quiz,
+  the spotlight, the studio or a products row that links to a catalog product (/catalog/line/style/)
+  shows the price its product page shows, kept 12 hours by the catalog, instead of the price text
+  typed in. The typed prices had drifted from the catalog's (most by 10 to 20%, one by two thirds),
+  so a visitor clicking a piece found a different price. While the catalog can't say, the piece shows
+  no price and the page is built again within minutes. Pieces that link elsewhere keep their text.
 
 = 1.42.5 =
 * Blog list: in a posts section with no title (only its small label, as on the blog page), the post

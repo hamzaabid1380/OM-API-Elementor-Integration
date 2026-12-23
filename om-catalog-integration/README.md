@@ -325,6 +325,13 @@ motion or save data get the cover photo with a play button and download nothing 
 it. Videos opened from the thumbnails, quick view or a colour change start straight away, as
 before.
 
+**1.51.14, prices in page caches:** a page that shows a catalog price is kept in the page cache for
+at most 12 hours, as long as the catalog keeps a piece's price. LiteSpeed's own setting keeps a page
+a week, so a visitor could see a week-old price that changed as soon as they picked a metal. Pages
+without prices keep the site's setting, a shorter site setting is never lengthened, and a page
+missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
+shown in place of a price, empties the page cache at once, so every page shows the new prices.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

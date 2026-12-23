@@ -394,7 +394,7 @@ abstract class WK_Widget extends Widget_Base {
 		) );
 		$r->add_control( 'style_no', array( 'label' => __( 'Style number', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => $d['id'], 'description' => __( 'e.g. 51157-E. With "OM style number" the photo and 360° videos load automatically.', 'wulf-kit' ) ) );
 		$r->add_control( 'name', array( 'label' => __( 'Name', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => $d['name'], 'label_block' => true ) );
-		$r->add_control( 'price', array( 'label' => __( 'Price text', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => $d['price'], 'description' => __( 'e.g. $1,350. Shown as "From $1,350".', 'wulf-kit' ) ) );
+		$r->add_control( 'price', array( 'label' => __( 'Price text', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => $d['price'], 'description' => __( 'e.g. $1,350. Shown as "From $1,350". A piece that links to a catalog product shows the catalog\'s own price instead, the one its product page shows.', 'wulf-kit' ) ) );
 		$r->add_control( 'link', array( 'label' => __( 'Link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'default' => array( 'url' => $d['url'] ), 'dynamic' => array( 'active' => true ) ) );
 		$r->add_control( 'metals', array(
 			'label'    => __( 'Metals to offer', 'wulf-kit' ),
@@ -475,13 +475,40 @@ abstract class WK_Widget extends Widget_Base {
 		return array(
 			'id'    => $id,
 			'n'     => (string) ( $it['name'] ?? '' ),
-			'p'     => (string) ( $it['price'] ?? '' ),
+			'p'     => self::piece_price( $it ),
 			'u'     => (string) ( $it['link']['url'] ?? '' ),
 			'ext'   => ! empty( $it['link']['is_external'] ),
 			'img'   => $img ? $img : ( $media[ $first ]['poster'] ?? '' ),
 			'm'     => $first,
 			'media' => $media,
 		);
+	}
+
+	/**
+	 * A piece's "from" price. One that links to a catalog product (/catalog/line/style/) shows the
+	 * catalog's own price, the one its card and product page show (the catalog keeps it 12 hours),
+	 * so the two never disagree; nothing while the catalog can't say, and the page is then built
+	 * again soon. A piece that links elsewhere shows the price text typed in.
+	 */
+	protected static function piece_price( $it ) {
+		$typed = (string) ( $it['price'] ?? '' );
+		$path  = (string) wp_parse_url( (string) ( $it['link']['url'] ?? '' ), PHP_URL_PATH );
+		if ( ! preg_match( '#/catalog/([a-z0-9-]+)/([^/]+)#i', $path, $m ) || ! class_exists( 'OM_API_Client' )
+			|| ! method_exists( 'OM_API_Client', 'get_card_price' ) || ! function_exists( 'om_apply_markup' ) || ! function_exists( 'om_format_price_short' ) ) {
+			return $typed;
+		}
+		$line  = sanitize_title( $m[1] );
+		$style = rawurldecode( $m[2] );
+		$style = function_exists( 'om_style_from_slug' ) ? om_style_from_slug( $style ) : $style;
+		$price = OM_API_Client::get_card_price( $line, $style );
+		if ( null === $price ) {
+			// Not asked just now (the catalog was busy): 5 minutes. Can't be priced: the catalog asks again in 30.
+			if ( function_exists( 'om_short_page_cache' ) ) {
+				om_short_page_cache( false === OM_API_Client::cached_card_price( $line, $style ) ? 300 : 1800 );
+			}
+			return '';
+		}
+		return om_format_price_short( om_apply_markup( $price ) );
 	}
 
 	/** A catalog piece using the media bundled with the kit (other metals come from OM). */
