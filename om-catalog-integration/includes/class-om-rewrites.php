@@ -54,6 +54,8 @@ class OM_Rewrites {
 		add_filter( 'rank_math/opengraph/type', array( $this, 'rank_math_og_type' ) );
 		add_filter( 'rank_math/opengraph/facebook/image', array( $this, 'rank_math_image' ) );
 		add_filter( 'rank_math/opengraph/twitter/image', array( $this, 'rank_math_image' ) );
+		// Rank Math finds no post here, so its trail stops at "Home".
+		add_filter( 'rank_math/frontend/breadcrumb/items', array( $this, 'rank_math_breadcrumbs' ) );
 		add_action( 'template_redirect', array( $this, 'protect_layout_page' ) );
 		add_filter( 'template_include', array( $this, 'maybe_load_product_template' ) );
 	}
@@ -291,6 +293,83 @@ class OM_Rewrites {
 
 		$about = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) ( $product['description'] ?? '' ) ) ) );
 		$this->product_schema( $product, (string) ( $product['title'] ?? '' ), '' !== $about ? $about : $seo['description'], $seo['url'] );
+
+		// Rank Math and Yoast print the page's breadcrumb data themselves (Rank Math with the
+		// trail from rank_math_breadcrumbs()); without either, the plugin prints it.
+		if ( ! OM_SEO::rank_math() && ! defined( 'WPSEO_VERSION' ) ) {
+			$this->breadcrumb_schema();
+		}
+	}
+
+	/**
+	 * The product page's trail after "Home": the page that lists its line (when a page does),
+	 * then the product, by the name on the page.
+	 */
+	private function breadcrumb_trail() {
+		$product = $this->product();
+		if ( ! $product ) {
+			return array();
+		}
+		$trail = array();
+		$page  = OM_SEO::line_page( $this->current_line );
+		if ( $page ) {
+			$trail[] = array(
+				'name' => $page['title'],
+				'url'  => $page['url'],
+			);
+		}
+		$seo     = $this->seo();
+		$name    = trim( (string) ( $product['title'] ?? '' ) );
+		$trail[] = array(
+			'name' => '' !== $name ? $name : $seo['title'],
+			'url'  => $seo['url'],
+		);
+		return $trail;
+	}
+
+	/** Rank Math's breadcrumb trail (and its BreadcrumbList data) for a product page. */
+	public function rank_math_breadcrumbs( $crumbs ) {
+		if ( ! is_array( $crumbs ) || ! $this->is_product_request() ) {
+			return $crumbs;
+		}
+		foreach ( $this->breadcrumb_trail() as $item ) {
+			$crumbs[] = array(
+				$item['name'],
+				$item['url'],
+				'hide_in_schema' => false,
+			);
+		}
+		return $crumbs;
+	}
+
+	/** schema.org BreadcrumbList for a product page, when no SEO plugin prints one. */
+	private function breadcrumb_schema() {
+		$trail = $this->breadcrumb_trail();
+		if ( ! $trail ) {
+			return;
+		}
+		array_unshift(
+			$trail,
+			array(
+				'name' => __( 'Home', 'om-catalog' ),
+				'url'  => home_url( '/' ),
+			)
+		);
+		$items = array();
+		foreach ( $trail as $i => $item ) {
+			$items[] = array(
+				'@type'    => 'ListItem',
+				'position' => $i + 1,
+				'name'     => $item['name'],
+				'item'     => $item['url'],
+			);
+		}
+		$schema = array(
+			'@context'        => 'https://schema.org',
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => $items,
+		);
+		echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
 	}
 
 	/**

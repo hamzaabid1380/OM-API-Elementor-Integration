@@ -27,6 +27,9 @@ class OM_SEO {
 	/** Choices that only filter, sort or lengthen a list. */
 	const NARROW = array( 'om_style', 'om_shape', 'om_metal', 'om_sort', 'om_upto' );
 
+	/** Transient: which page lists each product line (see line_page()). */
+	const LINE_PAGES = 'om_line_pages';
+
 	public static function init() {
 		add_filter( 'get_canonical_url', array( __CLASS__, 'core_canonical' ), 20, 2 );
 		add_filter( 'wp_robots', array( __CLASS__, 'core_robots' ), 20 );
@@ -34,6 +37,13 @@ class OM_SEO {
 		add_filter( 'rank_math/frontend/canonical', array( __CLASS__, 'rank_math_canonical' ), 20 );
 		add_filter( 'rank_math/frontend/robots', array( __CLASS__, 'rank_math_robots' ), 20 );
 		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'rank_math_title' ), 20 );
+		// A page saved, trashed or deleted may add or drop a catalog.
+		add_action( 'save_post_page', array( __CLASS__, 'forget_line_pages' ) );
+		add_action( 'elementor/document/after_save', array( __CLASS__, 'forget_line_pages' ) );
+		add_action( 'trashed_post', array( __CLASS__, 'forget_line_pages' ) );
+		add_action( 'untrashed_post', array( __CLASS__, 'forget_line_pages' ) );
+		add_action( 'deleted_post', array( __CLASS__, 'forget_line_pages' ) );
+		add_action( 'update_option_page_on_front', array( __CLASS__, 'forget_line_pages' ) );
 	}
 
 	/** Is Rank Math printing the search tags? */
@@ -140,6 +150,82 @@ class OM_SEO {
 			return $lines ? $lines : array( '' );
 		}
 		return null;
+	}
+
+	/* ------------------------------------------------------------------
+	 * The page that lists a product line
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * The page that lists a product line, for a product page's breadcrumb and its line label:
+	 * 'id', 'url' and 'title'. A published page whose first catalog shows the line first wins,
+	 * the one listing the fewest lines when several do ("Earrings" over a catalogue of every
+	 * line); failing that, a page that lists it among other lines (its address then carries
+	 * ?om_line=…). The home page and the product layout page don't count. Null when no page
+	 * lists the line. Filter: "om_line_page".
+	 */
+	public static function line_page( $line ) {
+		$line = sanitize_title( (string) $line );
+		$map  = get_transient( self::LINE_PAGES );
+		if ( ! is_array( $map ) ) {
+			$map = self::find_line_pages();
+			set_transient( self::LINE_PAGES, $map, DAY_IN_SECONDS );
+		}
+		$page = null;
+		if ( '' !== $line && ! empty( $map[ $line ]['id'] ) && 'publish' === get_post_status( (int) $map[ $line ]['id'] ) ) {
+			$id    = (int) $map[ $line ]['id'];
+			$url   = (string) get_permalink( $id );
+			$title = self::rank_math() ? trim( (string) get_post_meta( $id, 'rank_math_breadcrumb_title', true ) ) : '';
+			if ( '' !== $url ) {
+				$page = array(
+					'id'    => $id,
+					'url'   => empty( $map[ $line ]['main'] ) ? add_query_arg( 'om_line', $line, $url ) : $url,
+					// The name Rank Math gives the page in its own breadcrumbs.
+					'title' => '' !== $title ? $title : wp_strip_all_tags( get_the_title( $id ) ),
+				);
+			}
+		}
+		$page = apply_filters( 'om_line_page', $page, $line );
+		return is_array( $page ) && ! empty( $page['url'] ) && ! empty( $page['title'] ) ? $page : null;
+	}
+
+	/** Forget which page lists each line (a page with a catalog may have changed). */
+	public static function forget_line_pages() {
+		delete_transient( self::LINE_PAGES );
+	}
+
+	/** line => array( 'id', 'main', 'rank' ), from the published pages that hold a catalog. */
+	private static function find_line_pages() {
+		global $wpdb;
+		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- cached in a transient by the caller.
+			$wpdb->prepare(
+				"SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_elementor_data'
+				WHERE p.post_type = 'page' AND p.post_status = 'publish' AND ( m.meta_value LIKE %s OR p.post_content LIKE %s )
+				ORDER BY p.menu_order, p.ID LIMIT 300",
+				'%' . $wpdb->esc_like( 'om_catalog_widget' ) . '%',
+				'%' . $wpdb->esc_like( '[om_catalog' ) . '%'
+			)
+		);
+		$skip = array( (int) get_option( 'page_on_front' ), (int) get_option( 'om_product_layout_page', 0 ) );
+		$map  = array();
+		foreach ( array_unique( array_map( 'intval', (array) $ids ) ) as $id ) {
+			$lines = in_array( $id, $skip, true ) ? null : self::catalog_lines( $id );
+			foreach ( array_values( (array) $lines ) as $i => $line ) {
+				if ( '' === $line ) {
+					continue;
+				}
+				// The line shown first beats one behind a switch; then the page with fewest lines.
+				$rank = ( 0 === $i ? 0 : 1000 ) + count( $lines );
+				if ( ! isset( $map[ $line ] ) || $rank < $map[ $line ]['rank'] ) {
+					$map[ $line ] = array(
+						'id'   => $id,
+						'main' => 0 === $i,
+						'rank' => $rank,
+					);
+				}
+			}
+		}
+		return $map;
 	}
 
 	/** The settings of the first widget of a type in Elementor's page data. */

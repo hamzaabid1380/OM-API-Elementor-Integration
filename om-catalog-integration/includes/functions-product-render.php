@@ -258,7 +258,12 @@ function om_render_product_detail( $product, $product_line, $style_number, $args
 
 		<div class="om-product-details">
 			<?php if ( $args['show_line_label'] ) : ?>
-				<p class="om-line-label"><?php echo esc_html( ucwords( str_replace( '-', ' ', $product_line ) ) ); ?></p>
+				<?php
+				// Links to the page that lists the line (the breadcrumb's middle step), when one does.
+				$line_name = ucwords( str_replace( '-', ' ', $product_line ) );
+				$line_page = class_exists( 'OM_SEO' ) ? OM_SEO::line_page( $product_line ) : null;
+				?>
+				<p class="om-line-label"><?php if ( $line_page ) : ?><a href="<?php echo esc_url( $line_page['url'] ); ?>"><?php echo esc_html( $line_name ); ?></a><?php else : ?><?php echo esc_html( $line_name ); ?><?php endif; ?></p>
 			<?php endif; ?>
 
 			<?php

@@ -751,6 +751,21 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 	margin: 0 0 14px;
 }
 
+/* The label links to its catalog page and looks the same; underlined on hover and focus. */
+.om-line-label a {
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-decoration: none;
+}
+
+.om-product-details .om-line-label a:hover,
+.om-product-details .om-line-label a:focus-visible {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
 .om-product-title {
 	font-family: var(--om-font-heading, Arapey, Georgia, serif);
 	font-size: 36px;

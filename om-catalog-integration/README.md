@@ -308,6 +308,15 @@ and platinum and palladium come only in their own color (another color picked on
 the setting's usual gold). Silver keeps the color picked. In the ring builder, the Metal and Color
 buttons follow the same rules, and an old link with Silver and Palladium color is priced in Silver.
 
+**1.51.12, product breadcrumbs:** a product page's breadcrumb data stopped at "Home", because
+Rank Math finds no post on these addresses. It now reads Home › the page that lists the product's
+line › the product (for example Home › Engagement Rings › Round 4-Prong Solitaire Engagement
+Ring), which search results can show under the page title. The page is the published one whose
+catalog shows that line first, the one listing the fewest lines when several do; saving a page
+updates the choice. The line label above the product name ("ENGAGEMENT RINGS") links to the same
+page and looks as before, underlined on hover. Without Rank Math or Yoast, the plugin prints the
+breadcrumb data itself. Filter: "om_line_page".
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
