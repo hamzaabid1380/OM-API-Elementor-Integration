@@ -25,6 +25,7 @@ class OM_CRM {
 	const GHL_VERSION   = '2021-07-28';
 	const LOG_OPTION    = 'om_crm_log';
 	const FIELDS_OPTION = 'om_crm_ghl_fields';
+	const CHECK_OPTION  = 'om_crm_ghl_check';
 	const SRC_COOKIE    = 'om_src';
 
 	/**
@@ -56,6 +57,97 @@ class OM_CRM {
 		add_action( 'om_crm_retry', array( $this, 'retry' ), 10, 2 );
 		add_action( 'wp_ajax_om_crm_test', array( $this, 'handle_test' ) );
 		add_action( 'wp_ajax_om_crm_fields', array( $this, 'handle_fields' ) );
+		// A new token or Location ID is checked with GoHighLevel as it's saved, so Settings can say
+		// at once whether they work (rather than the first lead failing).
+		foreach ( array( 'om_crm_ghl_token', 'om_crm_ghl_location' ) as $option ) {
+			add_action( 'add_option_' . $option, array( __CLASS__, 'check_token' ) );
+			add_action( 'update_option_' . $option, array( __CLASS__, 'check_token' ) );
+		}
+	}
+
+	/** The saved GoHighLevel token, as clean_token() leaves it. */
+	private static function token() {
+		return self::clean_token( get_option( 'om_crm_ghl_token', '' ) );
+	}
+
+	/**
+	 * A pasted token as GoHighLevel gave it: no spaces, line breaks or invisible characters
+	 * anywhere (a copy from a document or chat can carry them), no quotes, no "Bearer" in front.
+	 */
+	public static function clean_token( $value ) {
+		$value = (string) preg_replace( '/^\s*(?:Authorization:\s*)?Bearer\s+/i', '', (string) $value );
+		$value = (string) preg_replace( '/[\s\x{00A0}\x{200B}-\x{200D}\x{2060}\x{FEFF}]+/u', '', $value );
+		return trim( $value, "\"'`" );
+	}
+
+	/** True for the shortened token GoHighLevel shows in its list of integrations (dots, stars). */
+	public static function token_masked( $token ) {
+		return (bool) preg_match( '/[\x{2022}\x{25CF}*\x{2026}]|\.\.\./u', (string) $token );
+	}
+
+	/** What the saved token looks like, without any of it, for the admin-only report. */
+	private static function token_shape( $token ) {
+		$token = (string) $token;
+		return array(
+			'length'   => strlen( $token ),
+			'pit'      => 0 === strpos( $token, 'pit-' ),
+			'complete' => (bool) preg_match( '/^pit-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $token ),
+			'masked'   => self::token_masked( $token ),
+			'other'    => (bool) preg_match( '/[^A-Za-z0-9._-]/', $token ),
+		);
+	}
+
+	/**
+	 * Asks GoHighLevel whether the saved token and Location ID work together, by reading the
+	 * location's contact fields: nothing is sent or changed. The answer is kept for Settings and the
+	 * report, tied to that token and location. Returns it, or null while either is missing.
+	 */
+	public static function check_token() {
+		$token    = self::token();
+		$location = trim( (string) get_option( 'om_crm_ghl_location', '' ) );
+		if ( '' === $token || '' === $location ) {
+			delete_option( self::CHECK_OPTION );
+			return null;
+		}
+		$deadline       = self::$deadline;
+		self::$deadline = microtime( true ) + 8;
+		$res            = self::ghl( 'GET', 'locations/' . rawurlencode( $location ) . '/customFields?model=contact', null, $token );
+		self::$deadline = $deadline;
+		$check          = array(
+			'at'      => time(),
+			'ok'      => ! is_wp_error( $res ),
+			'message' => is_wp_error( $res ) ? self::check_error( $res ) : __( 'GoHighLevel accepted this token.', 'om-catalog' ),
+			'for'     => md5( $token . '|' . $location ),
+		);
+		update_option( self::CHECK_OPTION, $check, false );
+		return $check;
+	}
+
+	/** The last check, if it was made for the token and Location ID saved now. */
+	public static function check_status() {
+		$check = get_option( self::CHECK_OPTION );
+		if ( ! is_array( $check ) || ( $check['for'] ?? '' ) !== md5( self::token() . '|' . trim( (string) get_option( 'om_crm_ghl_location', '' ) ) ) ) {
+			return null;
+		}
+		return $check;
+	}
+
+	/** Why GoHighLevel refused the token, in words, with the fix. */
+	private static function check_error( $error ) {
+		$msg    = (string) $error->get_error_message();
+		$data   = $error->get_error_data();
+		$status = is_array( $data ) ? (int) ( $data['status'] ?? 0 ) : 0;
+		if ( false !== stripos( $msg, 'Invalid Private Integration token' ) || false !== stripos( $msg, 'Invalid JWT' ) ) {
+			return __( "GoHighLevel doesn't recognize this token, so leads can't reach it. Copy the whole token with the copy button in the window GoHighLevel shows when you create the integration or rotate its token (its list of integrations shows only part of each token). Check it was made in this sub-account's Settings › Private Integrations, not in Agency settings, then paste it here again.", 'om-catalog' );
+		}
+		if ( false !== stripos( $msg, 'scope' ) ) {
+			return __( 'GoHighLevel accepted the token, but it is missing a permission. In GoHighLevel, edit the integration, tick View Contacts, Edit Contacts, View Custom Fields and Edit Custom Fields, and save.', 'om-catalog' );
+		}
+		if ( in_array( $status, array( 401, 403 ), true ) && false !== stripos( $msg, 'location' ) ) {
+			return __( 'This token belongs to a different sub-account than the Location ID. Check both come from the same sub-account.', 'om-catalog' );
+		}
+		/* translators: %s: GoHighLevel's answer. */
+		return sprintf( __( "GoHighLevel couldn't check the token (%s). It's checked again the next time the token is saved.", 'om-catalog' ), $msg );
 	}
 
 	/* ---------------------------------------------------------------
@@ -68,7 +160,7 @@ class OM_CRM {
 	}
 
 	private static function ghl_ready() {
-		return in_array( self::mode(), array( 'ghl', 'both' ), true ) && '' !== trim( (string) get_option( 'om_crm_ghl_token', '' ) ) && '' !== trim( (string) get_option( 'om_crm_ghl_location', '' ) );
+		return in_array( self::mode(), array( 'ghl', 'both' ), true ) && '' !== self::token() && '' !== trim( (string) get_option( 'om_crm_ghl_location', '' ) );
 	}
 
 	private static function webhook_ready() {
@@ -496,7 +588,7 @@ class OM_CRM {
 
 	/** GoHighLevel: upsert the contact with its fields, add tags, add the note, open an opportunity. */
 	private static function send_ghl( $lead ) {
-		$token    = trim( (string) get_option( 'om_crm_ghl_token', '' ) );
+		$token    = self::token();
 		$location = trim( (string) get_option( 'om_crm_ghl_location', '' ) );
 		$contact  = array_filter(
 			array(
@@ -644,7 +736,7 @@ class OM_CRM {
 
 	/** What is kept about the fields, for this token and location. */
 	private static function fields_state() {
-		$sig   = md5( trim( (string) get_option( 'om_crm_ghl_token', '' ) ) . '|' . trim( (string) get_option( 'om_crm_ghl_location', '' ) ) );
+		$sig   = md5( self::token() . '|' . trim( (string) get_option( 'om_crm_ghl_location', '' ) ) );
 		$saved = get_option( self::FIELDS_OPTION );
 		$base  = array(
 			'sig'   => $sig,
@@ -672,7 +764,7 @@ class OM_CRM {
 	 * @return array { ids: key => id, error: '' or what went wrong, at }
 	 */
 	public static function ghl_fields( $force = false ) {
-		$token    = trim( (string) get_option( 'om_crm_ghl_token', '' ) );
+		$token    = self::token();
 		$location = trim( (string) get_option( 'om_crm_ghl_location', '' ) );
 		$state    = self::fields_state();
 		$defs     = self::field_defs();
@@ -764,7 +856,7 @@ class OM_CRM {
 				'text'  => __( 'Off: the details go in the note only.', 'om-catalog' ),
 			);
 		}
-		if ( '' === trim( (string) get_option( 'om_crm_ghl_token', '' ) ) || '' === trim( (string) get_option( 'om_crm_ghl_location', '' ) ) ) {
+		if ( '' === self::token() || '' === trim( (string) get_option( 'om_crm_ghl_location', '' ) ) ) {
 			return array(
 				'state' => 'waiting',
 				'text'  => __( 'Add your token and Location ID first.', 'om-catalog' ),
@@ -807,7 +899,7 @@ class OM_CRM {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => 'Not allowed.' ), 403 );
 		}
-		if ( ! self::fields_on() || '' === trim( (string) get_option( 'om_crm_ghl_token', '' ) ) || '' === trim( (string) get_option( 'om_crm_ghl_location', '' ) ) ) {
+		if ( ! self::fields_on() || '' === self::token() || '' === trim( (string) get_option( 'om_crm_ghl_location', '' ) ) ) {
 			wp_send_json_error( array( 'message' => self::fields_status()['text'] ) );
 		}
 		self::ghl_fields( true );
@@ -969,7 +1061,9 @@ class OM_CRM {
 		return array(
 			'mode'        => self::mode(),
 			'ghl'         => array(
-				'token_saved' => '' !== trim( (string) get_option( 'om_crm_ghl_token', '' ) ),
+				'token_saved' => '' !== self::token(),
+				'token_shape' => '' !== self::token() ? self::token_shape( self::token() ) : null,
+				'check'       => self::check_for_report(),
 				'location'    => (string) get_option( 'om_crm_ghl_location', '' ),
 				'pipeline'    => (string) get_option( 'om_crm_ghl_pipeline', '' ),
 				'stage'       => (string) get_option( 'om_crm_ghl_stage', '' ),
@@ -985,6 +1079,19 @@ class OM_CRM {
 			'kinds_sent'  => $events,
 			'retry_queue' => self::queued(),
 			'last'        => $out,
+		);
+	}
+
+	/** The last token check, without what ties it to the token. */
+	private static function check_for_report() {
+		$check = self::check_status();
+		if ( ! $check ) {
+			return null;
+		}
+		return array(
+			'at'      => gmdate( 'Y-m-d H:i:s', (int) $check['at'] ) . ' UTC',
+			'ok'      => ! empty( $check['ok'] ),
+			'message' => (string) $check['message'],
 		);
 	}
 

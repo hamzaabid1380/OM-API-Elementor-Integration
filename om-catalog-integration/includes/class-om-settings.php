@@ -48,6 +48,22 @@ class OM_Settings {
 				},
 			)
 		);
+		// Settings › CRM: does GoHighLevel accept the saved token? Reads the location's contact
+		// fields, so nothing is sent or changed. Never shows the token.
+		register_rest_route(
+			'om-catalog/v1',
+			'/crm-check',
+			array(
+				'methods'             => 'POST',
+				'callback'            => static function () {
+					$check = class_exists( 'OM_CRM' ) ? OM_CRM::check_token() : null;
+					return rest_ensure_response( $check ? array( 'ok' => ! empty( $check['ok'] ), 'message' => (string) $check['message'] ) : array( 'ok' => false, 'message' => 'Add the token and Location ID first.' ) );
+				},
+				'permission_callback' => static function () {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
 		// Settings › CRM › "Send a test lead", for an admin checking the site from afar. The test
 		// lead's email is test@example.com, so no real person's details reach the CRM.
 		register_rest_route(
@@ -223,7 +239,25 @@ class OM_Settings {
 		register_setting( 'om_catalog_settings', 'om_hint_promise', array( 'sanitize_callback' => static function ( $v ) { return mb_substr( sanitize_text_field( (string) $v ), 0, 160 ); } ) );
 		// CRM (1.36).
 		register_setting( 'om_catalog_settings', 'om_crm_mode', array( 'sanitize_callback' => static function ( $v ) { return in_array( $v, array( 'off', 'ghl', 'webhook', 'both' ), true ) ? $v : 'off'; } ) );
-		register_setting( 'om_catalog_settings', 'om_crm_ghl_token', array( 'sanitize_callback' => static function ( $v ) { $v = trim( (string) $v ); return '' === $v ? (string) get_option( 'om_crm_ghl_token', '' ) : $v; } ) );
+		register_setting(
+			'om_catalog_settings',
+			'om_crm_ghl_token',
+			array(
+				'sanitize_callback' => static function ( $v ) {
+					$old = (string) get_option( 'om_crm_ghl_token', '' );
+					$v   = class_exists( 'OM_CRM' ) ? OM_CRM::clean_token( $v ) : trim( (string) $v );
+					if ( '' === $v ) {
+						return $old;
+					}
+					// The list of integrations in GoHighLevel shows each token shortened, with dots.
+					if ( class_exists( 'OM_CRM' ) && OM_CRM::token_masked( $v ) ) {
+						add_settings_error( 'om_catalog_settings', 'om_crm_ghl_token', __( "That is the shortened token GoHighLevel shows in its list of integrations, so it wasn't saved. Copy the whole token with the copy button in the window GoHighLevel shows when you create the integration or rotate its token.", 'om-catalog' ) );
+						return $old;
+					}
+					return $v;
+				},
+			)
+		);
 		foreach ( array( 'om_crm_ghl_location', 'om_crm_ghl_pipeline', 'om_crm_ghl_stage', 'om_crm_tags', 'om_crm_source', 'om_crm_webhook_secret' ) as $crm_opt ) {
 			register_setting( 'om_catalog_settings', $crm_opt, array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		}
@@ -1309,7 +1343,29 @@ class OM_Settings {
 						<th><label for="om_crm_ghl_token">GoHighLevel</label></th>
 						<td>
 							<input type="password" id="om_crm_ghl_token" name="om_crm_ghl_token" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo '' !== $crm_token ? 'Saved (leave blank to keep it)' : 'pit-…'; ?>" aria-label="Private integration token" />
-							<div data-om-live="crm-token"><?php if ( '' !== $crm_token ) : ?><p class="om-cred-saved" style="margin:6px 0 0;color:#008a20">&#10004; Token saved (ending in …<?php echo esc_html( substr( $crm_token, -4 ) ); ?>)</p><?php endif; ?></div>
+							<div data-om-live="crm-token">
+								<?php
+								// A token refused as it was saved (the shortened copy from GoHighLevel's list).
+								foreach ( get_settings_errors( 'om_catalog_settings' ) as $crm_notice ) {
+									if ( 'om_crm_ghl_token' === ( $crm_notice['code'] ?? '' ) ) {
+										echo '<p style="margin:6px 0 0;color:#d63638">&#10006; ' . esc_html( $crm_notice['message'] ) . '</p>';
+									}
+								}
+								?>
+								<?php if ( '' !== $crm_token ) : ?>
+								<?php
+								// What GoHighLevel said about this token (checked when it's saved, or now if it never was).
+								$crm_check = null;
+								if ( class_exists( 'OM_CRM' ) && '' !== trim( (string) get_option( 'om_crm_ghl_location', '' ) ) ) {
+									$crm_check = OM_CRM::check_status();
+									if ( ! $crm_check ) {
+										$crm_check = OM_CRM::check_token();
+									}
+								}
+								$crm_bad = $crm_check && empty( $crm_check['ok'] );
+								?>
+								<p class="om-cred-saved" style="margin:6px 0 0;color:<?php echo $crm_bad ? '#d63638' : '#008a20'; ?>"><?php echo $crm_bad ? '&#10006;' : '&#10004;'; ?> Token saved (ending in …<?php echo esc_html( substr( class_exists( 'OM_CRM' ) ? OM_CRM::clean_token( $crm_token ) : $crm_token, -4 ) ); ?>)<?php echo $crm_check ? ': ' . esc_html( $crm_check['message'] ) : ''; ?></p>
+							<?php endif; ?></div>
 							<p class="description"><strong>Private integration token</strong>: in GoHighLevel, Settings › Private Integrations › Create new, with the scopes <em>View Contacts</em> and <em>Edit Contacts</em> (contacts.readonly, contacts.write), <em>View Custom Fields</em> and <em>Edit Custom Fields</em> (locations/customFields.readonly, locations/customFields.write) and, for opportunities, <em>Edit Opportunities</em> (opportunities.write). Already have a token? Edit that integration in GoHighLevel and tick the custom field scopes too.</p>
 							<input type="text" name="om_crm_ghl_location" value="<?php echo esc_attr( get_option( 'om_crm_ghl_location', '' ) ); ?>" class="regular-text" placeholder="Location ID" aria-label="Location ID" style="margin-top:8px" />
 							<p class="description"><strong>Location ID</strong>: Settings › Business Profile (or the long code in your GHL web address after /location/).</p>
