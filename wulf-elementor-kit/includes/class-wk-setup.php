@@ -223,7 +223,7 @@ class WK_Setup {
 
 	/** The WordPress options this can change, each with its check (null: not accepted). */
 	private static function option_rules() {
-		return array(
+		$rules = array(
 			'permalink_structure'    => static function ( $v ) {
 				return is_string( $v ) && in_array( $v, self::PERMALINKS, true ) ? $v : null;
 			},
@@ -276,6 +276,14 @@ class WK_Setup {
 				return is_string( $v ) && strlen( $v ) <= 60 ? sanitize_text_field( $v ) : null;
 			},
 		);
+		// Which kinds of lead go to the CRM, stored as the catalog's own settings store them ('1' / '0').
+		$flag = static function ( $v ) {
+			return in_array( (string) $v, array( '0', '1' ), true ) ? (string) $v : null;
+		};
+		foreach ( array( 'om_crm_ev_inquiry', 'om_crm_ev_saved', 'om_crm_ev_design', 'om_crm_ev_hint', 'om_crm_ghl_fields_on' ) as $key ) {
+			$rules[ $key ] = $flag;
+		}
+		return $rules;
 	}
 
 	private static function state() {

@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.42.7
+Stable tag: 1.42.8
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,9 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.42.8 =
+* Remote setup can also choose which kinds of lead go to the CRM (inquiries, saved designs, ring designs, hints) and whether leads fill in the CRM's contact fields, so a new site can match the one it replaces. The GoHighLevel token is still only entered in WordPress.
 
 = 1.42.7 =
 * Remote setup (admin-only, while Remote setup is on) can also set the page WordPress links as the
