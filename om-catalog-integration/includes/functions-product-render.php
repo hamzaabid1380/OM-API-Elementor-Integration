@@ -896,7 +896,7 @@ function om_render_gallery( $product, $title, $opts = array() ) {
 			<?php endif; ?>
 			<div class="om-main-video"<?php echo $video_first ? '' : ' hidden'; ?>>
 				<?php if ( $video_first ) : ?>
-					<?php echo om_video_embed( $main_video, $title, (bool) $o['autoplay'], $poster ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the renderer. ?>
+					<?php echo om_video_embed( $main_video, $title, (bool) $o['autoplay'], $poster, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the renderer. ?>
 				<?php endif; ?>
 			</div>
 			<?php if ( $media['videos'] && $o['fullscreen'] && $o['lightbox'] ) : ?>
@@ -1006,18 +1006,22 @@ function om_is_video_file( $url ) {
  *
  * Files (mp4/webm/mov) play in a <video>: with $autoplay, muted, looping
  * and inline (browsers only allow muted autoplay), showing the poster
- * until the first frame arrives. YouTube / Vimeo links become their embed
- * players (muted autoplay + loop when asked); any other link (e.g. a 360°
- * viewer page) loads in an iframe as it is.
+ * until the first frame arrives. With $defer the file isn't fetched
+ * while the page loads: the poster shows, and the script starts the
+ * video once the page has loaded and while it is in view (the supplier's
+ * 360° files are often over 10 MB). YouTube / Vimeo links become their
+ * embed players (muted autoplay + loop when asked); any other link (e.g.
+ * a 360° viewer page) loads in an iframe as it is.
  */
-function om_video_embed( $url, $title = '', $autoplay = false, $poster = '' ) {
+function om_video_embed( $url, $title = '', $autoplay = false, $poster = '', $defer = false ) {
 	if ( om_is_video_file( $url ) ) {
+		$defer = $defer && $autoplay;
 		return sprintf(
 			'<video class="om-video" src="%1$s"%2$s playsinline muted loop %3$s preload="%4$s" aria-label="%5$s"></video>',
 			esc_url( $url ),
 			$poster ? ' poster="' . esc_url( $poster ) . '"' : '',
-			$autoplay ? 'autoplay' : 'controls',
-			$autoplay ? 'auto' : 'metadata',
+			$defer ? 'data-om-play-later' : ( $autoplay ? 'autoplay' : 'controls' ),
+			$defer ? 'none' : ( $autoplay ? 'auto' : 'metadata' ),
 			esc_attr( $title )
 		);
 	}

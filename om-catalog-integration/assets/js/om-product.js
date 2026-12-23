@@ -260,7 +260,9 @@
 
 	// Autoplaying product videos run muted (browsers require it); give
 	// them a sound toggle, and respect reduced-motion / data-saver
-	// visitors by starting paused with controls instead.
+	// visitors by starting paused with controls instead. The page's first
+	// video (data-om-play-later, nothing fetched yet) starts once the page
+	// has loaded, and only while it is in view: the file can be over 10 MB.
 	function decorateMainVideo($gallery) {
 		var $box = $gallery.find('.om-main-video');
 		var video = $box.find('video')[0];
@@ -271,6 +273,8 @@
 		if (video.error) { videoFailed($gallery); return; }
 		var initial = !$gallery.data('omDecorated');
 		$gallery.data('omDecorated', true);
+		var deferred = video.hasAttribute('data-om-play-later');
+		video.removeAttribute('data-om-play-later');
 		// "Autoplay" off in the widget: the first video waits for a click
 		// (later ones start because the visitor clicked their thumbnail).
 		if (reduceMotion || saveData || (initial && $gallery.is('[data-om-no-autoplay]'))) {
@@ -279,8 +283,28 @@
 			video.controls = true;
 			return;
 		}
-		var play = video.play && video.play();
-		if (play && play.catch) { play.catch(function () { video.controls = true; }); }
+		// Autoplay refused (e.g. a phone's low-power mode): show controls.
+		function play() {
+			var p = video.play && video.play();
+			if (p && p.catch) { p.catch(function (e) { if (e && e.name === 'NotAllowedError') { video.controls = true; } }); }
+		}
+		// Play while in view, pause when scrolled away.
+		function start() {
+			if (!video.isConnected) { return; }
+			if (!window.IntersectionObserver) { play(); return; }
+			new IntersectionObserver(function (entries) {
+				if (!video.isConnected) { return; }
+				if (entries[0].isIntersecting) { play(); } else { video.pause(); }
+			}, { threshold: 0.2 }).observe(video);
+		}
+		if (deferred && document.readyState !== 'complete') {
+			var started = false;
+			var go = function () { if (!started) { started = true; start(); } };
+			window.addEventListener('load', go, { once: true });
+			setTimeout(go, 4000);
+		} else {
+			start();
+		}
 		// Sound toggle (unless the widget turns it off).
 		if (!$gallery.is('[data-om-no-sound]')) {
 			$('<button type="button" class="om-sound" aria-pressed="false"></button>')
@@ -291,13 +315,6 @@
 						.attr('aria-label', video.muted ? t('unmute', 'Turn sound on') : t('mute', 'Turn sound off'));
 				})
 				.appendTo($box);
-		}
-		// Pause while scrolled out of view.
-		if (window.IntersectionObserver) {
-			new IntersectionObserver(function (entries) {
-				if (!video.isConnected) { return; }
-				if (entries[0].isIntersecting) { video.play && video.play().catch(function () {}); } else { video.pause(); }
-			}, { threshold: 0.2 }).observe(video);
 		}
 	}
 

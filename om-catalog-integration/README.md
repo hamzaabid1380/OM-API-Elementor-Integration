@@ -317,6 +317,14 @@ updates the choice. The line label above the product name ("ENGAGEMENT RINGS") l
 page and looks as before, underlined on hover. Without Rank Math or Yoast, the plugin prints the
 breadcrumb data itself. Filter: "om_line_page".
 
+**1.51.13, product video after the page:** a product page's first video, the supplier's 360° file
+(often over 10 MB), no longer downloads while the page loads. The photo shows first, as the
+video's cover, and the video starts once the page has loaded and while it is in view, so the page
+appears sooner, above all on phones. It looks and plays as before. Visitors who prefer reduced
+motion or save data get the cover photo with a play button and download nothing until they press
+it. Videos opened from the thumbnails, quick view or a colour change start straight away, as
+before.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
