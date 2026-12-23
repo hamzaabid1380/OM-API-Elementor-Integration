@@ -59,7 +59,7 @@ class WK_Settings {
 			'c_gold'        => '#d6b97f',
 			'c_gold_deep'   => '#b8955a',
 			'c_gold_ink'    => '#7a5b24',
-			'c_gold_hd'     => '#a8823c',
+			'c_gold_hd'     => '#a27d39',
 			'font_serif'    => 'Fraunces',
 			'font_sans'     => 'Manrope',
 			'google_fonts'  => '1',

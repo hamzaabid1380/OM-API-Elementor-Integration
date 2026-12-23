@@ -1212,7 +1212,7 @@ body.wk-calm .wk.wk .split .eyebrow { color: var(--sub); }
    On a dark section every colour flips (text, lines, links, buttons). Light "cards" inside a dark
    section (product photos, white boxes) keep the light-scheme colours. The script switches a section
    to dark automatically when its background is dark, or follows Section › Text colors. */
-.wk { --gold-hd: #a8823c; }
+.wk { --gold-hd: #a27d39; }
 .wk { --ink-l: var(--ink); --text-l: var(--text); --sub-l: var(--sub); --line-l: var(--line); --field-l: var(--field); --gold-ink-l: var(--gold-ink); }
 .wk.wk .dark { --ink: #fff; --text: #e3e6eb; --sub: var(--sub-night); --line: var(--line-night); --field: rgba(255, 255, 255, .45); --gold-ink: var(--gold); --gold-hd: var(--gold); color: var(--text); }
 .wk.wk .dark :is(.wk-isl, .spot-ring, .spot-pick button, .sc-thumbs button, .alts button, .seg button[aria-selected="true"], .spot-metals button:not([aria-checked="true"])) { --ink: var(--ink-l); --text: var(--text-l); --sub: var(--sub-l); --line: var(--line-l); --field: var(--field-l); --gold-ink: var(--gold-ink-l); color: var(--text); }

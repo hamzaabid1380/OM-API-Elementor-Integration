@@ -172,13 +172,17 @@ class WK_Posts_Widget extends WK_Widget {
 		// A full list (with page numbers) stacks on phones; a short teaser row stays a swipe row.
 		echo '<div class="posts' . ( 'main' === $s['source'] || $pager ? ' posts-list' : '' ) . '">';
 		$wide = 'wide' === ( $s['shape'] ?? '' );
+		// Post titles sit one level under the section title. A section with only its small label (the
+		// blog's own list) puts them right under the page's title, as h2.
+		$head_tag = in_array( $s['title_tag'] ?? 'h2', array( 'h1', 'h2', 'h3' ), true ) ? (string) $s['title_tag'] : '';
+		$card_tag = '' !== trim( (string) $s['title'] ) && '' !== $head_tag ? 'h' . ( (int) substr( $head_tag, 1 ) + 1 ) : 'h2';
 		foreach ( $items as $p ) {
 			// A post with no featured image shows the Wulf mark on the ivory tone, not an empty box.
 			echo '<article class="post"><div class="slot pv' . ( 'cover' === $s['fit'] || $wide ? ' fit-cover' : '' ) . ( $wide ? ' shape-wide' : '' ) . ( $p['img'] ? '' : ' no-img' ) . '">' . ( $p['img'] ? '<img src="' . esc_url( $p['img'] ) . '" alt="" loading="lazy" decoding="async">' : WK_Icons::svg( 'mono' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			if ( $p['kicker'] ) {
 				echo '<small>' . esc_html( $p['kicker'] ) . '</small>';
 			}
-			echo '<h3 class="h3"><a' . self::link_attrs( $p['link'] ) . '>' . esc_html( $p['title'] ) . '</a></h3>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<' . $card_tag . ' class="h3"><a' . self::link_attrs( $p['link'] ) . '>' . esc_html( $p['title'] ) . '</a></' . $card_tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			if ( $p['text'] ) {
 				echo '<p>' . esc_html( $p['text'] ) . '</p>';
 			}

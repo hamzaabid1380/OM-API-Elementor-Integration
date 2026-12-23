@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.42.4
+Stable tag: 1.42.5
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,14 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.42.5 =
+* Blog list: in a posts section with no title (only its small label, as on the blog page), the post
+  titles are h2s, so the headings run in order under the page title for screen readers and search
+  engines. They look the same.
+* "Gold words in headings" now defaults to #a27d39, a shade darker than #a8823c, so large gold words
+  pass the 3:1 contrast check on the beige bands as well as on white. A colour already saved in
+  Settings stays as it is.
 
 = 1.42.4 =
 * Remote setup (admins only): the OM catalog report also lists its calls to Overnight Mountings per
