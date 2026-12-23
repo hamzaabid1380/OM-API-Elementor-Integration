@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.42.6
+Stable tag: 1.42.7
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,12 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.42.7 =
+* Remote setup (admin-only, while Remote setup is on) can also set the page WordPress links as the
+  privacy policy, where the OM catalog emails its inquiries, the catalog's popular searches, and the
+  catalog's CRM settings that aren't secret (where leads go, the GoHighLevel location, pipeline and
+  stage, tags and source). The CRM token is never sent this way: it is entered on its settings page.
 
 = 1.42.6 =
 * Catalog pieces show the catalog's own price: a piece in the first-screen showcase, the ring quiz,

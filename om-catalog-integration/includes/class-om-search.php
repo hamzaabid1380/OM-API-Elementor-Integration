@@ -17,6 +17,37 @@ class OM_Search {
 	/** Safety cap on how much of a line is indexed (API calls = cap / 500). */
 	const MAX_INDEXED = 6000;
 
+	/**
+	 * Words that don't say which design is meant ("classic diamond bangle", "14k gold earrings"):
+	 * every design is diamond jewelry made in every metal. Left out when other words remain.
+	 */
+	const GENERIC = array( 'a', 'an', 'and', 'the', 'of', 'for', 'with', 'in', 'on', 'my', 'her', 'his', 'diamond', 'classic', 'fine', 'jewelry', 'jewellery', 'piece', 'style', 'design', 'real', 'genuine', 'lady', 'ladies', 'woman', 'women', 'womens', 'gold', 'white', 'yellow', 'rose', 'platinum', 'silver', 'sterling', 'metal', 'karat', 'kt', '10k', '14k', '18k', '10kt', '14kt', '18kt', 'setting', 'mounting', 'semi', 'mount' );
+
+	/** Words a line answers to besides its own name ("wedding ring" → wedding bands). */
+	const LINE_WORDS = array(
+		'engagement-rings' => array( 'bridal', 'proposal' ),
+		'wedding-bands'    => array( 'ring' ),
+	);
+
+	/**
+	 * Words people search with for a kind of design the catalog files under another name:
+	 * the categories to try, in order (a colored stone or a birthstone is a "Color" design,
+	 * a mother's ring holds birthstones).
+	 */
+	const ALIASES = array(
+		'sapphire'   => array( 'color' ),
+		'ruby'       => array( 'color' ),
+		'emerald'    => array( 'color' ),
+		'gemstone'   => array( 'color' ),
+		'gem'        => array( 'color' ),
+		'colored'    => array( 'color' ),
+		'coloured'   => array( 'color' ),
+		'colour'     => array( 'color' ),
+		'birthstone' => array( 'mother', 'color' ),
+		'huggy'      => array( 'huggie' ),
+		'dangle'     => array( 'dangle', 'drop' ),
+	);
+
 	private static $instance = null;
 
 	public static function instance() {
@@ -30,6 +61,69 @@ class OM_Search {
 		add_action( 'wp_ajax_om_suggest', array( $this, 'handle_suggest' ) );
 		add_shortcode( 'om_search', array( $this, 'shortcode' ) );
 		add_action( 'wp_ajax_nopriv_om_suggest', array( $this, 'handle_suggest' ) );
+		add_action( 'rest_api_init', array( $this, 'register_check_route' ) );
+	}
+
+	/**
+	 * GET /wp-json/om-catalog/v1/search-check?q=…[&line=…][&word=…] (admins only, read only):
+	 * what a search means in each line (the category or whole line a catalog page shows for it)
+	 * and what the words find in designs' names; with word=, how many names hold that word.
+	 */
+	public function register_check_route() {
+		register_rest_route(
+			'om-catalog/v1',
+			'/search-check',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'check' ),
+				'permission_callback' => static function () {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
+	}
+
+	public static function check( WP_REST_Request $request ) {
+		$q     = sanitize_text_field( (string) $request->get_param( 'q' ) );
+		$word  = self::normalize( sanitize_text_field( (string) $request->get_param( 'word' ) ) );
+		$only  = sanitize_title( (string) $request->get_param( 'line' ) );
+		$lines = '' !== $only ? array( $only ) : array_diff( array_keys( OM_Shortcodes::line_labels() ), array( 'in-stock' ) );
+		$out   = array( 'q' => $q, 'line_for' => '' !== $q ? self::line_for( $q ) : '', 'lines' => array() );
+		foreach ( $lines as $line ) {
+			$styles = self::categories( $line, true );
+			$row    = array();
+			if ( '' !== $q ) {
+				$meant         = self::understand( $q, $line, $styles );
+				$row['meant']  = $meant ? array(
+					'all'      => $meant['all'],
+					'category' => '' !== $meant['style'] ? (string) ( $styles[ $meant['style'] ] ?? $meant['style'] ) : '',
+					'filter'   => $meant['style'],
+				) : null;
+				$hits          = self::search( $line, $q );
+				$row['names']  = is_wp_error( $hits ) ? $hits->get_error_message() : count( $hits );
+				$row['sample'] = is_wp_error( $hits ) ? array() : array_slice( wp_list_pluck( $hits, 'title' ), 0, 5 );
+			}
+			if ( '' !== $word ) {
+				$index = self::get_index( $line );
+				if ( is_wp_error( $index ) ) {
+					$row['word'] = $index->get_error_message();
+				} else {
+					$with = array_values(
+						array_filter(
+							$index,
+							static function ( $r ) use ( $word ) {
+								return false !== strpos( self::normalize( $r['t'] . ' ' . $r['v'] ), $word );
+							}
+						)
+					);
+					$row['word']        = count( $with );
+					$row['word_sample'] = array_slice( array_values( array_unique( wp_list_pluck( $with, 't' ) ) ), 0, 8 );
+				}
+			}
+			$row['categories'] = count( $styles );
+			$out['lines'][ $line ] = $row;
+		}
+		return rest_ensure_response( $out );
 	}
 
 	/**
@@ -121,6 +215,294 @@ class OM_Search {
 		return trim( preg_replace( '/\s+/', ' ', $text ) );
 	}
 
+	/** The words of a text: letters, digits and the joins inside a word ("4-prong", "6x4", "1.5"). */
+	private static function words( $text ) {
+		$text = str_replace( array( "'", '’' ), '', self::normalize( $text ) );
+		return array_values( array_filter( preg_split( '/[^a-z0-9.\-+]+/', $text ), 'strlen' ) );
+	}
+
+	/** The forms a word may take in a name: itself and its singular ("hoops" → "hoop", "huggies" → "huggie"). */
+	private static function forms( $word ) {
+		$forms = array( $word );
+		$len   = strlen( $word );
+		if ( $len > 3 && 's' === substr( $word, -1 ) && 'ss' !== substr( $word, -2 ) ) {
+			$forms[] = substr( $word, 0, -1 );
+			if ( preg_match( '/(ches|shes|sses|xes)$/', $word ) ) {
+				$forms[] = substr( $word, 0, -2 );
+			}
+			if ( 'ies' === substr( $word, -3 ) ) {
+				$forms[] = substr( $word, 0, -3 ) . 'y';
+			}
+		}
+		return array_values( array_unique( $forms ) );
+	}
+
+	/** Does the word (or its singular) start one of these words? */
+	private static function word_in( $word, $words ) {
+		foreach ( self::forms( $word ) as $form ) {
+			foreach ( $words as $w ) {
+				if ( 0 === strpos( $w, $form ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** A search's words, without single letters and, when other words remain, without generic ones. */
+	private static function query_words( $query ) {
+		$words = array_values(
+			array_filter(
+				self::words( $query ),
+				static function ( $w ) {
+					return strlen( $w ) > 1 || ctype_digit( $w );
+				}
+			)
+		);
+		$specific = array_values(
+			array_filter(
+				$words,
+				static function ( $w ) {
+					return ! in_array( $w, self::GENERIC, true ) && ! in_array( rtrim( $w, 's' ), self::GENERIC, true );
+				}
+			)
+		);
+		return array( 'all' => $words, 'specific' => $specific );
+	}
+
+	/** The words a line answers to: its name's ("engagement", "ring") and LINE_WORDS'. */
+	public static function line_words( $line ) {
+		$labels = class_exists( 'OM_Shortcodes' ) ? OM_Shortcodes::line_labels() : array();
+		$name   = self::words( ( $labels[ $line ] ?? '' ) . ' ' . str_replace( '-', ' ', (string) $line ) );
+		$out    = array();
+		foreach ( $name as $w ) {
+			$out[] = self::forms( $w )[ count( self::forms( $w ) ) > 1 ? 1 : 0 ];
+		}
+		return array_values( array_unique( array_merge( $out, self::LINE_WORDS[ $line ] ?? array() ) ) );
+	}
+
+	/**
+	 * Splits a search's words into those naming the line itself and the rest. Words like
+	 * "diamond" and "gold" count as naming nothing in particular: when only they and the line's
+	 * name are left, 'all' is true (the whole line is meant).
+	 *
+	 * @param array  $words From query_words().
+	 * @return array [ rest => words still to match, own => line words found, all => bool ]
+	 */
+	private static function own_words( $words, $line ) {
+		$line_words = self::line_words( $line );
+		$rest       = array();
+		$own        = array();
+		foreach ( $words['specific'] as $w ) {
+			$is_own = false;
+			foreach ( self::forms( $w ) as $form ) {
+				foreach ( $line_words as $lw ) {
+					// "eng" while still typing counts as "engagement".
+					if ( $form === $lw || ( strlen( $form ) >= 3 && 0 === strpos( $lw, $form ) ) ) {
+						$is_own = true;
+					}
+				}
+			}
+			if ( $is_own ) {
+				$own[] = $w;
+			} else {
+				$rest[] = $w;
+			}
+		}
+		if ( ! $words['specific'] && $words['all'] ) {
+			// Only generic words ("diamond", "gold"): they are all there is to go on.
+			return array( 'rest' => array(), 'own' => array(), 'all' => true, 'generic' => $words['all'] );
+		}
+		return array( 'rest' => $rest, 'own' => $own, 'all' => ! $rest && $own, 'generic' => array() );
+	}
+
+	/**
+	 * What a search means in a line, for a catalog page to show it as its own filters would:
+	 * a category the search names ("hoops", "tennis bracelet", "love knot ring", "halo engagement
+	 * ring"), a shape ("oval halo"), or the whole line ("engagement rings", "gold earrings").
+	 *
+	 * @param string $query   What was typed.
+	 * @param string $line    The line.
+	 * @param array  $styles  The line's categories [ style filter value => label ].
+	 * @param array  $shapes  Shapes the page can filter by [ value => label ].
+	 * @return array|null [ style, shape, all ] or null when the search is for words in names.
+	 */
+	public static function understand( $query, $line, $styles = array(), $shapes = array() ) {
+		$split = self::own_words( self::query_words( self::normalize( $query ) ), $line );
+		if ( $split['all'] ) {
+			return array( 'style' => '', 'shape' => '', 'all' => true );
+		}
+		$rest  = $split['rest'];
+		$shape = '';
+		foreach ( (array) $shapes as $value => $label ) {
+			$shape_words = self::words( $label );
+			if ( $shape_words && count( array_intersect( $shape_words, $rest ) ) === count( $shape_words ) ) {
+				$shape = (string) $value;
+				$rest  = array_values( array_diff( $rest, $shape_words ) );
+				break;
+			}
+		}
+		if ( ! $rest ) {
+			return '' !== $shape ? array( 'style' => '', 'shape' => $shape, 'all' => false ) : null;
+		}
+		$style = self::category_for( $rest, $styles );
+		return '' !== $style ? array( 'style' => $style, 'shape' => $shape, 'all' => false ) : null;
+	}
+
+	/**
+	 * The category whose name holds every one of the words (as names or their singulars, or by
+	 * ALIASES): an exact name first, then the name with the fewest other words.
+	 */
+	private static function category_for( $words, $styles ) {
+		$tries = array( $words );
+		foreach ( $words as $i => $w ) {
+			foreach ( self::forms( $w ) as $form ) {
+				foreach ( self::ALIASES[ $form ] ?? array() as $alias ) {
+					$swap       = $words;
+					$swap[ $i ] = $alias;
+					$tries[]    = $swap;
+				}
+			}
+		}
+		foreach ( $tries as $try ) {
+			$best      = '';
+			$best_cost = PHP_INT_MAX;
+			foreach ( (array) $styles as $value => $label ) {
+				foreach ( array_merge( array( (string) $label ), explode( ',', (string) $value ) ) as $name ) {
+					$name_words = self::words( $name );
+					if ( ! $name_words ) {
+						continue;
+					}
+					foreach ( $try as $w ) {
+						if ( ! self::word_in( $w, $name_words ) ) {
+							continue 2;
+						}
+					}
+					$cost = count( $name_words ) - count( $try );
+					if ( $cost < $best_cost || ( $cost === $best_cost && strlen( (string) $label ) < strlen( (string) ( $styles[ $best ] ?? '' ) ) ) ) {
+						$best      = (string) $value;
+						$best_cost = $cost;
+					}
+				}
+			}
+			if ( '' !== $best ) {
+				return $best;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * A line's categories as its catalog page's filters list them [ style filter value => label ],
+	 * subcategories included under their own name ("In Line / Tennis" is "Tennis").
+	 *
+	 * @param bool $fetch Ask Overnight Mountings when they aren't known yet.
+	 */
+	public static function categories( $line, $fetch = false ) {
+		$out = array();
+		foreach ( OM_API_Client::get_line_collections( $line, $fetch ) as $group ) {
+			foreach ( (array) $group['options'] as $value => $label ) {
+				$pos           = strpos( (string) $label, ' / ' );
+				$out[ $value ] = false !== $pos ? substr( (string) $label, $pos + 3 ) : (string) $label;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Of a page's lines, the one a search names ("halo engagement ring" → engagement rings): the
+	 * line with the most of its name in the search, all of it there; else the only line with
+	 * part of its name there ("anniversary band" → wedding bands). '' when none is named.
+	 */
+	public static function line_named( $query, $lines ) {
+		$words = self::query_words( self::normalize( $query ) )['specific'];
+		$best  = '';
+		$most  = 0;
+		$part  = array();
+		foreach ( (array) $lines as $line ) {
+			$labels = class_exists( 'OM_Shortcodes' ) ? OM_Shortcodes::line_labels() : array();
+			$name   = self::words( $labels[ $line ] ?? str_replace( '-', ' ', (string) $line ) );
+			if ( ! $name ) {
+				continue;
+			}
+			$found = 0;
+			foreach ( $name as $nw ) {
+				foreach ( $words as $w ) {
+					if ( in_array( $nw, self::forms( $w ), true ) || in_array( self::forms( $nw )[ count( self::forms( $nw ) ) > 1 ? 1 : 0 ], self::forms( $w ), true ) ) {
+						$found++;
+						break;
+					}
+				}
+			}
+			if ( $found === count( $name ) && $found > $most ) {
+				$best = (string) $line;
+				$most = $found;
+			} elseif ( $found ) {
+				$part[ (string) $line ] = $found;
+			}
+		}
+		if ( '' === $best && $part ) {
+			arsort( $part );
+			$top = array_values( $part );
+			if ( 1 === count( $part ) || $top[0] > $top[1] ) {
+				$best = (string) key( $part );
+			}
+		}
+		return $best;
+	}
+
+	/**
+	 * The line a search belongs to among all lines: the one it names, else the only one with a
+	 * category it names (only categories already known). '' when it could be several or any.
+	 */
+	public static function line_for( $query ) {
+		static $memo = array();
+		$key = strtolower( (string) $query );
+		if ( isset( $memo[ $key ] ) ) {
+			return $memo[ $key ];
+		}
+		$lines = array_diff( array_keys( class_exists( 'OM_Shortcodes' ) ? OM_Shortcodes::line_labels() : array() ), array( 'in-stock' ) );
+		$line  = self::line_named( $query, $lines );
+		if ( '' === $line ) {
+			$with = array();
+			foreach ( $lines as $candidate ) {
+				$meant = self::understand( $query, $candidate, self::categories( $candidate ) );
+				if ( $meant && '' !== $meant['style'] ) {
+					$with[] = (string) $candidate;
+				}
+			}
+			$line = 1 === count( $with ) ? $with[0] : '';
+		}
+		$memo[ $key ] = $line;
+		return $line;
+	}
+
+	/**
+	 * "Popular searches" for a search box: on a page of one line, those that belong to it (or
+	 * could be any line's), so an earrings page suggests "Hoops" and not "Tennis bracelet".
+	 *
+	 * @param string[] $lines The box's lines.
+	 */
+	public static function popular_for( $lines ) {
+		$all   = function_exists( 'om_popular_searches' ) ? om_popular_searches( 0 ) : array();
+		$lines = array_values( array_filter( (array) $lines ) );
+		if ( count( $lines ) !== 1 ) {
+			return array_slice( $all, 0, 8 );
+		}
+		$own = array_filter(
+			$all,
+			static function ( $term ) use ( $lines ) {
+				$line = self::line_for( $term );
+				if ( '' !== $line ) {
+					return $line === $lines[0];
+				}
+				// A search for no line in particular ("sapphire"): here if it means something here.
+				return null !== self::understand( $term, $lines[0], self::categories( $lines[0] ) );
+			}
+		);
+		return array_slice( array_values( $own ), 0, 8 );
+	}
+
 	/**
 	 * Search a line. Every word must appear in the title, style number or
 	 * variant; exact and leading style-number matches rank first, then
@@ -138,14 +520,19 @@ class OM_Search {
 			return $index;
 		}
 
-		$words   = explode( ' ', $query );
+		// The words that must match: the line's own name ("engagement ring" in the engagement
+		// line) and words like "diamond" or "14k gold" say nothing more; when that leaves nothing,
+		// every design in the line answers.
+		$words = self::own_words( self::query_words( $query ), $line )['rest'];
 		$results = array();
 		foreach ( $index as $row ) {
 			$style = self::normalize( $row['s'] );
 			$title = self::normalize( $row['t'] );
-			$hay   = $title . ' ' . $style . ' ' . self::normalize( $row['v'] );
+			$name  = self::words( $title . ' ' . self::normalize( $row['v'] ) );
 			foreach ( $words as $word ) {
-				if ( false === strpos( $hay, $word ) ) {
+				// A word matches the start of a word in the name ("hoop" finds "Hoops", "men"
+				// doesn't find "women"), or any part of the style number.
+				if ( ! self::word_in( $word, $name ) && false === strpos( $style, $word ) ) {
 					continue 2;
 				}
 			}

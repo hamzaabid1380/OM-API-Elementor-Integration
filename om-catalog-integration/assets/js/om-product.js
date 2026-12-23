@@ -1518,7 +1518,8 @@
 		var $list = $form.find('.om-suggest').empty();
 		var viewed = viewedFor($form);
 		var recent = readRecentSearches();
-		var popular = (cfg.popular || []).filter(function (p) { return recent.map(function (r) { return r.toLowerCase(); }).indexOf(String(p).toLowerCase()) === -1; });
+		var own = $form.data('omPopular');
+		var popular = (Array.isArray(own) ? own : (cfg.popular || [])).filter(function (p) { return recent.map(function (r) { return r.toLowerCase(); }).indexOf(String(p).toLowerCase()) === -1; });
 		if (!viewed.length && !recent.length && !popular.length) { closeSuggest($form); return; }
 		if (viewed.length) {
 			$list.append(viewedSection($list, $form, viewed));

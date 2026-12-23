@@ -33,8 +33,8 @@ class OM_Settings {
 
 	/**
 	 * GET /wp-json/om-catalog/v1/connection (admins only, read only): the connection to Overnight
-	 * Mountings as the Settings page shows it, its calls per minute the last hour (what made them)
-	 * and the background refresh. Nothing secret: no login, no token.
+	 * Mountings as the Settings page shows it, its calls per minute the last hour (what made them),
+	 * the background refresh, and where leads go (CRM). Nothing secret: no login, no token.
 	 */
 	public function register_connection_route() {
 		register_rest_route(
@@ -43,6 +43,21 @@ class OM_Settings {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( __CLASS__, 'connection_report' ),
+				'permission_callback' => static function () {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
+		// Settings › CRM › "Send a test lead", for an admin checking the site from afar. The test
+		// lead's email is test@example.com, so no real person's details reach the CRM.
+		register_rest_route(
+			'om-catalog/v1',
+			'/crm-test',
+			array(
+				'methods'             => 'POST',
+				'callback'            => static function () {
+					return rest_ensure_response( class_exists( 'OM_CRM' ) ? OM_CRM::send_test( 'test@example.com' ) : array( 'ok' => false, 'message' => 'The CRM link is not loaded.' ) );
+				},
 				'permission_callback' => static function () {
 					return current_user_can( 'manage_options' );
 				},
@@ -89,6 +104,8 @@ class OM_Settings {
 					'asked'   => (array) ( $rejected['asked'] ?? array() ),
 				) : null,
 				'calls'   => OM_API_Client::calls(),
+				// Where leads go (CRM settings that aren't secret, and the last deliveries).
+				'crm'     => class_exists( 'OM_CRM' ) ? OM_CRM::report() : null,
 				'refresh' => array(
 					'on'      => OM_Warmer::enabled(),
 					'ran'     => $utc( $warm['time'] ?? 0 ),

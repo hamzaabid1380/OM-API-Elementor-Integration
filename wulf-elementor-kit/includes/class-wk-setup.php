@@ -242,6 +242,39 @@ class WK_Setup {
 			'rank_math_wizard_completed'  => static function ( $v ) {
 				return in_array( (string) $v, array( '0', '1' ), true ) ? (int) $v : null;
 			},
+			// The page WordPress links as the privacy policy (footers, forms, the data tools).
+			'wp_page_for_privacy_policy'  => static function ( $v ) {
+				$id = absint( $v );
+				return ( 0 === $id || 'page' === get_post_type( $id ) ) ? $id : null;
+			},
+			// The OM catalog: where its inquiries are emailed, the searches its boxes suggest, and
+			// where leads go (the CRM settings that aren't secret; the token is entered on its
+			// Settings page, never sent here).
+			'om_inquiry_email'            => static function ( $v ) {
+				$v = trim( (string) $v );
+				return '' === $v || is_email( $v ) ? sanitize_email( $v ) : null;
+			},
+			'om_popular_searches'         => static function ( $v ) {
+				return is_string( $v ) && strlen( $v ) <= 400 ? sanitize_text_field( $v ) : null;
+			},
+			'om_crm_mode'                 => static function ( $v ) {
+				return in_array( (string) $v, array( 'off', 'ghl', 'webhook', 'both' ), true ) ? (string) $v : null;
+			},
+			'om_crm_ghl_location'         => static function ( $v ) {
+				return is_string( $v ) && preg_match( '/^[A-Za-z0-9]{0,64}$/', $v ) ? $v : null;
+			},
+			'om_crm_ghl_pipeline'         => static function ( $v ) {
+				return is_string( $v ) && preg_match( '/^[A-Za-z0-9-]{0,64}$/', $v ) ? $v : null;
+			},
+			'om_crm_ghl_stage'            => static function ( $v ) {
+				return is_string( $v ) && preg_match( '/^[A-Za-z0-9-]{0,64}$/', $v ) ? $v : null;
+			},
+			'om_crm_tags'                 => static function ( $v ) {
+				return is_string( $v ) && strlen( $v ) <= 200 ? sanitize_text_field( $v ) : null;
+			},
+			'om_crm_source'               => static function ( $v ) {
+				return is_string( $v ) && strlen( $v ) <= 60 ? sanitize_text_field( $v ) : null;
+			},
 		);
 	}
 

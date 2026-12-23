@@ -332,6 +332,25 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.51.17, searches find what people mean; where leads go:** a search that names a kind of design
+shows it as the catalog files it: "hoops", "diamond huggies", "diamond tennis bracelet", "classic
+diamond bangle", "love knot ring" and "halo engagement ring" open that category (Hoops, Huggies,
+Tennis, Bangles, Love Knot, Halo), as its filter would, with the words kept in the search box and
+"N results for …". A search that names only the line ("engagement ring", "14k gold earrings") shows
+the whole line; one with a shape ("oval halo") picks the shape too; "sapphire" and "birthstones"
+open the colored stone designs and mothers' rings. On a page with several lines, a search opens the
+line it names. Under each catalog search box, a "Popular" row offers the searches set in Settings ›
+Search that belong to the page's line ("Hoop earrings" and "Diamond huggies" on earrings, "Diamond
+tennis bracelets" on bracelets; the widget's "Popular searches under the box" turns it off), and the
+box's own suggestions list only those too. Searching names now matches whole words and their plurals ("hoop" finds "Hoops",
+"men" no longer finds "Women's") and leaves out words like "diamond", "classic" and "14k gold" when
+others remain. Searches by crawlers are no longer counted, and "Popular searches" chips are no
+longer followed by them (they walked from one empty search to the next hundreds of times). For an
+admin checking from afar: the connection report says where leads go (CRM settings that aren't
+secret, whether a token is saved, the last deliveries without anyone's email or phone),
+/om-catalog/v1/crm-test sends the settings page's test lead (as test@example.com), and
+/om-catalog/v1/search-check shows what a search means in each line.
+
 ## Visitor filters: top bar, dropdowns or sidebar
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):

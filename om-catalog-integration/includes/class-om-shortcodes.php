@@ -89,6 +89,12 @@ class OM_Shortcodes {
 		return implode( ',', array_filter( array_map( 'trim', explode( ',', (string) $list ) ) ) );
 	}
 
+	/** The product lines a catalog block covers. */
+	private static function box_lines( $atts ) {
+		$raw = '' !== trim( (string) ( $atts['lines'] ?? '' ) ) ? $atts['lines'] : ( $atts['line'] ?? '' );
+		return array_values( array_unique( array_filter( array_map( 'sanitize_title', explode( ',', (string) $raw ) ) ) ) );
+	}
+
 	/** Split a comma-separated list into trimmed, non-empty values. */
 	private static function csv( $list ) {
 		return array_values( array_filter( array_map( 'trim', explode( ',', (string) $list ) ), 'strlen' ) );
@@ -242,6 +248,8 @@ class OM_Shortcodes {
 				// The visitor's recently viewed designs in the search panel
 				// (how many; 0 = off).
 				'suggest_viewed'  => 4,
+				// A row of this line's popular searches under the box (yes/no).
+				'search_popular'  => 'yes',
 				// What suggestions search: line (the line being browsed),
 				// block (all of this block's lines, grouped) or all (every
 				// product line, grouped).
@@ -373,6 +381,26 @@ class OM_Shortcodes {
 		}
 		$active_line = ( '' !== $request['line'] && in_array( $request['line'], $lines, true ) ) ? $request['line'] : $lines[0];
 
+		// A search that names another of this block's lines ("halo engagement ring"), or a kind of
+		// design only another line has ("bangles"), opens that line, as picking its tab would.
+		$typed = 'yes' === $atts['show_search'] ? trim( (string) ( $request['q'] ?? '' ) ) : '';
+		if ( '' !== $typed && '' === $request['line'] && count( $lines ) > 1 ) {
+			$named = OM_Search::line_named( $typed, $lines );
+			if ( '' === $named ) {
+				foreach ( $lines as $candidate ) {
+					// Only the categories already known: no call to Overnight Mountings for this.
+					$meant = OM_Search::understand( $typed, $candidate, OM_Search::categories( $candidate ) );
+					if ( $meant && '' !== $meant['style'] ) {
+						$named = $candidate;
+						break;
+					}
+				}
+			}
+			if ( '' !== $named ) {
+				$active_line = $named;
+			}
+		}
+
 		$line_styles = self::parse_line_styles( $atts['line_styles'] );
 
 		// The default ("All") collection filter for the active line: the
@@ -410,6 +438,21 @@ class OM_Shortcodes {
 			'sort'  => 'featured' === $request['sort'] ? '' : ( ( '' !== $request['sort'] && isset( self::SORTS[ $request['sort'] ] ) ) ? $request['sort'] : ( isset( self::SORTS[ $atts['sort'] ] ) ? (string) $atts['sort'] : '' ) ),
 			'q'     => 'yes' === $atts['show_search'] ? trim( (string) ( $request['q'] ?? '' ) ) : '',
 		);
+
+		// A search that names one of the line's categories ("hoops", "tennis bracelet", "love knot
+		// ring", "halo engagement ring") shows that category, as its filter would: few designs'
+		// names say what kind they are. One that names only the line ("engagement rings", "14k gold
+		// earrings") shows the whole line. The words stay in the search box and the count line.
+		$state['asked'] = '';
+		if ( '' !== $state['q'] && '' === $state['style'] && '' === $state['shape'] ) {
+			$meant = OM_Search::understand( $state['q'], $active_line, $allowed_styles, $shape_options );
+			if ( $meant && ( '' === $meant['style'] || isset( $allowed_styles[ $meant['style'] ] ) ) ) {
+				$state['asked'] = $state['q'];
+				$state['style'] = $meant['style'];
+				$state['shape'] = isset( $shape_options[ $meant['shape'] ] ) ? $meant['shape'] : '';
+				$state['q']     = '';
+			}
+		}
 		$default_sort = isset( self::SORTS[ $atts['sort'] ] ) ? (string) $atts['sort'] : '';
 
 
@@ -1250,14 +1293,16 @@ class OM_Shortcodes {
 	 * Submitting a search starts fresh: filters are cleared, the line and
 	 * sort order are kept.
 	 */
-	private function render_search( $atts, $state, $base_url, $multi, $active_line ) {
+	private function render_search( $atts, $state, $base_url, $multi, $active_line, $url = null ) {
 		$action = strtok( $base_url, '?' );
 		$query  = array();
 		parse_str( (string) wp_parse_url( $base_url, PHP_URL_QUERY ), $query );
 		$placeholder = '' !== trim( (string) $atts['search_placeholder'] ) ? $atts['search_placeholder'] : __( 'Search by name or style number', 'om-catalog' );
 		$input_id    = 'om-q-' . wp_rand( 1000, 9999 );
+		// "Popular searches" this box suggests: on a page of one line, that line's own.
+		$popular = OM_Search::popular_for( $multi ? self::box_lines( $atts ) : array( $active_line ) );
 		?>
-		<form class="om-search" role="search" action="<?php echo esc_url( $action ); ?>" method="get" data-om-line="<?php echo esc_attr( $active_line ); ?>" data-om-viewed="<?php echo esc_attr( (string) max( 0, min( 8, (int) $atts['suggest_viewed'] ) ) ); ?>"<?php echo 'no' !== $atts['suggest_prices'] && om_markup_is_configured() ? ' data-om-priced="1"' : ''; ?>>
+		<form class="om-search" role="search" action="<?php echo esc_url( $action ); ?>" method="get" data-om-line="<?php echo esc_attr( $active_line ); ?>" data-om-viewed="<?php echo esc_attr( (string) max( 0, min( 8, (int) $atts['suggest_viewed'] ) ) ); ?>"<?php echo 'no' !== $atts['suggest_prices'] && om_markup_is_configured() ? ' data-om-priced="1"' : ''; ?> data-om-popular="<?php echo esc_attr( (string) wp_json_encode( $popular ) ); ?>">
 			<?php foreach ( $query as $key => $value ) : ?>
 				<?php if ( is_scalar( $value ) ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value ); ?>" />
@@ -1271,11 +1316,25 @@ class OM_Shortcodes {
 			<?php endif; ?>
 			<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php esc_html_e( 'Search the catalog', 'om-catalog' ); ?></label>
 			<span class="om-search-icon" aria-hidden="true"></span>
-			<input id="<?php echo esc_attr( $input_id ); ?>" class="om-search-input" type="search" name="om_q" value="<?php echo esc_attr( $state['q'] ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="<?php echo esc_attr( $input_id ); ?>-list" enterkeyhint="search" />
+			<input id="<?php echo esc_attr( $input_id ); ?>" class="om-search-input" type="search" name="om_q" value="<?php echo esc_attr( '' !== $state['q'] ? $state['q'] : ( $state['asked'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="<?php echo esc_attr( $input_id ); ?>-list" enterkeyhint="search" />
 			<button class="om-search-submit" type="submit"><?php esc_html_e( 'Search', 'om-catalog' ); ?></button>
 			<ul class="om-suggest" id="<?php echo esc_attr( $input_id ); ?>-list" role="listbox" hidden></ul>
 		</form>
 		<?php
+		// The line's popular searches as links under the box, while nothing is searched.
+		if ( $popular && $url && 'no' !== ( $atts['search_popular'] ?? 'yes' ) && '' === $state['q'] && '' === ( $state['asked'] ?? '' ) ) {
+			echo '<div class="om-search-popular"><span class="om-search-popular-label">' . esc_html__( 'Popular', 'om-catalog' ) . '</span>';
+			foreach ( array_slice( $popular, 0, 6 ) as $term ) {
+				// On a page of several lines, the search picks its line.
+				$changes = array( 'q' => $term, 'style' => '', 'shape' => '', 'metal' => '' );
+				$link    = $url( $changes );
+				if ( $multi ) {
+					$link = remove_query_arg( 'om_line', $link );
+				}
+				echo '<a class="om-chip om-chip--ghost" href="' . esc_url( $link ) . '" rel="nofollow">' . esc_html( $term ) . '</a>';
+			}
+			echo '</div>';
+		}
 	}
 
 	/**
@@ -1321,7 +1380,7 @@ class OM_Shortcodes {
 	private function render_empty( $atts, $state, $chips, $clear_url, $url ) {
 		$searching = '' !== $state['q'];
 		// A search that found nothing: worth knowing (Catalog insights).
-		if ( $searching && class_exists( 'OM_Stats' ) && ! wp_doing_cron() && ( wp_doing_ajax() || ! is_admin() ) ) {
+		if ( $searching && class_exists( 'OM_Stats' ) && ! wp_doing_cron() && ( wp_doing_ajax() || ! is_admin() ) && ! ( class_exists( 'OM_Insights' ) && OM_Insights::is_bot() ) ) {
 			OM_Stats::add( 'search_zero', mb_strtolower( trim( preg_replace( '/\s+/', ' ', (string) $state['q'] ) ) ) );
 			if ( class_exists( 'OM_Insights' ) ) {
 				OM_Insights::server_event( 'search_zero', array( 'label' => mb_strtolower( trim( preg_replace( '/\s+/', ' ', (string) $state['q'] ) ) ), 'page' => $url ) );
@@ -1360,7 +1419,7 @@ class OM_Shortcodes {
 		if ( $others ) {
 			echo '<div class="om-empty-popular om-empty-elsewhere"><span class="om-empty-popular-label">' . esc_html__( 'Found in', 'om-catalog' ) . '</span>';
 			foreach ( $others as $other ) {
-				echo '<a class="om-chip om-chip--ghost" href="' . esc_url( $other['url'] ) . '">' . esc_html( $other['label'] ) . '</a>';
+				echo '<a class="om-chip om-chip--ghost" href="' . esc_url( $other['url'] ) . '" rel="nofollow">' . esc_html( $other['label'] ) . '</a>';
 			}
 			echo '</div>';
 		}
@@ -1378,12 +1437,12 @@ class OM_Shortcodes {
 		}
 		echo '</div>';
 
-		$popular = 'yes' === $atts['show_search'] ? om_popular_searches() : array();
+		$popular = 'yes' === $atts['show_search'] ? OM_Search::popular_for( self::box_lines( $atts ) ) : array();
 		$popular = array_values( array_filter( $popular, static function ( $term ) use ( $state ) { return 0 !== strcasecmp( $term, $state['q'] ); } ) );
 		if ( $popular ) {
 			echo '<div class="om-empty-popular"><span class="om-empty-popular-label">' . esc_html__( 'Popular searches', 'om-catalog' ) . '</span>';
 			foreach ( array_slice( $popular, 0, 6 ) as $term ) {
-				echo '<a class="om-chip om-chip--ghost" href="' . esc_url( $url( array( 'q' => $term, 'style' => '', 'shape' => '', 'metal' => '' ) ) ) . '">' . esc_html( $term ) . '</a>';
+				echo '<a class="om-chip om-chip--ghost" href="' . esc_url( $url( array( 'q' => $term, 'style' => '', 'shape' => '', 'metal' => '' ) ) ) . '" rel="nofollow">' . esc_html( $term ) . '</a>';
 			}
 			echo '</div>';
 		}
@@ -1393,7 +1452,7 @@ class OM_Shortcodes {
 	/** Result toolbar, grid and pagination (or an empty/error state). */
 	private function render_results( $data, $atts, $paged, $per_page, $columns, $layout, $active_line, $chips, $clear_url, $state, $url, $base_url, $multi ) {
 		if ( 'yes' === $atts['show_search'] ) {
-			$this->render_search( $atts, $state, $base_url, $multi, $active_line );
+			$this->render_search( $atts, $state, $base_url, $multi, $active_line, $url );
 		}
 
 		if ( is_wp_error( $data ) ) {
@@ -1420,9 +1479,9 @@ class OM_Shortcodes {
 			if ( $show_count ) {
 				$first = $this->window > 1 || in_array( $atts['pagination_style'], array( 'loadmore', 'infinite' ), true ) ? 1 : ( $paged - 1 ) * $per_page + 1;
 				$last  = 1 === $first && $paged > 1 ? min( $total, $paged * $per_page ) : min( $total, $first + count( $products ) - 1 );
-				if ( '' !== $state['q'] ) {
+				if ( '' !== $state['q'] || '' !== ( $state['asked'] ?? '' ) ) {
 					/* translators: 1: number of results, 2: search words. */
-					$count_text = sprintf( _n( '%1$s result for "%2$s"', '%1$s results for "%2$s"', $total, 'om-catalog' ), number_format_i18n( $total ), $state['q'] );
+					$count_text = sprintf( _n( '%1$s result for "%2$s"', '%1$s results for "%2$s"', $total, 'om-catalog' ), number_format_i18n( $total ), '' !== $state['q'] ? $state['q'] : $state['asked'] );
 				} elseif ( $total > $per_page ) {
 					/* translators: 1: first item, 2: last item, 3: total. */
 					$count_text = sprintf( __( 'Showing %1$s–%2$s of %3$s', 'om-catalog' ), number_format_i18n( $first ), number_format_i18n( $last ), number_format_i18n( $total ) );
@@ -1480,8 +1539,9 @@ class OM_Shortcodes {
 
 		// Count visitor searches that found something, for "Popular
 		// searches" (first page only, never the background refresh).
-		if ( '' !== $state['q'] && 1 === (int) $paged && ! wp_doing_cron() && ( wp_doing_ajax() || ! is_admin() ) ) {
-			om_record_search( $state['q'] );
+		$searched = '' !== $state['q'] ? $state['q'] : (string) ( $state['asked'] ?? '' );
+		if ( '' !== $searched && 1 === (int) $paged && ! wp_doing_cron() && ( wp_doing_ajax() || ! is_admin() ) && ! ( class_exists( 'OM_Insights' ) && OM_Insights::is_bot() ) ) {
+			om_record_search( $searched );
 		}
 
 		$card_query = is_array( $atts['card_query'] ) ? $atts['card_query'] : wp_parse_args( (string) $atts['card_query'] );

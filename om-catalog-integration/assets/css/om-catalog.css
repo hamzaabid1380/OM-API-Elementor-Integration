@@ -1512,6 +1512,28 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 	margin-top: 0;
 }
 
+/* The line's popular searches, under the search box. */
+.om-search-popular {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 0;
+	font-family: var(--om-font-body, Inter, sans-serif);
+}
+
+.om-search-popular-label {
+	margin-right: 4px;
+	font-size: 11px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #6e6e6e;
+}
+
+.om-catalog-wrap .om-search-popular .om-chip {
+	padding: 6px 12px;
+}
+
 .om-search-icon {
 	position: absolute;
 	left: 16px;

@@ -496,6 +496,17 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 		);
 
 		$this->add_control(
+			'search_popular',
+			array(
+				'label'       => __( 'Popular searches under the box', 'om-catalog' ),
+				'type'        => Controls_Manager::SWITCHER,
+				'default'     => 'yes',
+				'description' => __( 'A row of the searches set in OM Catalog › Settings › Search that belong to this page\'s line ("Hoop earrings" on earrings), each opening its designs.', 'om-catalog' ),
+				'condition'   => array( 'show_search' => 'yes' ),
+			)
+		);
+
+		$this->add_control(
 			'show_sort',
 			array(
 				'label'   => __( 'Sort dropdown', 'om-catalog' ),
@@ -2344,6 +2355,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 			'search_placeholder' => (string) ( $settings['search_placeholder'] ?? '' ),
 			'suggest_prices'  => 'yes' === ( $settings['suggest_prices'] ?? 'yes' ) ? 'yes' : 'no',
 			'suggest_viewed'  => max( 0, min( 8, (int) ( $settings['suggest_viewed'] ?? 4 ) ) ),
+			'search_popular'  => 'yes' === ( $settings['search_popular'] ?? 'yes' ) ? 'yes' : 'no',
 			'design'          => in_array( $settings['design'] ?? 'refined', array( 'refined', 'modern', 'classic' ), true ) ? $settings['design'] : 'refined',
 			'pagination_style' => in_array( $settings['pagination_style'] ?? 'numbers', array( 'numbers', 'loadmore', 'infinite' ), true ) ? $settings['pagination_style'] : 'numbers',
 			'badge_popular'   => 'yes' === ( $settings['badge_popular'] ?? 'yes' ) ? 'yes' : '',

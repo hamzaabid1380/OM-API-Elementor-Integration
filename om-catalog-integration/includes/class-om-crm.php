@@ -883,15 +883,27 @@ class OM_CRM {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => 'Not allowed.' ), 403 );
 		}
-		if ( 'off' === self::mode() ) {
-			wp_send_json_error( array( 'message' => 'Choose where to send leads and save first.' ) );
-		}
 		$user = wp_get_current_user();
+		$test = self::send_test( is_email( $user->user_email ) ? $user->user_email : 'test@example.com' );
+		if ( $test['ok'] ) {
+			wp_send_json_success( array( 'message' => $test['message'] ) );
+		}
+		wp_send_json_error( array( 'message' => $test['message'] ) );
+	}
+
+	/**
+	 * Sends the test lead (a sample engagement ring inquiry from "Test Lead") to every CRM that is
+	 * set up, as a real lead would go. Returns [ ok, message ]: one line per CRM with its answer.
+	 */
+	public static function send_test( $email ) {
+		if ( 'off' === self::mode() ) {
+			return array( 'ok' => false, 'message' => 'Choose where to send leads and save first.' );
+		}
 		$lead = self::normalize(
 			array(
 				'event'   => 'inquiry',
 				'name'    => 'Test Lead',
-				'email'   => is_email( $user->user_email ) ? $user->user_email : 'test@example.com',
+				'email'   => is_email( $email ) ? $email : 'test@example.com',
 				'phone'   => '',
 				'subject' => 'Test from OM Catalog',
 				'message' => 'This is a test lead sent from Settings › OM Catalog › CRM. You can delete it.',
@@ -916,10 +928,80 @@ class OM_CRM {
 				$lines[] = 'Webhook: ' . ( true === $res ? 'sent ✓' : $res );
 			}
 		}
-		$ok = ! in_array( false, array_map( static function ( $r ) { return true === $r || 0 === strpos( (string) $r, 'contact saved' ); }, $results ), true );
-		if ( $ok ) {
-			wp_send_json_success( array( 'message' => implode( ' · ', $lines ) ) );
+		$ok = $results && ! in_array( false, array_map( static function ( $r ) { return true === $r || 0 === strpos( (string) $r, 'contact saved' ); }, $results ), true );
+		return array(
+			'ok'      => $ok,
+			'message' => $lines ? implode( ' · ', $lines ) : 'Nothing is set up to send to.',
+		);
+	}
+
+	/* ---------------------------------------------------------------
+	 * Admin-only report and test (REST), for checking a site from afar
+	 * ------------------------------------------------------------- */
+
+	/**
+	 * Where leads go, for the admin-only connection report: the settings that aren't secret,
+	 * whether a token and a webhook are saved (never their values), which kinds of lead are sent,
+	 * and the last deliveries (when, what kind, where, the answer), without anyone's email or phone.
+	 */
+	public static function report() {
+		$utc    = static function ( $t ) {
+			return $t ? gmdate( 'Y-m-d H:i:s', (int) $t ) . ' UTC' : null;
+		};
+		$events = array();
+		foreach ( array( 'inquiry', 'saved', 'design', 'hint' ) as $event ) {
+			$events[ $event ] = self::event_on( $event );
 		}
-		wp_send_json_error( array( 'message' => $lines ? implode( ' · ', $lines ) : 'Nothing is set up to send to.' ) );
+		$log = get_option( self::LOG_OPTION, array() );
+		$log = array_slice( is_array( $log ) ? $log : array(), -15 );
+		$out = array();
+		foreach ( array_reverse( $log ) as $row ) {
+			$out[] = array(
+				'at'      => $utc( $row['t'] ?? 0 ),
+				'kind'    => (string) ( $row['e'] ?? '' ),
+				'to'      => (string) ( $row['to'] ?? '' ),
+				'ok'      => ! empty( $row['ok'] ),
+				'answer'  => self::scrub( (string) ( $row['m'] ?? '' ) ),
+				'attempt' => (int) ( $row['a'] ?? 1 ),
+				'test'    => ! empty( $row['x'] ),
+			);
+		}
+		return array(
+			'mode'        => self::mode(),
+			'ghl'         => array(
+				'token_saved' => '' !== trim( (string) get_option( 'om_crm_ghl_token', '' ) ),
+				'location'    => (string) get_option( 'om_crm_ghl_location', '' ),
+				'pipeline'    => (string) get_option( 'om_crm_ghl_pipeline', '' ),
+				'stage'       => (string) get_option( 'om_crm_ghl_stage', '' ),
+				'fields_on'   => self::fields_on(),
+				'ready'       => self::ghl_ready(),
+			),
+			'webhook'     => array(
+				'saved' => '' !== trim( (string) get_option( 'om_crm_webhook', '' ) ),
+				'ready' => self::webhook_ready(),
+			),
+			'tags'        => (string) get_option( 'om_crm_tags', 'website lead' ),
+			'source'      => (string) get_option( 'om_crm_source', 'Website' ),
+			'kinds_sent'  => $events,
+			'retry_queue' => self::queued(),
+			'last'        => $out,
+		);
+	}
+
+	/** How many leads are waiting to be tried again. */
+	private static function queued() {
+		$n = 0;
+		foreach ( (array) _get_cron_array() as $hooks ) {
+			if ( isset( $hooks['om_crm_retry'] ) ) {
+				$n += count( (array) $hooks['om_crm_retry'] );
+			}
+		}
+		return $n;
+	}
+
+	/** A CRM's answer without any email address or phone number it may quote. */
+	private static function scrub( $text ) {
+		$text = preg_replace( '/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', '[email]', $text );
+		return (string) preg_replace( '/\+?\d[\d\s().-]{7,}\d/', '[phone]', (string) $text );
 	}
 }

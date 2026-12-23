@@ -1015,9 +1015,9 @@ class OM_API_Client {
 	 * their label (see get_line_collections) and are skipped to keep the bar
 	 * short.
 	 */
-	public static function get_line_filter_options( $product_line ) {
+	public static function get_line_filter_options( $product_line, $fetch = true ) {
 		$out = array();
-		foreach ( self::get_line_collections( $product_line ) as $group ) {
+		foreach ( self::get_line_collections( $product_line, $fetch ) as $group ) {
 			foreach ( $group['options'] as $value => $label ) {
 				if ( false !== strpos( $label, ' / ' ) ) {
 					continue;

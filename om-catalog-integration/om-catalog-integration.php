@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Overnight Mountings Catalog Integration
  * Description: Pulls live product & diamond data from the Overnight Mountings Product Catalog API and displays it on the WordPress site via shortcodes and Elementor widgets. Includes an admin settings page for credentials, pricing markup, and brand colors/fonts.
- * Version: 1.51.14
+ * Version: 1.51.17
  * Author: Wulf Diamond Jewelers / Carpe Diem
  * Text Domain: om-catalog
  * Update URI: false
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'OM_CATALOG_VERSION', '1.51.14' );
+define( 'OM_CATALOG_VERSION', '1.51.17' );
 // The last version that changed how catalog data is tidied as it arrives. Raising it fetches saved data again once.
 define( 'OM_CATALOG_DATA_VERSION', '1.51.1' );
 define( 'OM_CATALOG_DIR', plugin_dir_path( __FILE__ ) );
@@ -552,12 +552,13 @@ function om_catalog_look_css() {
 
 /**
  * Popular searches: the admin's list, topped up (when enabled) with what
- * visitors search most. At most 8.
+ * visitors search most.
  *
+ * @param int $limit At most this many (0: the admin's whole list).
  * @return string[]
  */
-function om_popular_searches() {
-	$list = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'om_popular_searches', '' ) ) ), 'strlen' );
+function om_popular_searches( $limit = 8 ) {
+	$list = array_values( array_filter( array_map( 'trim', explode( ',', (string) get_option( 'om_popular_searches', '' ) ) ), 'strlen' ) );
 	if ( count( $list ) < 8 && '0' !== get_option( 'om_track_searches', '1' ) ) {
 		$counts = get_option( 'om_search_counts', array() );
 		if ( is_array( $counts ) ) {
@@ -572,7 +573,7 @@ function om_popular_searches() {
 			}
 		}
 	}
-	return array_values( array_slice( $list, 0, 8 ) );
+	return $limit > 0 ? array_values( array_slice( $list, 0, $limit ) ) : $list;
 }
 
 /**
