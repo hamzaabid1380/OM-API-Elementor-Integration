@@ -306,6 +306,46 @@ class WK_Site {
 	 * out the catch-alls ("Uncategorized", "Blog"). In the order set in Wulf Kit › Settings › Blog topic
 	 * order; topics it doesn't list follow, the most posts first.
 	 */
+	/**
+	 * Posts carried over from the old site often start at h3 under their title, or jump from h2 to h4. Each
+	 * heading is numbered one below the heading it belongs to, the post's title being the page's h1, so a
+	 * screen reader's list of headings follows the post. A heading that moves keeps its old look through a
+	 * class (wk-h3 on an h2 looks like an h3). The post itself is not changed.
+	 *
+	 * @param string $html The post's content, filtered.
+	 */
+	public static function heading_outline( $html ) {
+		if ( false === stripos( $html, '<h' ) ) {
+			return $html;
+		}
+		$stack = array( array( 1, 1 ) ); // Each: the heading's own level, its level now.
+		$open  = 0;
+		return preg_replace_callback(
+			'#<(/?)h([1-6])(\s[^>]*)?>#i',
+			function ( $m ) use ( &$stack, &$open ) {
+				if ( '/' === $m[1] ) {
+					$n    = $open ? $open : (int) $m[2];
+					$open = 0;
+					return '</h' . $n . '>';
+				}
+				$lv = (int) $m[2];
+				while ( count( $stack ) > 1 && $stack[ count( $stack ) - 1 ][0] >= $lv ) {
+					array_pop( $stack );
+				}
+				$new     = min( 6, $stack[ count( $stack ) - 1 ][1] + 1 );
+				$stack[] = array( $lv, $new );
+				$open    = $new;
+				$attrs   = isset( $m[3] ) ? $m[3] : '';
+				if ( $new !== $lv ) {
+					$cls   = 'wk-h' . $lv;
+					$attrs = preg_match( '/\sclass=(["\'])/i', $attrs ) ? preg_replace( '/\sclass=(["\'])/i', ' class=$1' . $cls . ' ', $attrs, 1 ) : $attrs . ' class="' . $cls . '"';
+				}
+				return '<h' . $new . $attrs . '>';
+			},
+			$html
+		);
+	}
+
 	public static function topics() {
 		$generic = (array) apply_filters( 'wulf_kit_generic_categories', array( 'uncategorized', 'blog', 'blog-post', 'blog-posts', 'blogs' ) );
 		$out     = array();

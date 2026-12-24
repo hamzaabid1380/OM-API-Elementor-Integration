@@ -95,7 +95,7 @@ class WK_Footer_Widget extends WK_Widget {
 		$this->color( 'c', __( 'Text', 'wulf-kit' ), '.ft' );
 		$this->color( 'head', __( 'Column headings', 'wulf-kit' ), '.ft .cols :is(h3, h4)' );
 		$this->color( 'link', __( 'Links', 'wulf-kit' ), '.ft .cols a' );
-		$this->color( 'link_h', __( 'Links on hover', 'wulf-kit' ), '.ft .cols a:hover, {{WRAPPER}} .wk .ft .legal a:hover' );
+		$this->color( 'link_h', __( 'Links on hover', 'wulf-kit' ), '.ft .cols a:hover, {{WRAPPER}} .wk .ft .legal a:hover, {{WRAPPER}} .wk .ft .legal button:hover' );
 		$this->color( 'line', __( 'Divider lines', 'wulf-kit' ), '.ft .news, {{WRAPPER}} .wk .ft .legal', 'border-color' );
 		$this->color( 'logo_c', __( 'Monogram color', 'wulf-kit' ), '.ft .logo svg' );
 		$this->add_responsive_control( 'pad', array(
@@ -179,7 +179,8 @@ class WK_Footer_Widget extends WK_Widget {
 		foreach ( self::links( $s['legal'] ) as $l ) {
 			$ls[] = self::a( $l[0], $l[1] );
 		}
-		echo implode( ' · ', $ls ) . '</span></div></div></footer>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// "Pause animations" for the whole site (the script shows it and keeps its words right).
+		echo implode( ' · ', $ls ) . '<span class="ft-motion" hidden>' . ( $ls ? ' · ' : '' ) . '<button type="button" data-wk-motion>' . esc_html__( 'Pause animations', 'wulf-kit' ) . '</button></span></span></div></div></footer>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$this->close();
 	}
 }

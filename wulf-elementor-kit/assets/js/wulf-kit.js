@@ -7,7 +7,11 @@
 	var T = CFG.i18n || {};
 	var $ = function (s, r) { return (r || document).querySelector(s); };
 	var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+	// "Pause animations" (in the footer, and first after "Skip to content"): remembered on this device and
+	// put on <html> before the page paints (WK_Plugin::motion_head()).
+	var still = document.documentElement.classList.contains('wk-still');
+	var reduce = RM.matches || still;
 	var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 	var f1 = function (v) { return Math.round(v * 10) / 10; };
 	var P2 = function (a) { return a.map(function (p) { return f1(p[0]) + ',' + f1(p[1]); }).join(' '); };
@@ -288,6 +292,35 @@
 		if (!v || reduce) return;
 		if (on) { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; var pr = v.play(); if (pr && pr.then) pr.then(function () { box.classList.add('playing'); }, function () {}); }
 		else { box.classList.remove('playing'); v.pause(); }
+	}
+	/* ================= Pause animations =================
+	   One switch for the whole site, remembered on this device: silent films and loops stop, the first
+	   screen's pieces stop turning, steps stop playing in turn and the decorative movement stops (CSS:
+	   html.wk-still). "Reduce motion" in the device's own settings already does all of this. Films a
+	   visitor opened with sound are left alone. OM Catalog listens for the same "wk:motion" event. */
+	var inView = function (n) { var r = n.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+	function motionLabel(b) { b.textContent = still ? (T.motionPlay || 'Play animations') : (T.motionPause || 'Pause animations'); }
+	function setStill(on) {
+		still = !!on;
+		reduce = RM.matches || still;
+		document.documentElement.classList.toggle('wk-still', still);
+		try { if (still) localStorage.setItem('wk-motion', 'off'); else localStorage.removeItem('wk-motion'); } catch (e) {}
+		$$('[data-wk-motion]').forEach(motionLabel);
+		// Sections note what was playing first, then every silent video still running stops.
+		try { document.dispatchEvent(new CustomEvent('wk:motion', { detail: { still: still } })); } catch (e) {}
+		if (still) { $$('video').forEach(function (v) { if (v.muted && !v.paused) v.pause(); }); return; }
+		if (reduce) return;
+		$$('.pv[data-autoplay]').forEach(function (b) { if (inView(b)) playIn(b, true); });
+		$$('video[data-lazy]').forEach(function (v) { if (!inView(v)) return; if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+	}
+	function motionSwitches() {
+		$$('[data-wk-motion]').forEach(function (b) {
+			if (b.__wk) return;
+			b.__wk = 1;
+			motionLabel(b);
+			(b.closest('.ft-motion') || b).hidden = false;
+			b.addEventListener('click', function () { setStill(!still); });
+		});
 	}
 	function setRange(el) { el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%'); }
 
@@ -1167,9 +1200,14 @@
 		var first = $('video[data-first]', el);
 		if (first && shown(media)) afterLoad(function () { if (!first.getAttribute('src')) first.src = first.dataset.src; if (!reduce) { var fp = first.play(); if (fp && fp.catch) fp.catch(function () {}); } });
 		if (!stage || items.length < 2) { if (c.sweep) setTimeout(function () { sweepRun(sweep); }, 650); return; }
-		var figs = $$('.sc-item', stage), btns = $$('.sc-thumbs button', el), vids = figs.map(function (f) { return f.querySelector('video'); });
+		var figs = $$('.sc-item', stage), btns = $$('.sc-thumbs button:not(.sc-pp)', el), vids = figs.map(function (f) { return f.querySelector('video'); });
 		if (reduce && vids[0]) { vids[0].removeAttribute('autoplay'); vids[0].pause(); }
 		var cur = 0, timer = 0, paused = false, no = $('[data-vt-no]', el), of = $('[data-vt-of]', el);
+		// The pause button (sc-pp) holds the pieces still; with motion reduced it starts them for this showcase only.
+		var pp = $('.sc-pp', el), held = false, force = false;
+		var moving = function () { return !held && (!reduce || force); };
+		var vplay = function (v) { if (!v) return; if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
+		var syncPP = function () { if (!pp) return; var on = moving(); pp.classList.toggle('is-paused', !on); pp.setAttribute('aria-label', on ? pp.dataset.pause : pp.dataset.play); };
 		var two = function (n) { return (n < 10 ? '0' : '') + n; };
 		var caption = function (p) {
 			var s = '<span><b>' + esc(p.n) + '</b>' + (c.price ? '<span class="sc-meta"><span class="sc-sep"> · </span>' + esc(MCOL[p.m] || '') + (p.p ? ' · From ' + esc(p.p) : '') + '</span>' : '') + '</span>';
@@ -1182,7 +1220,7 @@
 			var old = vids[cur]; if (old) setTimeout(function () { old.pause(); }, 700);
 			figs[i].classList.add('is-on'); figs[i].removeAttribute('aria-hidden');
 			var v = vids[i];
-			if (v) { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; if (!reduce) { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+			if (v) { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; if (moving()) { v.currentTime = 0; vplay(v); } }
 			btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
 			if (cap) cap.innerHTML = caption(items[i]);
 			if (no) no.textContent = two(i + 1);
@@ -1190,8 +1228,22 @@
 			cur = i;
 			if (c.sweep) sweepRun(sweep);
 		}
-		var tick = function () { clearTimeout(timer); if (!el.isConnected || !shown(media)) return; if (!reduce && !paused && !document.hidden && c.interval > 0) timer = setTimeout(function () { show((cur + 1) % items.length); tick(); }, c.interval * 1000); };
+		var tick = function () { clearTimeout(timer); if (!el.isConnected || !shown(media)) return; if (moving() && !paused && !document.hidden && c.interval > 0) timer = setTimeout(function () { show((cur + 1) % items.length); tick(); }, c.interval * 1000); };
 		btns.forEach(function (b, i) { b.addEventListener('click', function () { show(i); tick(); }); });
+		if (pp) {
+			pp.hidden = false;
+			pp.addEventListener('click', function () {
+				if (moving()) { held = true; force = false; clearTimeout(timer); if (vids[cur]) vids[cur].pause(); }
+				else { held = false; force = reduce; vplay(vids[cur]); tick(); }
+				syncPP();
+			});
+			syncPP();
+		}
+		document.addEventListener('wk:motion', function () {
+			force = false;
+			syncPP();
+			if (moving()) { vplay(vids[cur]); tick(); } else { clearTimeout(timer); if (vids[cur]) vids[cur].pause(); }
+		});
 		media.addEventListener('pointerenter', function () { paused = true; clearTimeout(timer); });
 		media.addEventListener('pointerleave', function () { paused = false; tick(); });
 		media.addEventListener('focusin', function () { paused = true; clearTimeout(timer); });
@@ -1284,6 +1336,9 @@
 			});
 			grid.addEventListener('mouseenter', function () { paused = true; clearTimeout(timer); });
 			grid.addEventListener('mouseleave', function () { if (grid.classList.contains('picked')) return; paused = false; tick(); });
+			grid.addEventListener('focusin', function () { paused = true; clearTimeout(timer); });
+			grid.addEventListener('focusout', function (e) { if (grid.contains(e.relatedTarget) || grid.classList.contains('picked')) return; paused = false; tick(); });
+			document.addEventListener('wk:motion', tick);
 			new IntersectionObserver(function (es) {
 				vis = es[0].isIntersecting;
 				if (vis && !seen) { seen = true; go(1); if (layers[0] === sketch) draw(); }
@@ -1962,6 +2017,12 @@
 		all: []
 	};
 	window.addEventListener('load', function () { REEL.ready = true; REEL.all.forEach(function (s) { if (s.waiting) s.play(); }); });
+	document.addEventListener('wk:motion', function (e) {
+		REEL.all.forEach(function (s) {
+			if (e.detail && e.detail.still) { if (s.v && s.v.muted && !s.v.paused) { s.held = 1; s.pause(true); } }
+			else if (s.held) { s.held = 0; s.play(true); }
+		});
+	});
 
 	/* One film stage. Its video gets an address only when it nears the screen, plays while on screen (not
 	   when motion is reduced, data is saved, or the visitor paused it) and rests when scrolled away; the
@@ -2207,6 +2268,7 @@
 		});
 		if (document.querySelector('.wk[data-wk]') || CFG.actbar) ensurePortal();
 		reveal(root);
+		motionSwitches();
 		if (root === document && !boot.once) { boot.once = true; designerLinks(); welcomeBack(); }
 		if (root === document && CFG.panel && !boot.opened && (/[?&]book=1\b/.test(location.search) || location.hash === '#book')) {
 			boot.opened = true;

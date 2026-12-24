@@ -76,6 +76,7 @@ class WK_Plugin {
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'load_after_theme' ), 999 );
 		add_action( 'elementor/editor/after_enqueue_styles', array( $this, 'editor_styles' ) );
+		add_action( 'wp_head', array( $this, 'motion_head' ), 0 );
 		add_action( 'wp_head', array( $this, 'tags_head' ), 1 );
 		add_action( 'wp_body_open', array( $this, 'tags_body' ), 1 );
 		add_action( 'wp_body_open', array( $this, 'site_header' ), 5 );
@@ -298,6 +299,14 @@ class WK_Plugin {
 	}
 
 	/** Google Tag Manager and a GA4 property (Wulf Kit › Settings), at the top of the head. */
+	/**
+	 * "Pause animations" is remembered on the visitor's device. Put it on <html> before anything paints, so
+	 * nothing starts moving first. (data-no-optimize, data-no-defer: page optimizers leave it where it is.)
+	 */
+	public function motion_head() {
+		echo "<script data-no-optimize=\"1\" data-no-defer=\"1\" data-cfasync=\"false\">try{if(localStorage.getItem('wk-motion')==='off')document.documentElement.classList.add('wk-still')}catch(e){}</script>\n";
+	}
+
 	public function tags_head() {
 		if ( ! self::tags_here() ) {
 			return;
@@ -383,6 +392,8 @@ class WK_Plugin {
 			'icons'    => WK_Icons::for_js(),
 			'i18n'     => array(
 				'openUntil'  => __( 'Open today until %s', 'wulf-kit' ),
+				'motionPause' => __( 'Pause animations', 'wulf-kit' ),
+				'motionPlay'  => __( 'Play animations', 'wulf-kit' ),
 				'opensToday' => __( 'Closed now · opens today at %s', 'wulf-kit' ),
 				'opensOn'    => __( 'Closed now · opens %1$s at %2$s', 'wulf-kit' ),
 				'tomorrow'   => __( 'tomorrow', 'wulf-kit' ),
@@ -686,6 +697,8 @@ class WK_Plugin {
 		if ( $id && class_exists( '\Elementor\Plugin' ) ) {
 			if ( $this->skip ) {
 				echo '<a class="skip-link screen-reader-text" href="' . esc_url( apply_filters( 'hello_elementor_skip_link_url', '#content' ) ) . '">' . esc_html__( 'Skip to content', 'wulf-kit' ) . '</a>';
+				// Shown like "Skip to content" when it has keyboard focus; the script shows it and names it.
+				echo '<button type="button" class="skip-link screen-reader-text wk-motion-top" data-wk-motion hidden>' . esc_html__( 'Pause animations', 'wulf-kit' ) . '</button>';
 			}
 			echo '<div class="wk-site-header">' . \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $id ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}

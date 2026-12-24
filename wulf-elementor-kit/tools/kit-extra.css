@@ -2272,3 +2272,27 @@ body.wk-day .wk .wk-pager .opt.current, body.wk-day .wk .wk-pager .opt.current:h
 .wk .post .slot.pv.no-img svg { width: 22%; height: auto; color: var(--gold); opacity: .55; }
 /* The "How can we help?" row is drawn to sit above another section; on the 404 page it's the last one, so it gets room above the footer. */
 .wk-not-found .wk .help { padding-bottom: clamp(44px, 5vw, 68px); }
+
+/* ================= Accessibility ================= */
+/* "Pause animations": the switch after "Skip to content" (outside the kit's sections, so the theme's button
+   look is undone; on focus it shows like "Skip to content") and at the end of the footer's bottom line.
+   What html.wk-still stops: tools/still-css.py copies every reduced-motion rule for it. */
+html body .wk-motion-top.screen-reader-text { border: 0; border-radius: 0; background-color: #eee; color: #333; font-family: inherit; font-size: 1rem; font-weight: 400; line-height: normal; text-transform: none; letter-spacing: normal; transition: none; cursor: pointer; }
+html body .wk-motion-top.screen-reader-text:hover, html body .wk-motion-top.screen-reader-text:focus { top: 5px; left: 5px; padding: 12px 24px; background-color: #eee; color: #333; text-decoration: none; }
+.wk .ft .legal .ft-motion[hidden] { display: none; }
+.wk .ft .legal .ft-motion button { display: inline-block; padding: 10px 2px; font: inherit; color: inherit; cursor: pointer; }
+/* The first screen's pieces: a pause / play button after the piece buttons, in their look. */
+.wk .sc-thumbs .sc-pp[hidden] { display: none; }
+.wk .sc-thumbs .sc-pp { color: var(--ink); }
+.wk .sc-thumbs .sc-pp svg { width: 18px; height: 18px; }
+.wk .sc-thumbs .sc-pp .i-play, .wk .sc-thumbs .sc-pp.is-paused .i-pause { display: none; }
+.wk .sc-thumbs .sc-pp.is-paused .i-play { display: block; margin-left: 2px; }
+.wk .hero-media .sc-thumbs .sc-pp { color: #fff; }
+body.wk-day .wk .hero-media .sc-thumbs .sc-pp { color: var(--ink); }
+/* Google reviews (Trustindex): its grey "Read more" was too light on the review card (3.9:1); #666 is 5.2:1. */
+html body .ti-widget .ti-read-more-active, html body .ti-widget .ti-read-more-collapse { color: #666 !important; }
+/* Blog posts: a heading renumbered by WK_Site::heading_outline() keeps the look it had. */
+.wk .prose :is(h2, h3, h4, h5, h6).wk-h3 { margin-top: 1.4em; font: 400 22px/1.3 var(--serif); color: var(--ink); }
+.wk .prose :is(h2, h3, h4, h5, h6).wk-h4 { margin-top: 1.2em; font: 700 16px/1.4 var(--sans); color: var(--ink); }
+.wk .prose :is(h2, h3, h4, h5, h6).wk-h5 { margin-top: 1em; font: inherit; font-size: 1.25rem; color: inherit; }
+.wk .prose :is(h2, h3, h4, h5, h6).wk-h6 { margin-top: 1em; font: inherit; font-size: 1rem; color: inherit; }

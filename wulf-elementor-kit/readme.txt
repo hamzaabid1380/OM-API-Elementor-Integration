@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.43.1
+Stable tag: 1.44.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,25 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.44.0 =
+* Accessibility (WCAG 2.2 AA). "Pause animations": one switch for the whole site, remembered on the
+  visitor's device. It sits at the end of the footer's bottom line, and comes straight after "Skip to
+  content" for keyboard users (shown like it when it has focus). It stops the silent films and loops,
+  the first screen's pieces, steps that play in turn and the decorative movement (slow orbits, floating
+  pieces, sparkles), exactly as "Reduce motion" in the device's settings already did; turned off, what
+  was playing starts again. The choice goes on <html> (.wk-still) before the page paints, and pages
+  send a "wk:motion" event so OM Catalog's videos follow it. tools/still-css.py copies every
+  reduced-motion rule for it when the stylesheet is built.
+* The first screen's pieces have a pause / play button after the piece buttons, in their look: the
+  pieces stop changing and the film stops turning until it is pressed again. With motion reduced it
+  starts them for that showcase only.
+* Steps that play in turn (the compact craft layout) also hold still while keyboard focus is among them.
+* Blog posts: headings are numbered in order under the post's title, so screen readers list them as
+  the post reads (44 posts carried over from the old site started at h3 or jumped from h2 to h4). A
+  heading that moves keeps its look; the posts themselves are not changed (WK_Site::heading_outline()).
+* Google reviews: Trustindex's grey "Read more" is darker (#666, 5.2:1 on the review card; it was 3.9:1).
+* Ring studio: the "Other matching designs" group has role="group", which its label needs.
 
 = 1.43.1 =
 * Wulf Kit › Settings › Blog topic order: the order of the blog's topic links, as category slugs

@@ -3024,3 +3024,53 @@ body.wk-day .wk.wk .wk-pager .opt.current, body.wk-day .wk.wk .wk-pager .opt.cur
 .wk.wk .post .slot.pv.no-img svg { width: 22%; height: auto; color: var(--gold); opacity: .55; }
 /* The "How can we help?" row is drawn to sit above another section; on the 404 page it's the last one, so it gets room above the footer. */
 .wk-not-found .wk.wk .help { padding-bottom: clamp(44px, 5vw, 68px); }
+
+/* ================= Accessibility ================= */
+/* "Pause animations": the switch after "Skip to content" (outside the kit's sections, so the theme's button
+   look is undone; on focus it shows like "Skip to content") and at the end of the footer's bottom line.
+   What html.wk-still stops: tools/still-css.py copies every reduced-motion rule for it. */
+html body .wk-motion-top.screen-reader-text { border: 0; border-radius: 0; background-color: #eee; color: #333; font-family: inherit; font-size: 1rem; font-weight: 400; line-height: normal; text-transform: none; letter-spacing: normal; transition: none; cursor: pointer; }
+html body .wk-motion-top.screen-reader-text:hover, html body .wk-motion-top.screen-reader-text:focus { top: 5px; left: 5px; padding: 12px 24px; background-color: #eee; color: #333; text-decoration: none; }
+.wk.wk .ft .legal .ft-motion[hidden] { display: none; }
+.wk.wk .ft .legal .ft-motion button { display: inline-block; padding: 10px 2px; font: inherit; color: inherit; cursor: pointer; }
+/* The first screen's pieces: a pause / play button after the piece buttons, in their look. */
+.wk.wk .sc-thumbs .sc-pp[hidden] { display: none; }
+.wk.wk .sc-thumbs .sc-pp { color: var(--ink); }
+.wk.wk .sc-thumbs .sc-pp svg { width: 18px; height: 18px; }
+.wk.wk .sc-thumbs .sc-pp .i-play, .wk.wk .sc-thumbs .sc-pp.is-paused .i-pause { display: none; }
+.wk.wk .sc-thumbs .sc-pp.is-paused .i-play { display: block; margin-left: 2px; }
+.wk.wk .hero-media .sc-thumbs .sc-pp { color: #fff; }
+body.wk-day .wk.wk .hero-media .sc-thumbs .sc-pp { color: var(--ink); }
+/* Google reviews (Trustindex): its grey "Read more" was too light on the review card (3.9:1); #666 is 5.2:1. */
+html body .ti-widget .ti-read-more-active, html body .ti-widget .ti-read-more-collapse { color: #666 !important; }
+/* Blog posts: a heading renumbered by WK_Site::heading_outline() keeps the look it had. */
+.wk.wk .prose :is(h2, h3, h4, h5, h6).wk-h3 { margin-top: 1.4em; font: 400 22px/1.3 var(--serif); color: var(--ink); }
+.wk.wk .prose :is(h2, h3, h4, h5, h6).wk-h4 { margin-top: 1.2em; font: 700 16px/1.4 var(--sans); color: var(--ink); }
+.wk.wk .prose :is(h2, h3, h4, h5, h6).wk-h5 { margin-top: 1em; font: inherit; font-size: 1.25rem; color: inherit; }
+.wk.wk .prose :is(h2, h3, h4, h5, h6).wk-h6 { margin-top: 1em; font: inherit; font-size: 1rem; color: inherit; }
+
+/* "Pause animations": the reduced-motion rules again, for html.wk-still (tools/still-css.py) */
+html.wk-still .wk, html.wk-still .wk *:where(:not(.wk-foreign *)), html.wk-still .wk *:where(:not(.wk-foreign *))::before, html.wk-still .wk *:where(:not(.wk-foreign *))::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html.wk-still .wk.wk .craft-compact .cr-step::after { display: none; }
+html.wk-still .wk.wk .bk, html.wk-still .wk.wk .bk-panel, html.wk-still .wk.wk .bk-prog span { transition: none; }
+html.wk-still .wk.wk .bk.pop .bk-panel, html.wk-still .wk.wk .bk-aside img { transition: none; }
+html.wk-still .wk.wk .bk.open .bk-step:not([hidden]) { animation: none; }
+html.wk-still .wk.wk .path, html.wk-still .wk.wk .path-media img { transition: none; }
+html.wk-still .wk.wk .path:hover { transform: none; }
+html.wk-still .wk.wk .sc .path::before, html.wk-still .wk.wk .sc-media > img, html.wk-still .wk.wk .sc-media > video { transition: none; }
+html.wk-still .wk.wk .sc .path:hover .sc-media > img { transform: none; }
+html.wk-still .wk.wk .steps.tl::before, html.wk-still .wk.wk .tl-dot, html.wk-still .wk.wk .tl-img img { transition: none; }
+html.wk-still .wk.wk .cta-orbit, html.wk-still .wk.wk .cta-piece { animation: none; }
+@media (max-width: 600px) { html.wk-still .wk.wk .hm-orbit { animation: none; } }
+html.wk-still .wk.wk .bkpill { transition: none; }
+html.wk-still .wk.wk .qz-step:not([hidden]), html.wk-still .wk.wk .qz-res:not([hidden]) { animation: none; }
+html.wk-still .wk.wk .qz-opt, html.wk-still .wk.wk .qz-ph .qz-pic img, html.wk-still .wk.wk .qz-prog span { transition: none; }
+html.wk-still .wk.wk .qz-opt:hover { transform: none; }
+html.wk-still .wk.wk .dr-mail-open .chev { transition: none; }
+html.wk-still body.wk-day .wk.wk .pgh-case :is(.steprows, .pgh-media > img) { animation: none; }
+html.wk-still .wk.wk .pgh-media .pgh-v { display: none; }
+html.wk-still .wk.wk .wb { transition: none; }
+html.wk-still .wk.wk .pgh-spot > * { animation: none; }
+html.wk-still .wk.wk .ps-dust { display: none; }
+html.wk-still .wk.wk .spot-orig .pgh-spot { animation: none; }
+html.wk-still .wk.wk .spot-orig .pgh-spot > i { display: none; }

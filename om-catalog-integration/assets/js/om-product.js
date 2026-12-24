@@ -257,6 +257,8 @@
 
 	var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	var saveData = !!(navigator.connection && navigator.connection.saveData);
+	// Wulf Kit's "Pause animations" switch (remembered on the device, html.wk-still): silent videos wait.
+	function isStill() { return document.documentElement.classList.contains('wk-still'); }
 
 	// Autoplaying product videos run muted (browsers require it); give
 	// them a sound toggle, and respect reduced-motion / data-saver
@@ -283,18 +285,29 @@
 			video.controls = true;
 			return;
 		}
+		// "Pause animations" already on: it waits, paused, for the pause button or the switch.
+		if (isStill()) {
+			video.removeAttribute('autoplay');
+			video.pause();
+		}
+		// Paused by the visitor (the pause button) it stays paused; "Pause animations" holds it too.
+		var held = false;
+		var vis = !window.IntersectionObserver;
 		// Autoplay refused (e.g. a phone's low-power mode): show controls.
-		function play() {
+		function play(user) {
+			if (!user && (held || !vis || isStill())) { return; }
 			var p = video.play && video.play();
 			if (p && p.catch) { p.catch(function (e) { if (e && e.name === 'NotAllowedError') { video.controls = true; } }); }
 		}
+		video._omPlay = play;
 		// Play while in view, pause when scrolled away.
 		function start() {
 			if (!video.isConnected) { return; }
 			if (!window.IntersectionObserver) { play(); return; }
 			new IntersectionObserver(function (entries) {
 				if (!video.isConnected) { return; }
-				if (entries[0].isIntersecting) { play(); } else { video.pause(); }
+				vis = entries[0].isIntersecting;
+				if (vis) { play(); } else { video.pause(); }
 			}, { threshold: 0.2 }).observe(video);
 		}
 		if (deferred && document.readyState !== 'complete') {
@@ -305,6 +318,20 @@
 		} else {
 			start();
 		}
+		// Pause / play: the turn loops for as long as it is on screen, so it can be stopped (WCAG 2.2.2).
+		var $pp = $('<button type="button" class="om-pause"></button>');
+		var syncPause = function () {
+			var on = !video.paused;
+			$pp.toggleClass('is-paused', !on).attr('aria-label', on ? t('pauseVideo', 'Pause the video') : t('playVideo', 'Play the video'));
+		};
+		$pp.on('click', function () {
+			if (video.paused) { held = false; play(true); } else { held = true; video.pause(); }
+		});
+		video.addEventListener('play', syncPause);
+		video.addEventListener('pause', syncPause);
+		$box.find('.om-pause').remove();
+		$pp.toggleClass('is-solo', $gallery.is('[data-om-no-sound]')).appendTo($box);
+		syncPause();
 		// Sound toggle (unless the widget turns it off).
 		if (!$gallery.is('[data-om-no-sound]')) {
 			$('<button type="button" class="om-sound" aria-pressed="false"></button>')
@@ -2253,7 +2280,7 @@
 	// nearest the middle of the screen plays, one at a time. Nothing loads
 	// until needed; skipped for reduced-motion and data-saver visitors.
 	function startPreview(box) {
-		if (box._omVideo || !box.getAttribute('data-om-video')) { return; }
+		if (box._omVideo || !box.getAttribute('data-om-video') || isStill()) { return; }
 		var video = document.createElement('video');
 		video.className = 'om-card-video';
 		video.muted = true;
@@ -2286,6 +2313,16 @@
 	}
 
 	var canPreview = !reduceMotion && !saveData;
+
+	// Wulf Kit's "Pause animations" switch, turned on or off on this page: product videos and card
+	// previews stop; turned off, a product video in view starts again unless the visitor paused it.
+	document.addEventListener('wk:motion', function (e) {
+		var still = !!(e.detail && e.detail.still);
+		$('.om-main-video video').each(function () {
+			if (still) { this.pause(); } else if (this._omPlay) { this._omPlay(); }
+		});
+		if (still) { $('.om-card-image').each(function () { stopPreview(this); }); }
+	});
 	if (canPreview && fineHover) {
 		$(document).on('mouseenter', '.om-card-image[data-om-video]', function () { startPreview(this); });
 		$(document).on('mouseleave', '.om-card-image[data-om-video]', function () { stopPreview(this); });

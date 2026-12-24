@@ -332,6 +332,17 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.52.1, "Pause animations" already on:** a product video that would start by itself waits,
+paused, until the visitor presses its play button or turns the switch off; turned off, a product video
+in view starts again unless the visitor paused it.
+
+**1.52.0, accessibility:** the product video that plays by itself (the 360° turn) has a pause /
+play button left of its sound button, in the same round look; paused by the visitor it stays paused
+when scrolled away and back (WCAG 2.2.2). Wulf Kit's "Pause animations" switch (html.wk-still, and its
+"wk:motion" event) now holds product videos and card video previews still too, and starts the videos it
+stopped when it is turned off. Card photos are hidden from screen readers, since the card's link
+already says the name below them; search engines still read their alt text.
+
 **1.51.19, token report:** the connection report no longer guesses from its length whether a saved GoHighLevel token is complete (GoHighLevel's tokens come in more than one length); whether GoHighLevel accepts it is in the check.
 
 **1.51.18, the GoHighLevel token is checked as it's saved:** Settings › CRM now asks GoHighLevel whether the token and Location ID work together as soon as either is saved (reading the location's contact fields: nothing is sent or changed), and shows the answer under the token: a green tick, or a red cross with what to do (GoHighLevel doesn't recognize the token, a permission is missing, or the token belongs to another sub-account). A token saved before this version is checked the first time the page is opened. Pasting is forgiving: spaces, line breaks and invisible characters anywhere, quotes and a "Bearer" in front are removed. The shortened token GoHighLevel shows in its list of integrations (with dots) isn't saved, and the page says so. The admin-only connection report adds what the saved token looks like (length, whether it starts with pit-, odd characters), never the token itself, and the last check; an admin-only route runs the check from afar.

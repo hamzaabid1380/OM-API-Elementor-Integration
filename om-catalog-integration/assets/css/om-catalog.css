@@ -582,9 +582,10 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 	70%, 100% { transform: scale(1.35); opacity: 0; }
 }
 
-/* Round corner buttons on the playing video: full screen + sound. */
+/* Round corner buttons on the playing video: full screen + sound + pause. */
 .om-product-gallery .om-media-expand,
-.om-main-video .om-sound {
+.om-main-video .om-sound,
+.om-main-video .om-pause {
 	position: absolute;
 	z-index: 2;
 	display: flex;
@@ -609,8 +610,10 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 
 .om-product-gallery .om-media-expand:hover,
 .om-main-video .om-sound:hover,
+.om-main-video .om-pause:hover,
 .om-product-gallery .om-media-expand:focus-visible,
-.om-main-video .om-sound:focus-visible {
+.om-main-video .om-sound:focus-visible,
+.om-main-video .om-pause:focus-visible {
 	background: #fff;
 	transform: scale(1.06);
 	outline: none;
@@ -624,6 +627,30 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 .om-main-video .om-sound {
 	right: 14px;
 	bottom: 14px;
+}
+
+/* Pause / play, left of the sound button (in its place when there is none). */
+.om-main-video .om-pause {
+	right: 62px;
+	bottom: 14px;
+}
+
+.om-main-video .om-pause.is-solo {
+	right: 14px;
+}
+
+.om-main-video .om-pause::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 5.5h3v13h-3zm6 0h3v13h-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 5.5h3v13h-3zm6 0h3v13h-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.om-main-video .om-pause.is-paused::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 5.6v12.8c0 .6.6.9 1.1.6l10-6.4a.7.7 0 0 0 0-1.2l-10-6.4c-.5-.3-1.1 0-1.1.6Z'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 5.6v12.8c0 .6.6.9 1.1.6l10-6.4a.7.7 0 0 0 0-1.2l-10-6.4c-.5-.3-1.1 0-1.1.6Z'/%3E%3C/svg%3E");
 }
 
 /* Expand icon: four corners. */
@@ -699,9 +726,14 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 	}
 
 	.om-product-gallery .om-media-expand,
-	.om-main-video .om-sound {
+	.om-main-video .om-sound,
+	.om-main-video .om-pause {
 		width: 36px;
 		height: 36px;
+	}
+
+	.om-main-video .om-pause:not(.is-solo) {
+		right: 58px;
 	}
 }
 
@@ -4361,9 +4393,10 @@ details.om-acc[open] > .om-acc-title::after {
 	text-decoration-thickness: 1px;
 }
 
-/* Round icon buttons on photos: sound, full screen. */
+/* Round icon buttons on photos: sound, pause, full screen. */
 .om-product-gallery .om-media-expand.om-media-expand,
-.om-main-video .om-sound.om-sound {
+.om-main-video .om-sound.om-sound,
+.om-main-video .om-pause.om-pause {
 	background-color: rgba(255, 255, 255, 0.9);
 	border-color: transparent;
 	color: var(--om-color-primary, #00111C);

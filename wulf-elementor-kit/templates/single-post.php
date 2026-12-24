@@ -20,7 +20,9 @@ while ( have_posts() ) :
 				<div class="wrap">
 					<article id="post-<?php the_ID(); ?>" class="prose wk-post-body">
 						<?php
-						the_content();
+						// the_content(), with the post's headings in order under its title (WK_Site::heading_outline()).
+						$wk_html = str_replace( ']]>', ']]&gt;', apply_filters( 'the_content', get_the_content() ) );
+						echo WK_Site::heading_outline( $wk_html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the_content output.
 						wp_link_pages();
 						?>
 					</article>

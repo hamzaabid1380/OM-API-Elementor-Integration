@@ -595,6 +595,8 @@ abstract class WK_Widget extends Widget_Base {
 			/* translators: %s: piece name */
 			$out .= '<button type="button" aria-pressed="' . ( $i ? 'false' : 'true' ) . '" aria-label="' . esc_attr( sprintf( __( 'Show the %s', 'wulf-kit' ), $p['n'] ) ) . '"><img src="' . esc_url( $th ) . '" alt=""></button>';
 		}
+		// The pieces change by themselves and turn in their films, so they can be held still (WCAG 2.2.2).
+		$out .= '<button type="button" class="sc-pp" hidden data-pause="' . esc_attr__( 'Pause the pieces', 'wulf-kit' ) . '" data-play="' . esc_attr__( 'Play the pieces', 'wulf-kit' ) . '" aria-label="' . esc_attr__( 'Pause the pieces', 'wulf-kit' ) . '">' . WK_Icons::svg( 'pause', 'i-pause' ) . WK_Icons::svg( 'play', 'i-play' ) . '</button>';
 		return $out . '</div>';
 	}
 

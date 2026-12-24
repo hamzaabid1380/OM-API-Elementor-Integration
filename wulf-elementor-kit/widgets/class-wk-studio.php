@@ -199,7 +199,7 @@ class WK_Studio_Widget extends WK_Widget {
 			echo '<div class="st-tease"><span class="st-tease-img">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy" decoding="async">' : '' ) . '</span><div class="st-tease-copy">' . ( $s['eyebrow'] ? '<p class="eyebrow">' . esc_html( $s['eyebrow'] ) . '</p>' : '' ) . ( $s['title'] ? '<h2 class="h3">' . self::rich( $s['title'] ) . '</h2>' : '' ) . ( $s['card_text'] ? '<p>' . esc_html( $s['card_text'] ) . '</p>' : '' ) . '<button class="btn btn-ink" type="button" data-studio-open aria-expanded="false">' . esc_html( $s['card_btn'] ) . ' ' . WK_Icons::svg( 'arr', 'arr' ) . '</button></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		$this->head( $s );
-		echo '<div class="studio-card"><div class="preview"><div class="main slot swap" data-ring-main></div><div class="alts" data-alts aria-label="' . esc_attr__( 'Other matching designs', 'wulf-kit' ) . '"></div><p class="shown" data-shown></p></div><div class="controls">';
+		echo '<div class="studio-card"><div class="preview"><div class="main slot swap" data-ring-main></div><div class="alts" data-alts role="group" aria-label="' . esc_attr__( 'Other matching designs', 'wulf-kit' ) . '"></div><p class="shown" data-shown></p></div><div class="controls">';
 
 		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>1</span>' . esc_html( $s['l_style'] ) . '</b><output data-o="setting"></output></span></legend><div class="grid3" role="radiogroup" aria-label="' . esc_attr( $s['l_style'] ) . '" data-ctl="setting">';
 		foreach ( $styles as $st ) {
