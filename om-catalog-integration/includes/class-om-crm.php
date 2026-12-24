@@ -91,7 +91,6 @@ class OM_CRM {
 		return array(
 			'length'   => strlen( $token ),
 			'pit'      => 0 === strpos( $token, 'pit-' ),
-			'complete' => (bool) preg_match( '/^pit-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $token ),
 			'masked'   => self::token_masked( $token ),
 			'other'    => (bool) preg_match( '/[^A-Za-z0-9._-]/', $token ),
 		);
