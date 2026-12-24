@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.43.0
+Stable tag: 1.43.1
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,11 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.43.1 =
+* Wulf Kit › Settings › Blog topic order: the order of the blog's topic links, as category slugs
+  separated by commas. Topics listed come first, in that order; any other topic with posts follows,
+  most posts first. Empty keeps most posts first. Remote setup can set it too.
 
 = 1.43.0 =
 * Blog topics: the Journal widget's new "Topic links" switch shows a row of the kit's chips above the

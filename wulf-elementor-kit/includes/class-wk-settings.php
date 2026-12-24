@@ -130,6 +130,8 @@ class WK_Settings {
 			'not_found_page' => '',
 			// Blog posts in the kit's look: a title banner, the article, a booking strip and related posts.
 			'post_layout'   => '1',
+			// The order of the blog's topic links: category slugs, those listed first; empty is most posts first.
+			'blog_topics'   => '',
 			// Wulf Kit › Settings over the REST API (administrators only), for setting a site up remotely.
 			'remote_setup'  => '1',
 		);
@@ -374,6 +376,9 @@ class WK_Settings {
 					$key = self::api_key( $saved ) ? $saved : '';
 				}
 				$out[ $k ] = $key;
+			} elseif ( 'blog_topics' === $k ) {
+				$slugs     = array_filter( array_map( 'sanitize_title', preg_split( '/[\s,]+/', is_scalar( $val ) ? (string) $val : '' ) ) );
+				$out[ $k ] = implode( ', ', array_unique( $slugs ) );
 			} elseif ( 'featurable_id' === $k ) {
 				$out[ $k ] = WK_Reviews::featurable_id( is_scalar( $val ) ? (string) $val : '' ); // Also from a pasted link or embed code.
 			} elseif ( 'reviews_shortcode' === $k ) {
@@ -573,6 +578,7 @@ class WK_Settings {
 					self::field( 'footer_tpl', __( 'Site footer', 'wulf-kit' ), 'template', __( 'Shown at the bottom of every page instead of the theme footer.', 'wulf-kit' ) );
 					self::field( 'not_found_page', __( 'Page not found', 'wulf-kit' ), 'page', __( 'Shown when an address doesn\'t exist, still as a real "not found" (404) so search engines drop the address. The page can stay a draft: it is never shown at its own address. Empty uses the theme\'s.', 'wulf-kit' ), array( 'none' => __( '— The theme\'s own —', 'wulf-kit' ) ) );
 					self::field( 'post_layout', __( 'Blog posts', 'wulf-kit' ), 'check', __( 'Show blog posts in the kit\'s look: a title banner, the article, a booking strip and three related posts. Posts built in Elementor keep their own layout. Category and tag pages take the same look, 12 posts to a page.', 'wulf-kit' ) );
+					self::field( 'blog_topics', __( 'Blog topic order', 'wulf-kit' ), 'text', __( 'The order of the topic links above the blog\'s posts (the Journal widget\'s "Topic links", and category pages): category slugs separated by commas, e.g. engagement-ring, diamonds, gift-ideas. Topics listed come first, in this order; any other topic with posts follows, most posts first. Empty: most posts first.', 'wulf-kit' ) );
 					self::field( 'tray', __( 'Saved pieces tray', 'wulf-kit' ), 'check', __( 'Visitors can save pieces with the heart and bring them to their visit. With the OM Catalog plugin\'s Saved designs on (Settings › OM Catalog › Look & feel), the hearts save into its list, the same one as on catalog pages, and the header button opens its Saved panel.', 'wulf-kit' ) );
 					self::field( 'actbar', __( 'Phone action bar', 'wulf-kit' ), 'check', __( 'Call / Book / Directions bar at the bottom of the screen on phones.', 'wulf-kit' ) );
 					self::field( 'sms', __( 'Text messages go to', 'wulf-kit' ), 'text', __( 'Optional. A number that can receive text messages, like your business texting number. Filled in, the phone bar shows Call · Text · Book (a tap opens the visitor\'s messages app, addressed to you). Empty, it shows Call · Book · Directions.', 'wulf-kit' ) );

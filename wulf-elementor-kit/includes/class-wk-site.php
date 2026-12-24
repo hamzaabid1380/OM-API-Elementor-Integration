@@ -302,8 +302,9 @@ class WK_Site {
 	}
 
 	/**
-	 * The blog's topics, for the links above a list of posts: every category with a post in it, the
-	 * most posts first, leaving out the catch-alls ("Uncategorized", "Blog").
+	 * The blog's topics, for the links above a list of posts: every category with a post in it, leaving
+	 * out the catch-alls ("Uncategorized", "Blog"). In the order set in Wulf Kit › Settings › Blog topic
+	 * order; topics it doesn't list follow, the most posts first.
 	 */
 	public static function topics() {
 		$generic = (array) apply_filters( 'wulf_kit_generic_categories', array( 'uncategorized', 'blog', 'blog-post', 'blog-posts', 'blogs' ) );
@@ -312,6 +313,17 @@ class WK_Site {
 			if ( ! in_array( $cat->slug, $generic, true ) ) {
 				$out[] = $cat;
 			}
+		}
+		$rank = array_flip( array_values( array_filter( preg_split( '/[\s,]+/', (string) WK_Settings::get( 'blog_topics' ) ) ) ) );
+		if ( $rank ) {
+			usort(
+				$out,
+				function ( $a, $b ) use ( $rank ) {
+					$ra = $rank[ $a->slug ] ?? PHP_INT_MAX;
+					$rb = $rank[ $b->slug ] ?? PHP_INT_MAX;
+					return $ra === $rb ? $b->count <=> $a->count : $ra <=> $rb;
+				}
+			);
 		}
 		return $out;
 	}
