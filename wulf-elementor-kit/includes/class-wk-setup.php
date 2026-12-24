@@ -27,6 +27,12 @@
  *   GET  /wp-json/wulf-kit/v1/setup/page?id=123   { id, title, status, link, elements: […] }
  *   POST /wp-json/wulf-kit/v1/setup/page          { id: 123, elements: […] }
  *
+ * Blog posts filed under categories, each post's categories replaced with the ones given. The posts
+ * themselves aren't saved, so their "last updated" date (which search engines read) stays as it was.
+ * Up to 300 posts a request, for administrators who may edit others' posts and manage categories.
+ *
+ *   POST /wp-json/wulf-kit/v1/setup/categories    { posts: { "123": [ 11 ], "124": [ 10, 12 ] } }
+ *
  * @package WulfKit
  */
 
@@ -99,6 +105,15 @@ class WK_Setup {
 		);
 		register_rest_route(
 			'wulf-kit/v1',
+			'/setup/categories',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'categories' ),
+				'permission_callback' => array( __CLASS__, 'may_file_posts' ),
+			)
+		);
+		register_rest_route(
+			'wulf-kit/v1',
 			'/setup/plugin',
 			array(
 				'methods'             => 'POST',
@@ -138,6 +153,67 @@ class WK_Setup {
 			return new WP_Error( 'rest_forbidden', __( 'Only administrators who may install plugins can do this.', 'wulf-kit' ), array( 'status' => 403 ) );
 		}
 		return true;
+	}
+
+	public static function may_file_posts() {
+		$ok = self::allowed();
+		if ( true !== $ok ) {
+			return $ok;
+		}
+		if ( ! current_user_can( 'edit_others_posts' ) || ! current_user_can( 'manage_categories' ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'Only administrators who may edit posts and manage categories can do this.', 'wulf-kit' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Files posts under categories: { posts: { "123": [ 11 ] } } replaces post 123's categories with
+	 * category 11. Only blog posts, only categories that exist. A post with a problem is left as it was
+	 * and named under "errors"; the rest are filed. The posts aren't saved, so their dates don't move.
+	 */
+	public static function categories( WP_REST_Request $request ) {
+		$body  = (array) $request->get_json_params();
+		$posts = isset( $body['posts'] ) && is_array( $body['posts'] ) ? $body['posts'] : array();
+		if ( ! $posts || count( $posts ) > 300 ) {
+			return new WP_Error( 'wk_bad_posts', __( 'Send 1 to 300 posts as { "posts": { "post ID": [ category IDs ] } }.', 'wulf-kit' ), array( 'status' => 400 ) );
+		}
+		$filed  = array();
+		$errors = array();
+		foreach ( $posts as $id => $cats ) {
+			$id   = absint( $id );
+			$post = $id ? get_post( $id ) : null;
+			if ( ! $post || 'post' !== $post->post_type || ! current_user_can( 'edit_post', $id ) ) {
+				$errors[ (string) $id ] = 'not a blog post you may edit';
+				continue;
+			}
+			$ids = array();
+			foreach ( is_array( $cats ) ? $cats : array( $cats ) as $cat ) {
+				$term = get_term( absint( $cat ), 'category' );
+				if ( ! $term || is_wp_error( $term ) ) {
+					$errors[ (string) $id ] = 'there is no category ' . absint( $cat );
+					continue 2;
+				}
+				$ids[] = (int) $term->term_id;
+			}
+			if ( ! $ids ) {
+				$errors[ (string) $id ] = 'no categories given';
+				continue;
+			}
+			$set = wp_set_post_categories( $id, array_unique( $ids ), false );
+			if ( false === $set || is_wp_error( $set ) ) {
+				$errors[ (string) $id ] = 'not saved';
+				continue;
+			}
+			$filed[ (string) $id ] = array_map( 'intval', wp_get_post_categories( $id ) );
+		}
+		return rest_ensure_response(
+			array(
+				'filed'   => count( $filed ),
+				'posts'   => $filed,
+				'errors'  => $errors,
+				'cleared' => $filed ? self::clear( array( 'cache' ) ) : array(),
+			)
+		);
 	}
 
 	public static function may_edit_page( WP_REST_Request $request ) {

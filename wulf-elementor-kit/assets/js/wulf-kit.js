@@ -1926,6 +1926,14 @@
 		else { var first = 1; ORDER.some(function (k, i) { if (A[k] === null) { first = i + 1; return true; } }); go(first, false); }
 	};
 
+	// The blog's topic links are one row you swipe on phones: open it at the topic being shown.
+	INIT.posts = function (el) {
+		var row = $('.wk-topics-row', el), on = row && $('[aria-current="page"]', row);
+		if (!on || row.scrollWidth <= row.clientWidth) return;
+		var r = on.getBoundingClientRect(), rr = row.getBoundingClientRect();
+		if (r.right > rr.right || r.left < rr.left) row.scrollLeft += r.left - rr.left - (parseFloat(getComputedStyle(row).paddingLeft) || 0);
+	};
+
 	INIT.footer = function (el) {
 		var f = $('[data-news]', el);
 		if (!f) return;

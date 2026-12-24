@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.42.8
+Stable tag: 1.43.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,21 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.43.0 =
+* Blog topics: the Journal widget's new "Topic links" switch shows a row of the kit's chips above the
+  posts: "All posts", then each blog category that has posts, the most posts first. Each opens that
+  category's page, which shows the same row with its topic filled. Plain links, so they work without
+  scripts and search engines follow them. They wrap on a computer; on phones they're one row you swipe,
+  opened at the topic being shown. "Uncategorized" and "Blog" are left out, as on the cards.
+* A post card's category links to its category page.
+* A blog post's breadcrumb names its category: Home / Blog / category / post. The Page banner widget has
+  a second middle step for this.
+* The breadcrumb search engines read (Rank Math's) on posts and category pages includes the Blog page,
+  as the one on the page does.
+* In the light look, the page number you're on stays filled under the pointer.
+* Remote setup can file blog posts under categories without saving the posts, so their "last updated"
+  dates stay as they were (admin-only, while Remote setup is on).
 
 = 1.42.8 =
 * Remote setup can also choose which kinds of lead go to the CRM (inquiries, saved designs, ring designs, hints) and whether leads fill in the CRM's contact fields, so a new site can match the one it replaces. The GoHighLevel token is still only entered in WordPress.

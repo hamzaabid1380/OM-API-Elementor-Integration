@@ -291,6 +291,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .seg button[aria-selected="true"] { background: #fff; color: var(--ink); }
 .seg button:hover:not([aria-selected="true"]) { color: #fff; }
 .cs-panel { margin-top: 28px; display: grid; gap: 14px; }
+.cs-def { margin: 0; font-size: 16.5px; line-height: 1.55; color: #e4e7ec; }
 .cs-value { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .cs-value small { font: 700 12.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--sub-night); }
 .cs-value b { font: 400 34px/1 var(--serif); color: #fff; }
@@ -302,6 +303,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .tip { display: flex; gap: 14px; padding: 16px 18px; border-radius: var(--r); border: 1px solid rgba(214, 185, 127, .28); font-size: 15.5px; color: #ecdcb9; }
 .tip svg { width: 22px; height: 22px; color: var(--gold); flex: none; margin-top: 1px; }
 .cs-next { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.cs-guide { margin: 16px 0 0; }
 .viz { position: relative; border-radius: var(--r); background: radial-gradient(circle at 50% 40%, #1d2638, #10151f 70%); border: 1px solid var(--line-night); overflow: hidden; }
 .viz svg { width: 100%; height: auto; }
 .viz [data-v] { cursor: pointer; }

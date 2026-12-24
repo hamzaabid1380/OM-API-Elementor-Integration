@@ -47,6 +47,14 @@ class WK_Posts_Widget extends WK_Widget {
 			'description'  => __( 'Lists every post, "How many" to a page, with page numbers under the grid (/blog/page/2/ and on). For the main blog page.', 'wulf-kit' ),
 			'condition'    => array( 'source' => 'latest' ),
 		) );
+		$this->add_control( 'filter', array(
+			'label'        => __( 'Topic links', 'wulf-kit' ),
+			'type'         => Controls_Manager::SWITCHER,
+			'default'      => '',
+			'return_value' => 'yes',
+			'description'  => __( 'A row of links above the posts: "All posts", then each blog category with posts in it, the most posts first. Each opens that category\'s page, where the row marks it. For the main blog page; category pages always show it.', 'wulf-kit' ),
+			'condition'    => array( 'source' => 'latest' ),
+		) );
 		$r = new Repeater();
 		$r->add_control( 'image', array( 'label' => __( 'Picture', 'wulf-kit' ), 'type' => Controls_Manager::MEDIA ) );
 		$r->add_control( 'kicker', array( 'label' => __( 'Small label', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '' ) );
@@ -123,6 +131,29 @@ class WK_Posts_Widget extends WK_Widget {
 		return '<nav class="wk-pager" aria-label="' . esc_attr( $label ) . '">' . $out . '</nav>';
 	}
 
+	/**
+	 * The blog's topics as the kit's chips: "All posts" (the blog page), then each category. The one
+	 * being shown is marked, for screen readers too. Plain links, so they work without scripts and
+	 * search engines follow them to the category pages.
+	 */
+	private static function topics() {
+		$cats = WK_Site::topics();
+		if ( count( $cats ) < 2 ) {
+			return '';
+		}
+		$now   = is_category() ? (int) get_queried_object_id() : 0;
+		$blog  = WK_Site::blog_link();
+		$links = '';
+		if ( $blog ) {
+			$here   = ! $now && is_page() && (int) get_queried_object_id() === WK_Site::blog_id();
+			$links .= '<a class="opt" href="' . esc_url( $blog ) . '"' . ( $here ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'All posts', 'wulf-kit' ) . '</a>';
+		}
+		foreach ( $cats as $cat ) {
+			$links .= '<a class="opt" href="' . esc_url( get_category_link( $cat ) ) . '"' . ( (int) $cat->term_id === $now ? ' aria-current="page"' : '' ) . '>' . esc_html( $cat->name ) . '</a>';
+		}
+		return '<nav class="wk-topics" aria-label="' . esc_attr__( 'Blog topics', 'wulf-kit' ) . '"><div class="wk-topics-row">' . $links . '</div></nav>';
+	}
+
 	protected function render() {
 		$s     = $this->get_settings_for_display();
 		$items = array();
@@ -152,12 +183,15 @@ class WK_Posts_Widget extends WK_Widget {
 				$cat     = WK_Site::post_category( $p->ID );
 				$words   = str_word_count( wp_strip_all_tags( $p->post_content ) );
 				$items[] = array(
-					'img'    => get_the_post_thumbnail_url( $p, 'large' ),
+					'img'     => get_the_post_thumbnail_url( $p, 'large' ),
 					/* translators: %d: minutes */
-					'kicker' => ( $cat ? $cat->name . ' · ' : '' ) . sprintf( __( '%d min read', 'wulf-kit' ), max( 1, (int) round( $words / 220 ) ) ),
-					'title'  => get_the_title( $p ),
-					'text'   => WK_Site::card_text( $p, 14 ),
-					'link'   => array( 'url' => get_permalink( $p ) ),
+					'kicker'  => sprintf( __( '%d min read', 'wulf-kit' ), max( 1, (int) round( $words / 220 ) ) ),
+					// The post's category, linked to its page, ahead of the reading time.
+					'cat'     => $cat ? $cat->name : '',
+					'cat_url' => $cat ? get_category_link( $cat ) : '',
+					'title'   => get_the_title( $p ),
+					'text'    => WK_Site::card_text( $p, 14 ),
+					'link'    => array( 'url' => get_permalink( $p ) ),
 				);
 			}
 		} else {
@@ -169,6 +203,9 @@ class WK_Posts_Widget extends WK_Widget {
 		$this->open( $s );
 		echo '<section class="' . esc_attr( $this->sec_class( $s ) ) . '"' . $this->anchor_attr( $s ) . '><div class="wrap">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$this->head( $s, $all );
+		if ( 'main' === $s['source'] || ( 'latest' === $s['source'] && 'yes' === ( $s['filter'] ?? '' ) ) ) {
+			echo self::topics(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+		}
 		// A full list (with page numbers) stacks on phones; a short teaser row stays a swipe row.
 		echo '<div class="posts' . ( 'main' === $s['source'] || $pager ? ' posts-list' : '' ) . '">';
 		$wide = 'wide' === ( $s['shape'] ?? '' );
@@ -179,8 +216,9 @@ class WK_Posts_Widget extends WK_Widget {
 		foreach ( $items as $p ) {
 			// A post with no featured image shows the Wulf mark on the ivory tone, not an empty box.
 			echo '<article class="post"><div class="slot pv' . ( 'cover' === $s['fit'] || $wide ? ' fit-cover' : '' ) . ( $wide ? ' shape-wide' : '' ) . ( $p['img'] ? '' : ' no-img' ) . '">' . ( $p['img'] ? '<img src="' . esc_url( $p['img'] ) . '" alt="" loading="lazy" decoding="async">' : WK_Icons::svg( 'mono' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			if ( $p['kicker'] ) {
-				echo '<small>' . esc_html( $p['kicker'] ) . '</small>';
+			$cat = ! empty( $p['cat'] ) ? ( ! empty( $p['cat_url'] ) ? '<a href="' . esc_url( $p['cat_url'] ) . '">' . esc_html( $p['cat'] ) . '</a>' : esc_html( $p['cat'] ) ) : '';
+			if ( $cat || $p['kicker'] ) {
+				echo '<small>' . $cat . ( $cat && $p['kicker'] ? ' · ' : '' ) . esc_html( $p['kicker'] ) . '</small>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 			}
 			echo '<' . $card_tag . ' class="h3"><a' . self::link_attrs( $p['link'] ) . '>' . esc_html( $p['title'] ) . '</a></' . $card_tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			if ( $p['text'] ) {

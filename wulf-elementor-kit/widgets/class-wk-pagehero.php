@@ -30,6 +30,8 @@ class WK_Pagehero_Widget extends WK_Widget {
 		$this->add_control( 'crumbs', array( 'label' => __( 'Breadcrumb (Home / …)', 'wulf-kit' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'return_value' => 'yes' ) );
 		$this->add_control( 'crumb_mid', array( 'label' => __( 'Middle step (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => __( 'e.g. Services', 'wulf-kit' ), 'condition' => array( 'crumbs' => 'yes' ) ) );
 		$this->add_control( 'crumb_mid_link', array( 'label' => __( 'Middle step link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'condition' => array( 'crumbs' => 'yes' ) ) );
+		$this->add_control( 'crumb_mid2', array( 'label' => __( 'Second middle step (optional)', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => __( 'e.g. Repairs, after Services', 'wulf-kit' ), 'condition' => array( 'crumbs' => 'yes' ) ) );
+		$this->add_control( 'crumb_mid2_link', array( 'label' => __( 'Second middle step link', 'wulf-kit' ), 'type' => Controls_Manager::URL, 'condition' => array( 'crumbs' => 'yes' ) ) );
 		$this->add_control( 'crumb_last', array( 'label' => __( 'Last step', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => __( 'Empty uses the page title.', 'wulf-kit' ), 'condition' => array( 'crumbs' => 'yes' ) ) );
 		$this->add_control( 'eyebrow', array( 'label' => __( 'Small label above', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'Wulf Diamond Jewelers · Crown Point', 'wulf-kit' ), 'label_block' => true, 'separator' => 'before' ) );
 		$this->add_control( 'title', array( 'label' => __( 'Headline', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 2, 'default' => __( 'A page *title* goes here.', 'wulf-kit' ), 'description' => __( 'Wrap words in *stars* for gold italics.', 'wulf-kit' ) ) );
@@ -216,8 +218,12 @@ class WK_Pagehero_Widget extends WK_Widget {
 		if ( 'yes' === $s['crumbs'] ) {
 			$last = $s['crumb_last'] ? $s['crumb_last'] : get_the_title();
 			echo '<nav class="crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'wulf-kit' ) . '"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'wulf-kit' ) . '</a>';
-			if ( $s['crumb_mid'] ) {
-				echo '<span aria-hidden="true">/</span>' . ( ! empty( $s['crumb_mid_link']['url'] ) ? '<a' . self::link_attrs( $s['crumb_mid_link'] ) . '>' . esc_html( $s['crumb_mid'] ) . '</a>' : '<span>' . esc_html( $s['crumb_mid'] ) . '</span>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			foreach ( array( 'crumb_mid', 'crumb_mid2' ) as $step ) {
+				if ( empty( $s[ $step ] ) ) {
+					continue;
+				}
+				$link = $s[ $step . '_link' ] ?? array();
+				echo '<span aria-hidden="true">/</span>' . ( ! empty( $link['url'] ) ? '<a' . self::link_attrs( $link ) . '>' . esc_html( $s[ $step ] ) . '</a>' : '<span>' . esc_html( $s[ $step ] ) . '</span>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			if ( $last ) {
 				echo '<span aria-hidden="true">/</span><span aria-current="page">' . esc_html( $last ) . '</span>';

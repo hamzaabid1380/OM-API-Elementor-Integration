@@ -5,11 +5,13 @@
  * - "Page not found": an address that doesn't exist shows the page chosen in Wulf Kit › Settings
  *   (built in Elementor, like the rest of the site) and still answers 404, so search engines drop
  *   the address. The page can stay a draft.
- * - Blog posts: in the kit's look. A title banner with the breadcrumb, category, date and reading
- *   time; the article; a booking strip; three more posts from the same category. Posts built in
- *   Elementor keep their own layout.
- * - Category and tag pages: in the same look. A title banner, the posts as cards, 12 to a page with
- *   page numbers, and the booking strip.
+ * - Blog posts: in the kit's look. A title banner with the breadcrumb (Home / Blog / the post's
+ *   category / the post), category, date and reading time; the article; a booking strip; three more
+ *   posts from the same category. Posts built in Elementor keep their own layout.
+ * - Category and tag pages: in the same look. A title banner, the blog's topic links (the category
+ *   being shown marked), the posts as cards, 12 to a page with page numbers, and the booking strip.
+ * - The breadcrumb Rank Math gives search engines on posts and category pages names the Blog page
+ *   too, as the one on the page does: Home › Blog › category › post.
  * - The blog page's page numbers (Journal widget › Page numbers): /blog/page/2/ and on list the older
  *   posts, name themselves as the canonical address, and a page past the last one answers 404.
  * - "Only on the first page of a catalog list": a switch on every section, container and widget
@@ -33,6 +35,7 @@ class WK_Site {
 		add_filter( 'rank_math/frontend/canonical', array( __CLASS__, 'paged_canonical' ) );
 		add_filter( 'get_canonical_url', array( __CLASS__, 'paged_canonical' ) );
 		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'paged_title' ), 20 );
+		add_filter( 'rank_math/frontend/breadcrumb/items', array( __CLASS__, 'search_crumbs' ) );
 		add_action( 'elementor/element/after_section_end', array( __CLASS__, 'page_one_control' ), 10, 2 );
 		foreach ( array( 'widget', 'section', 'container' ) as $type ) {
 			add_filter( 'elementor/frontend/' . $type . '/should_render', array( __CLASS__, 'page_one_render' ), 10, 2 );
@@ -230,6 +233,7 @@ class WK_Site {
 				'wk-posts',
 				array(
 					'source'   => 'main',
+					'filter'   => 'yes',
 					'fit'      => 'cover',
 					'shape'    => 'wide',
 					'eyebrow'  => '',
@@ -284,6 +288,56 @@ class WK_Site {
 		if ( $el ) {
 			$el->print_element();
 		}
+	}
+
+	/** The ID of the page that lists the posts, or 0 when there's none. */
+	public static function blog_id() {
+		return self::blog_page();
+	}
+
+	/** The address of the page that lists the posts, or '' when there's none. */
+	public static function blog_link() {
+		$id = self::blog_page();
+		return $id ? (string) get_permalink( $id ) : '';
+	}
+
+	/**
+	 * The blog's topics, for the links above a list of posts: every category with a post in it, the
+	 * most posts first, leaving out the catch-alls ("Uncategorized", "Blog").
+	 */
+	public static function topics() {
+		$generic = (array) apply_filters( 'wulf_kit_generic_categories', array( 'uncategorized', 'blog', 'blog-post', 'blog-posts', 'blogs' ) );
+		$out     = array();
+		foreach ( get_categories( array( 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) ) as $cat ) {
+			if ( ! in_array( $cat->slug, $generic, true ) ) {
+				$out[] = $cat;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Rank Math's breadcrumb (the one search engines read) on a post or a category or tag page:
+	 * Home › Blog › …, as the breadcrumb on the page reads. Rank Math only names a blog page set in
+	 * Settings › Reading, and this site's Blog page is an Elementor page.
+	 */
+	public static function search_crumbs( $crumbs ) {
+		if ( ! is_array( $crumbs ) || ! $crumbs || ! ( is_singular( 'post' ) || is_category() || is_tag() ) ) {
+			return $crumbs;
+		}
+		$blog = self::blog_page();
+		if ( ! $blog || (int) get_option( 'page_for_posts' ) === $blog ) {
+			return $crumbs;
+		}
+		$url = (string) get_permalink( $blog );
+		foreach ( $crumbs as $crumb ) {
+			if ( isset( $crumb[1] ) && untrailingslashit( (string) $crumb[1] ) === untrailingslashit( $url ) ) {
+				return $crumbs; // Already there (Rank Math asks for the list more than once).
+			}
+		}
+		$home = isset( $crumbs[0][1] ) && untrailingslashit( (string) $crumbs[0][1] ) === untrailingslashit( home_url( '/' ) );
+		array_splice( $crumbs, $home ? 1 : 0, 0, array( array( wp_strip_all_tags( get_the_title( $blog ) ), $url, 'hide_in_schema' => false ) ) );
+		return $crumbs;
 	}
 
 	/** The page that lists the posts: the one set in Settings › Reading, or the kit's Blog page. */
@@ -350,9 +404,11 @@ class WK_Site {
 			'wk-pagehero',
 			array(
 				'crumbs'         => 'yes',
-				'crumb_mid'      => $blog ? get_the_title( $blog ) : __( 'Blog', 'wulf-kit' ),
-				'crumb_mid_link' => array( 'url' => $blog ? get_permalink( $blog ) : '' ),
-				'crumb_last'     => get_the_title( $post ),
+				'crumb_mid'       => $blog ? get_the_title( $blog ) : __( 'Blog', 'wulf-kit' ),
+				'crumb_mid_link'  => array( 'url' => $blog ? get_permalink( $blog ) : '' ),
+				'crumb_mid2'      => $cat ? $cat->name : '',
+				'crumb_mid2_link' => array( 'url' => $cat ? get_category_link( $cat ) : '' ),
+				'crumb_last'      => get_the_title( $post ),
 				'eyebrow'        => implode( ' · ', $bits ),
 				'title'          => wp_strip_all_tags( get_the_title( $post ) ),
 				'title_tag'      => 'h1',
