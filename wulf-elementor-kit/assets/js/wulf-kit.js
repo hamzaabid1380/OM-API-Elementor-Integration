@@ -2431,6 +2431,12 @@
 			s.classList.toggle('acc-ink', !dark && b !== 'photo' && lum(b.c) < 0.7); // mid-tone light (e.g. gold): gold-ink small text would be too faint
 			if (dark && b !== 'photo' && !b.own && s.dataset.tone !== 'dark') s.style.backgroundColor = 'transparent';
 		});
+		// A footer coloured dark in Elementor keeps its colours, but its focus ring turns gold, as in the dark sections:
+		// the ink ring can't be seen on black (WCAG 2.4.7, 1.4.11).
+		$$(':scope > .ft', el).forEach(function (f) {
+			var fb = bgBehind(f);
+			f.classList.toggle('wk-on-dark', fb !== 'photo' && lum(fb.c) < 0.13);
+		});
 		// Light cards inside a dark section (white product boxes, white panels) keep dark text; see-through ones don't.
 		$$('.tile, .studio-card, .box, .rev, .cr-frame, .split-media, .pgh-media, .pgh-cap, .slot, .svc, .vals > li, .card, .post, .faq-item, .cta-box, .path, .faq-help, .bkbar, .qz-card', el).forEach(function (n) {
 			var c = n.closest('.dark') ? rgb(getComputedStyle(n).backgroundColor) : null;

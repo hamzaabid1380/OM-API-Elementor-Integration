@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.44.2
+Stable tag: 1.44.3
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,16 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.44.3 =
+* Accessibility: a footer coloured dark in Elementor keeps its colours, and its keyboard focus ring turns
+  gold as in the dark sections (an ink ring on black reads 1.12:1).
+* The shop banners' light falls brightest on the trail and the small label above the title, so both read
+  lighter there: the trail in light grey, the label in white with its gold mark. Both now read at least
+  4.5:1 where the light is brightest (they were 2.9 to 3.5:1). The title keeps its gold.
+* Daylight look: form fields' underline is a little darker so it reads at least 3:1 against the paper
+  (2.9:1 before), and placeholder text reads 4.5:1 (4.2:1 before).
+* The outlined step numbers (01, 02...) use the heading gold, which reads 3.4:1 on paper (2.5:1 before).
 
 = 1.44.2 =
 * Accessibility: in the Daylight look the keyboard focus ring is gold again on the dark surfaces it keeps (the

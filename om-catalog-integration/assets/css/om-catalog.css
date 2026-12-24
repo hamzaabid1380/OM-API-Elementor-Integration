@@ -11487,7 +11487,7 @@ html:has(.om-sticky-tools.is-shown .om-st-saved:not([hidden])) .om-saved-float {
 	border: 0;
 	border-radius: 50%;
 	background: none;
-	color: rgba(0, 17, 28, 0.5);
+	color: rgba(0, 17, 28, 0.68); /* 5.9:1 on the white bubble (WCAG 1.4.3, 1.4.11) */
 	font-size: 20px;
 	line-height: 1;
 	cursor: pointer;

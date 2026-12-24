@@ -332,6 +332,9 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.52.4, accessibility:** the × that closes the chat's greeting bubble reads 5.9:1 on the white bubble
+(it was 3.6:1).
+
 **1.52.3, accessibility:** the full-screen gallery closes with Escape from anywhere in it, also from the
 video's own controls (they had kept the key); its film doesn't start by itself while "Pause animations" is
 on. The chat's greeting bubble steps aside when keyboard focus moves under it, and Escape closes it. The
