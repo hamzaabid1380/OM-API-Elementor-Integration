@@ -1443,6 +1443,11 @@ body.wk-cut :is(.om-btn--solid, .om-builder-btn, .om-sticky-cta, .om-inquiry-sub
    three golds under the big headlines. Cards lose their hairlines: white on paper sections, paper on white. */
 body.wk-day .wk { --paper: #f6f3ee; --paper-2: #eee9e1; --line: #e4ded4; --tint: rgba(122, 91, 36, .075); --tint-2: rgba(122, 91, 36, .14); --wg: #c6cbd2; --yg: #c9a45f; --rg: #d29a83; }
 body.wk-day .wk :focus-visible { outline-color: var(--ink); }
+/* ...but on the dark surfaces the Daylight look keeps (the black header and the strip above it, the film, dark
+   sections) the ring stays gold, as in the night look: an ink ring on black can't be seen (WCAG 2.4.7, 1.4.11). */
+body.wk-day .wk :is(.dark, .reel-stage) :focus-visible,
+body.wk-day.wk-hd-black .wk .announce :focus-visible,
+body.wk-day .wk.hd-ink .hd:not(.solid):not(.mega-on) :focus-visible { outline-color: var(--gold); }
 /* One flourish per title: the starred words in gold italics. */
 body.wk-day .wk .gold-em, body.wk-day .wk .hero .gold-em { font-style: italic; font-weight: 300; color: var(--gold-hd); }
 body.wk-day .wk .h3 .gold-em { color: var(--gold-ink); }

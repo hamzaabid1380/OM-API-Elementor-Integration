@@ -322,6 +322,51 @@
 			b.addEventListener('click', function () { setStill(!still); });
 		});
 	}
+	/* Keep the control a keyboard user just moved to clear of the bars that sit over the page: the header, the
+	   shop's filter bar, the booking pill, the phone action bar, the chat. The browser scrolls a focused control
+	   into view, but not out from under a fixed or sticky bar (WCAG 2.4.11). Only keyboard focus moves the page:
+	   a click lands on something already in view. */
+	function coverAt(el, x, y) {
+		if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
+		var n = document.elementFromPoint(x, y);
+		if (!n || n === el || el.contains(n) || n.contains(el)) return null;
+		for (; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+			var pos = getComputedStyle(n).position;
+			if (pos === 'fixed' || pos === 'sticky') return n.contains(el) ? null : n;
+		}
+		return null;
+	}
+	function focusClear(el) {
+		if (document.activeElement !== el || !el.getBoundingClientRect) return;
+		for (var i = 0; i < 3; i++) {
+			var r = el.getBoundingClientRect();
+			if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight) return;
+			var xs = [r.left + 2, (r.left + r.right) / 2, r.right - 2], ys = [r.top + 2, (r.top + r.bottom) / 2, r.bottom - 2];
+			var top = 0, bottom = innerHeight, hit = false;
+			ys.forEach(function (y) { xs.forEach(function (x) {
+				var bar = coverAt(el, x, y);
+				if (!bar) return;
+				hit = true;
+				var br = bar.getBoundingClientRect();
+				if (br.top + br.height / 2 < innerHeight / 2) top = Math.max(top, br.bottom); else bottom = Math.min(bottom, br.top);
+			}); });
+			if (!hit) return;
+			var dy = r.top < top + 12 ? r.top - top - 12 : (r.bottom > bottom - 12 ? Math.min(r.bottom - bottom + 12, r.top - top - 12) : 0);
+			var was = window.pageYOffset;
+			if (dy) { try { window.scrollBy({ top: dy, left: 0, behavior: 'instant' }); } catch (e) { window.scrollBy(0, dy); } }
+			if (!dy || window.pageYOffset === was) return; // nothing left to scroll
+		}
+	}
+	document.addEventListener('focusin', function (e) {
+		var el = e.target;
+		if (!el || el.nodeType !== 1 || el === document.body) return;
+		try { if (!el.matches(':focus-visible')) return; } catch (x) {}
+		requestAnimationFrame(function () { focusClear(el); });
+		// When the browser scrolls the control into view smoothly, check again once it stops.
+		var again = function () { window.removeEventListener('scrollend', again); clearTimeout(t); focusClear(el); };
+		var t = setTimeout(again, 600);
+		if ('onscrollend' in window) window.addEventListener('scrollend', again);
+	});
 	// A field's own error message is read with the field while it shows (WCAG 3.3.1, 1.3.1).
 	var errN = 0;
 	function fieldErr(input, bad) {

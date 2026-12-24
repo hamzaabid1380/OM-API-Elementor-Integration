@@ -734,7 +734,9 @@
 		if (slide.video) {
 			// Full screen: with sound controls available.
 			var $player = $($.parseHTML(slide.video));
-			$player.filter('video').add($player.find('video')).attr('controls', 'controls');
+			var $vids = $player.filter('video').add($player.find('video')).attr('controls', 'controls');
+			// "Pause animations" is on: the film waits for the play button.
+			if (isStill()) { $vids.removeAttr('autoplay'); }
 			$video.append($player).prop('hidden', false);
 			lb.find('.om-lb-img').prop('hidden', true).removeAttr('src');
 		} else {
@@ -876,9 +878,13 @@
 		if (back) { back.focus(); }
 	}
 
+	// Escape is caught on the way down, so it closes the gallery even from the video's own controls, which keep
+	// the key to themselves (WCAG 2.1.2).
+	document.addEventListener('keydown', function (e) {
+		if ((e.key === 'Escape' || e.key === 'Esc') && lb && !lb.prop('hidden')) { e.preventDefault(); closeLightbox(); }
+	}, true);
 	$(document).on('keydown', function (e) {
 		if (!lb || lb.prop('hidden')) { return; }
-		if (e.key === 'Escape') { closeLightbox(); }
 		if (e.key === 'ArrowRight' && zoom.s === 1) { stepLightbox(1); }
 		if (e.key === 'ArrowLeft' && zoom.s === 1) { stepLightbox(-1); }
 		if (e.key === '+' || e.key === '=') { zoomAt(zoom.s * 1.6, undefined, undefined, true); }
@@ -4596,6 +4602,19 @@
 		timer = setTimeout(show, (+S.delay || 8) * 1000);
 		window.addEventListener('scroll', onScroll, { passive: true });
 		$b.on('click', '.om-ai-starter-x', close);
+		// The bubble opens by itself, so it steps aside rather than hide what a keyboard user moves to, and
+		// Escape closes it (WCAG 2.4.11, 1.4.13).
+		document.addEventListener('focusin', function (e) {
+			if ($b.prop('hidden') || $b[0].contains(e.target) || !e.target.getBoundingClientRect) { return; }
+			window.requestAnimationFrame(function () {
+				if ($b.prop('hidden')) { return; }
+				var a = e.target.getBoundingClientRect(), s = $b[0].getBoundingClientRect();
+				if (a.right > s.left && a.left < s.right && a.bottom > s.top && a.top < s.bottom) { close(); }
+			});
+		});
+		document.addEventListener('keydown', function (e) {
+			if ((e.key === 'Escape' || e.key === 'Esc') && !$b.prop('hidden')) { close(); }
+		});
 		$b.on('click', '.om-ai-starter-t', function () { close(); aiOpener = null; aiOpen(); });
 		$b.on('click', '.om-ai-starter-chip', function () { var q = $(this).text(); close(); aiOpener = null; aiOpen(false); aiSend(q); });
 		$(document).on('click', '.om-ai-launch', close);

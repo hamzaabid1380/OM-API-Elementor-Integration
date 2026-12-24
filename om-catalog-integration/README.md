@@ -332,6 +332,12 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.52.3, accessibility:** the full-screen gallery closes with Escape from anywhere in it, also from the
+video's own controls (they had kept the key); its film doesn't start by itself while "Pause animations" is
+on. The chat's greeting bubble steps aside when keyboard focus moves under it, and Escape closes it. The
+card's Compare toggle is at least 24px tall, and gallery thumbnails keep their size when a visitor widens
+line spacing.
+
 **1.52.2, accessibility:** a card badge that is a link ("Popular") is at least 24px tall, the smallest
 tap target WCAG 2.2 allows; the recently viewed strip's card photos are skipped by screen readers like
 the other cards'; carousels that move by themselves hold still while "Pause animations" is on.

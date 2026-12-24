@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.44.1
+Stable tag: 1.44.2
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,14 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.44.2 =
+* Accessibility: in the Daylight look the keyboard focus ring is gold again on the dark surfaces it keeps (the
+  black header and the strip above it, the brand film, dark sections). The look's ink ring had been applied
+  there too, and an ink ring on black can't be seen (1.03:1); every ring now has at least 3:1.
+* A control a keyboard user moves to is kept clear of the bars over the page: the sticky header, the shop's
+  filter bar, the booking pill, the phone action bar. The browser scrolls a focused control into view but
+  not out from under a fixed bar; it now moves 12px clear of it. Mouse clicks don't move the page.
 
 = 1.44.1 =
 * Accessibility, from the keyboard checks. The desktop booking pill and the phone action bar are out of

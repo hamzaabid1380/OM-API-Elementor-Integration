@@ -464,6 +464,11 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 	object-fit: cover;
 }
 
+/* A block, so wider line spacing a visitor sets can't open a gap under the picture (WCAG 1.4.12). */
+.om-product-gallery .om-thumb-btn .om-thumb {
+	display: block;
+}
+
 .om-thumb--video {
 	background: #f4f3f1;
 }
@@ -6317,6 +6322,8 @@ details.om-acc[open] > .om-acc-title::after {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
+	box-sizing: border-box;
+	min-height: 24px; /* the smallest tap target WCAG 2.2 allows (2.5.8) */
 	margin: 10px auto 0;
 	padding: 4px 6px;
 	border: 0;
