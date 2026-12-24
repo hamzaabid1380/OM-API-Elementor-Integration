@@ -87,7 +87,7 @@ class WK_Footer_Widget extends WK_Widget {
 
 		$this->start_controls_section( 'c_legal', array( 'label' => __( 'Bottom line', 'wulf-kit' ) ) );
 		$this->add_control( 'copy', array( 'label' => __( 'Copyright', 'wulf-kit' ), 'type' => Controls_Manager::TEXT, 'default' => '© {year} Wulf Diamond Jewelers · Since 1971', 'label_block' => true, 'description' => __( '{year} becomes the current year.', 'wulf-kit' ) ) );
-		$this->add_control( 'legal', array( 'label' => __( 'Links: one per line, "Label | link"', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 3, 'default' => get_privacy_policy_url() ? 'Privacy | ' . get_privacy_policy_url() : '' ) );
+		$this->add_control( 'legal', array( 'label' => __( 'Links: one per line, "Label | link"', 'wulf-kit' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 3, 'default' => self::default_legal() ) );
 		$this->end_controls_section();
 
 		$this->start_controls_section( 's_ft', array( 'label' => __( 'Footer', 'wulf-kit' ), 'tab' => Controls_Manager::TAB_STYLE ) );
@@ -130,6 +130,19 @@ class WK_Footer_Widget extends WK_Widget {
 	private static function a( $label, $url ) {
 		$ext = preg_match( '#^https?://#', $url ) && false === strpos( $url, wp_parse_url( home_url(), PHP_URL_HOST ) );
 		return '<a href="' . esc_url( $url ) . '"' . ( $ext ? ' target="_blank" rel="noopener"' : '' ) . '>' . esc_html( $label ) . '</a>';
+	}
+
+	/** The bottom line's links until it's edited: the privacy policy, then the accessibility statement once it's published. */
+	private static function default_legal() {
+		$out = array();
+		if ( get_privacy_policy_url() ) {
+			$out[] = 'Privacy | ' . get_privacy_policy_url();
+		}
+		$a11y = get_page_by_path( 'accessibility', OBJECT, 'page' );
+		if ( $a11y && 'publish' === $a11y->post_status ) {
+			$out[] = 'Accessibility | ' . get_permalink( $a11y );
+		}
+		return implode( "\n", $out );
 	}
 
 	protected function render() {

@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.44.4
+Stable tag: 1.44.5
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,9 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.44.5 =
+* The footer's bottom line links the accessibility statement next to Privacy once that page is published (until the line is edited in Elementor).
 
 = 1.44.4 =
 * Accessibility: in the shop banners' light, the line under the title reads lighter too. On phones it sits
