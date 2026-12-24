@@ -332,6 +332,9 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.52.5, accessibility:** a product's films are named by what they show ("Solitaire Bezel Engagement Ring,
+turning to show every side"). The supplier's films are silent, so this name is their text alternative (WCAG 1.2.1).
+
 **1.52.4, accessibility:** the × that closes the chat's greeting bubble reads 5.9:1 on the white bubble
 (it was 3.6:1).
 

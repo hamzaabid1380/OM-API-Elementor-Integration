@@ -2903,9 +2903,10 @@ body.wk-square .wk.wk .wb, body.wk-cut .wk.wk .wb, body.wk-square .wk.wk .wb-thu
 .wk.wk :is(.spot-room, .spot-night) .ps-wall { background: radial-gradient(46% 60% at 50% 22%, rgb(236 204 150 / .12), rgb(224 186 124 / .045) 55%, transparent 80%), radial-gradient(54% 24% at 50% 103%, rgb(232 196 136 / .16), transparent 74%); }
 .wk.wk :is(.spot-room, .spot-night) .ps-src { background: radial-gradient(64px 12px at 50% 0, rgb(255 250 238), rgb(255 234 190 / .6) 55%, transparent), radial-gradient(220px 64px at 50% 0, rgb(244 214 160 / .3), transparent), radial-gradient(280px 170px at 50% 0, rgb(226 190 128 / .1), transparent); }
 .wk.wk .pgh-strip.spot-room { background-color: #0c0b0a; border-top-color: rgb(214 185 127 / .14); }
-/* The beam is brightest just under the lamp, where the trail and the small label sit, so those read lighter in the
-   light: at least 4.5:1 where it is brightest (WCAG 1.4.3). The label keeps its gold mark and the title its gold. */
-.wk.wk .pgh:is(.spot-room, .spot-night) .crumbs { color: #e3e6eb; }
+/* The beam is brightest just under the lamp, where the trail and the small label sit (and, on phones, the line
+   under the title), so those read lighter in the light: at least 4.5:1 where it is brightest (WCAG 1.4.3). The label
+   keeps its gold mark and the title its gold. */
+.wk.wk .pgh:is(.spot-room, .spot-night) :is(.crumbs, .lead) { color: #e3e6eb; }
 .wk.wk .pgh:is(.spot-room, .spot-night) .eyebrow, body.wk-day .wk.wk .pgh:is(.spot-room, .spot-night) .eyebrow { color: #fff; }
 /* The piece's case in the dark showroom is lit by the lamp: warm white, brightest at the top; the white of the photo
    (or turning video) takes on that light. A picture background set in Elementor still wins. */

@@ -183,7 +183,7 @@ class WK_Spotlight_Widget extends WK_Widget {
 			echo '<button class="spot-save" type="button" aria-pressed="false" data-spot-save aria-label="' . esc_attr( sprintf( __( 'Save %s to my tray', 'wulf-kit' ), $f['n'] ) ) . '">' . WK_Icons::svg( 'heart' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		if ( $med['v'] ) {
-			echo '<video muted loop playsinline preload="none" poster="' . esc_url( $med['poster'] ) . '" data-src="' . esc_url( $med['v'] ) . '" aria-label="' . esc_attr( $f['n'] ) . '"></video>';
+			echo '<video muted loop playsinline preload="none" poster="' . esc_url( $med['poster'] ) . '" data-src="' . esc_url( $med['v'] ) . '" aria-label="' . esc_attr( $this->turning( $f['n'] ) ) . '"></video>';
 		} else {
 			echo '<img src="' . esc_url( $med['poster'] ) . '" alt="' . esc_attr( $f['n'] ) . '">';
 		}

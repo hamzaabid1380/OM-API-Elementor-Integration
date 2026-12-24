@@ -567,6 +567,15 @@ abstract class WK_Widget extends Widget_Base {
 	}
 
 	/** Each piece in its 360° video (or its photo), the first one showing. */
+	/**
+	 * A turning piece's film, named for screen readers by what it shows. The films are silent, so this name is their
+	 * text alternative (WCAG 1.2.1).
+	 */
+	protected function turning( $name ) {
+		/* translators: %s: name of a ring or other piece */
+		return sprintf( __( '%s, turning to show every side', 'wulf-kit' ), $name );
+	}
+
 	protected function showcase_stage( $items ) {
 		$out = '<div class="sc-stage">';
 		foreach ( $items as $i => $p ) {
@@ -575,7 +584,7 @@ abstract class WK_Widget extends Widget_Base {
 				// Every film waits for the script: the first starts once the page has loaded (its still shows
 				// meanwhile), and only where the showcase shows (phones with the small ring skip it).
 				$src  = ' data-src="' . esc_url( $m['v'] ) . '" preload="none"' . ( 0 === $i ? ' data-first' : '' );
-				$out .= '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><video muted loop playsinline' . $src . ( $m['poster'] ? ' poster="' . esc_url( $m['poster'] ) . '"' : '' ) . ' aria-label="' . esc_attr( $p['n'] ) . '"></video></figure>';
+				$out .= '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><video muted loop playsinline' . $src . ( $m['poster'] ? ' poster="' . esc_url( $m['poster'] ) . '"' : '' ) . ' aria-label="' . esc_attr( $this->turning( $p['n'] ) ) . '"></video></figure>';
 			} else {
 				$out .= '<figure class="sc-item pr' . ( $i ? '' : ' is-on' ) . '"' . ( $i ? ' aria-hidden="true"' : '' ) . '><img src="' . esc_url( $m['poster'] ? $m['poster'] : $p['img'] ) . '" alt="' . esc_attr( $p['n'] ) . '"></figure>';
 			}

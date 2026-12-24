@@ -1022,7 +1022,10 @@ function om_video_embed( $url, $title = '', $autoplay = false, $poster = '', $de
 			$poster ? ' poster="' . esc_url( $poster ) . '"' : '',
 			$defer ? 'data-om-play-later' : ( $autoplay ? 'autoplay' : 'controls' ),
 			$defer ? 'none' : ( $autoplay ? 'auto' : 'metadata' ),
-			esc_attr( $title )
+			// The supplier's films are silent turns of the piece, so the name says what they show: it is their
+			// text alternative (WCAG 1.2.1).
+			/* translators: %s: product name */
+			esc_attr( '' !== $title ? sprintf( __( '%s, turning to show every side', 'om-catalog' ), $title ) : '' )
 		);
 	}
 	if ( preg_match( '#(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([\w-]{6,})#', $url, $m ) ) {

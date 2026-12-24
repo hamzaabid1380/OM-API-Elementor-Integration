@@ -478,6 +478,8 @@ class WK_Plugin {
 				'bkFlexDay'  => __( 'a day that suits you', 'wulf-kit' ),
 				'filmParts'  => __( 'Parts of the film', 'wulf-kit' ),
 				'wbHi'       => __( 'Welcome back', 'wulf-kit' ),
+				/* translators: %s: name of a ring or other piece */
+				'turning'    => __( '%s, turning to show every side', 'wulf-kit' ),
 				'wbOne'      => __( 'Your saved design', 'wulf-kit' ),
 				/* translators: %d: number of saved designs (2 or more) */
 				'wbMany'     => __( 'Your %d saved designs', 'wulf-kit' ),

@@ -5,6 +5,8 @@
 
 	var CFG = window.wkConfig || {};
 	var T = CFG.i18n || {};
+	// A turning piece's silent film is named by what it shows: its text alternative (WCAG 1.2.1).
+	var turning = function (n) { return (T.turning || '%s, turning to show every side').replace('%s', n); };
 	var $ = function (s, r) { return (r || document).querySelector(s); };
 	var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 	var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1420,7 +1422,7 @@
 		if (!items.length) return;
 		trayLinks(items);
 		var cur = 0, metal = items[0].m;
-		var media = function (it, m) { var x = it.media[m] || it.media[Object.keys(it.media)[0]]; return x.v ? '<video muted loop playsinline autoplay preload="auto" poster="' + esc(x.poster) + '" src="' + esc(x.v) + '" aria-label="' + esc(it.n) + '"></video>' : '<img src="' + esc(x.poster) + '" alt="' + esc(it.n) + '">'; };
+		var media = function (it, m) { var x = it.media[m] || it.media[Object.keys(it.media)[0]]; return x.v ? '<video muted loop playsinline autoplay preload="auto" poster="' + esc(x.poster) + '" src="' + esc(x.v) + '" aria-label="' + esc(turning(it.n)) + '"></video>' : '<img src="' + esc(x.poster) + '" alt="' + esc(it.n) + '">'; };
 		var show = function () {
 			var it = items[cur];
 			swapEl(ring, media(it, metal));
@@ -1530,7 +1532,7 @@
 			var pv = main.closest('.preview'); if (pv) pv.dataset.metal = st.metal;
 			if (st.pid + st.metal !== last) {
 				last = st.pid + st.metal;
-				swapEl(main, md.v && near ? '<video muted loop playsinline' + (reduce ? '' : ' autoplay') + ' preload="auto"' + (md.poster ? ' poster="' + esc(md.poster) + '"' : '') + ' src="' + esc(md.v) + '" aria-label="' + esc(r.n) + '"></video>' : '<img src="' + esc(md.poster || r.img) + '" alt="' + esc(r.n) + '">');
+				swapEl(main, md.v && near ? '<video muted loop playsinline' + (reduce ? '' : ' autoplay') + ' preload="auto"' + (md.poster ? ' poster="' + esc(md.poster) + '"' : '') + ' src="' + esc(md.v) + '" aria-label="' + esc(turning(r.n)) + '"></video>' : '<img src="' + esc(md.poster || r.img) + '" alt="' + esc(r.n) + '">');
 				var others = rings.filter(function (x) { return x.style === st.setting && x !== r; }).concat(rings.filter(function (x) { return x.style !== st.setting && x.shape === st.shape; })).slice(0, 4);
 				alts.innerHTML = others.map(function (x) { var m = x.media[st.metal] || x.media.white || {}; return '<button type="button" data-alt="' + rings.indexOf(x) + '" aria-label="' + esc(x.n) + '"><img src="' + esc(m.poster || x.img) + '" alt="" loading="lazy"></button>'; }).join('');
 			}
