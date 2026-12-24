@@ -2289,10 +2289,24 @@ html body .wk-motion-top.screen-reader-text:hover, html body .wk-motion-top.scre
 .wk .sc-thumbs .sc-pp.is-paused .i-play { display: block; margin-left: 2px; }
 .wk .hero-media .sc-thumbs .sc-pp { color: #fff; }
 body.wk-day .wk .hero-media .sc-thumbs .sc-pp { color: var(--ink); }
-/* Google reviews (Trustindex): its grey "Read more" was too light on the review card (3.9:1); #666 is 5.2:1. */
+/* Trustindex fades its "Read more" with transparency (#000 at 50%, 3.9:1 on the card): shown solid in a grey
+   that reads 5.2:1 on the review card instead (WCAG 1.4.3). */
+html body .ti-widget .ti-read-more, html body .ti-widget .ti-read-more :is(.ti-read-more-active, .ti-read-more-collapse) { opacity: 1 !important; }
 html body .ti-widget .ti-read-more-active, html body .ti-widget .ti-read-more-collapse { color: #666 !important; }
 /* Blog posts: a heading renumbered by WK_Site::heading_outline() keeps the look it had. */
 .wk .prose :is(h2, h3, h4, h5, h6).wk-h3 { margin-top: 1.4em; font: 400 22px/1.3 var(--serif); color: var(--ink); }
 .wk .prose :is(h2, h3, h4, h5, h6).wk-h4 { margin-top: 1.2em; font: 700 16px/1.4 var(--sans); color: var(--ink); }
 .wk .prose :is(h2, h3, h4, h5, h6).wk-h5 { margin-top: 1em; font: inherit; font-size: 1.25rem; color: inherit; }
 .wk .prose :is(h2, h3, h4, h5, h6).wk-h6 { margin-top: 1em; font: inherit; font-size: 1rem; color: inherit; }
+/* Floating bars (the desktop booking pill, the phone action bar): out of the keyboard's way while slid
+   off screen, and pages keep a focused link clear of them (WCAG 2.4.3, 2.4.11). */
+.wk .bkpill, .wk .actbar { visibility: hidden; }
+.wk .bkpill { transition: transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .4s; }
+.wk .actbar { transition: transform .25s, visibility 0s linear .25s; }
+.wk .bkpill.on, .wk .actbar.on { visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .wk .bkpill, .wk .actbar, .wk .bkpill.on, .wk .actbar.on { transition: none; } }
+html:has(> body.wk-pill-on) { scroll-padding-bottom: 100px; }
+@media (max-width: 860px) { html:has(> body.wk-has-actbar) { scroll-padding-bottom: 84px; } }
+/* The newsletter field shows the keyboard focus ring like every other field. */
+.wk .news input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+body.wk-day .wk .news input:focus-visible { outline-color: var(--ink); }

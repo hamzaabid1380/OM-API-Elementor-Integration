@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.44.0
+Stable tag: 1.44.1
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,17 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.44.1 =
+* Accessibility, from the keyboard checks. The desktop booking pill and the phone action bar are out of
+  the tab order while they are slid off screen (keyboard focus no longer lands on a hidden link), and the
+  page keeps a focused link clear of them (scroll-padding-bottom while they show).
+* The footer's newsletter field shows the keyboard focus ring like the other fields.
+* Form errors: the message under a name or phone field ("Please add your name.") is linked to the field
+  while it shows (aria-describedby), so screen readers say why the field is invalid; the visit form's
+  errors also clear as soon as the field is fixed, like the booking panel's.
+* Google reviews: Trustindex's "Read more" is solid #666 (5.2:1); it had been faded with transparency,
+  which 1.44.0's colour alone made lighter.
 
 = 1.44.0 =
 * Accessibility (WCAG 2.2 AA). "Pause animations": one switch for the whole site, remembered on the

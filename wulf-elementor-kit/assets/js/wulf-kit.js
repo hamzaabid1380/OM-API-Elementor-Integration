@@ -322,6 +322,18 @@
 			b.addEventListener('click', function () { setStill(!still); });
 		});
 	}
+	// A field's own error message is read with the field while it shows (WCAG 3.3.1, 1.3.1).
+	var errN = 0;
+	function fieldErr(input, bad) {
+		input.setAttribute('aria-invalid', String(!!bad));
+		var er = input.parentNode.querySelector('.err');
+		if (!er) return;
+		er.hidden = !bad;
+		if (!er.id) er.id = 'wk-err-' + (++errN);
+		var ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== er.id; });
+		if (bad) ids.push(er.id);
+		if (ids.length) input.setAttribute('aria-describedby', ids.join(' ')); else input.removeAttribute('aria-describedby');
+	}
 	function setRange(el) { el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%'); }
 
 	/* ================= Store hours ================= */
@@ -796,8 +808,7 @@
 	function bkSend() {
 		var f = $('.bk-form', bk), name = f.elements.name, phone = f.elements.phone, err = $('[data-bk-err]', bk);
 		var okN = name.value.trim().length > 1, okP = phone.value.replace(/\D/g, '').length >= 10;
-		name.setAttribute('aria-invalid', String(!okN)); name.parentNode.querySelector('.err').hidden = okN;
-		phone.setAttribute('aria-invalid', String(!okP)); phone.parentNode.querySelector('.err').hidden = okP;
+		fieldErr(name, !okN); fieldErr(phone, !okP);
 		if (!okN) return name.focus();
 		if (!okP) return phone.focus();
 		var btn = $('[data-bk-next]', bk), label = btn.innerHTML;
@@ -931,7 +942,7 @@
 		form.addEventListener('input', function (e) {
 			var x = e.target; if (x.getAttribute('aria-invalid') !== 'true') return;
 			var ok = x.name === 'phone' ? x.value.replace(/\D/g, '').length >= 10 : x.value.trim().length > 1;
-			if (ok) { x.setAttribute('aria-invalid', 'false'); var er = x.parentNode.querySelector('.err'); if (er) er.hidden = true; }
+			if (ok) fieldErr(x, false);
 		});
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
@@ -976,7 +987,7 @@
 			if (db) { bkRadio(db.parentNode, db); bkS.day = opts.day === 'flex' ? 'flex' : db.parentNode._days[+opts.day]; bkTimes(bkS.day); }
 		}
 		$('[data-bk-done]', bk).hidden = true; $('.bk-form', bk).hidden = false; $('.bk-prog', bk).hidden = false;
-		$$('.bk [aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+		$$('.bk [aria-invalid]').forEach(function (x) { fieldErr(x, false); x.removeAttribute('aria-invalid'); });
 		$$('.bk .field .err, [data-bk-dayerr]').forEach(function (x) { x.hidden = true; });
 		if (toastEl) { toastEl.hidden = true; clearTimeout(toastT); }
 		bk.hidden = false;
@@ -1683,12 +1694,16 @@
 		if (chips) chips.addEventListener('click', function (e) { var b = e.target.closest('[data-topic-opt]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
 		var pref = $('[data-pref]', form);
 		if (pref) pref.addEventListener('click', function (e) { var b = e.target.closest('.opt'); if (!b) return; $$('.opt', pref).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); });
+		// A fixed field loses its error as soon as it's valid.
+		form.addEventListener('input', function (e) {
+			var x = e.target; if (x.getAttribute('aria-invalid') !== 'true') return;
+			if (x.name === 'phone' ? x.value.replace(/\D/g, '').length >= 10 : x.value.trim().length > 1) fieldErr(x, false);
+		});
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
 			var name = form.elements.name, phone = form.elements.phone, err = $('[data-form-err]', form);
 			var okName = name.value.trim().length > 1, okPhone = phone.value.replace(/\D/g, '').length >= 10;
-			name.setAttribute('aria-invalid', String(!okName)); name.parentNode.querySelector('.err').hidden = okName;
-			phone.setAttribute('aria-invalid', String(!okPhone)); phone.parentNode.querySelector('.err').hidden = okPhone;
+			fieldErr(name, !okName); fieldErr(phone, !okPhone);
 			if (!okName) return name.focus();
 			if (!okPhone) return phone.focus();
 			var btn = form.querySelector('[type=submit]'), label = btn.innerHTML;

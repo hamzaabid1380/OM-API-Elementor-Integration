@@ -6296,6 +6296,14 @@ html body .om-subject-choice span {
 	transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* A badge that is a link is at least 24px tall, the smallest tap target WCAG 2.2 allows (2.5.8). */
+.om-card-cell > .om-badges a.om-badge--link.om-badge--link {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 24px;
+}
+
 .om-card-cell > .om-badges a.om-badge--link:is(:hover, :focus-visible) {
 	background: var(--om-color-primary, #00111C);
 	color: #fff;

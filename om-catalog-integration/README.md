@@ -332,6 +332,10 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.52.2, accessibility:** a card badge that is a link ("Popular") is at least 24px tall, the smallest
+tap target WCAG 2.2 allows; the recently viewed strip's card photos are skipped by screen readers like
+the other cards'; carousels that move by themselves hold still while "Pause animations" is on.
+
 **1.52.1, "Pause animations" already on:** a product video that would start by itself waits,
 paused, until the visitor presses its play button or turns the switch off; turned off, a product video
 in view starts again unless the visitor paused it.
