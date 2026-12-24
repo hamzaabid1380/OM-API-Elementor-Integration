@@ -203,7 +203,8 @@ class WK_Posts_Widget extends WK_Widget {
 		$this->open( $s );
 		echo '<section class="' . esc_attr( $this->sec_class( $s ) ) . '"' . $this->anchor_attr( $s ) . '><div class="wrap">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$this->head( $s, $all );
-		if ( 'main' === $s['source'] || ( 'latest' === $s['source'] && 'yes' === ( $s['filter'] ?? '' ) ) ) {
+		// The blog's topics above its own lists (not above search results).
+		if ( ( 'main' === $s['source'] && ! is_search() ) || ( 'latest' === $s['source'] && 'yes' === ( $s['filter'] ?? '' ) ) ) {
 			echo self::topics(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 		}
 		// A full list (with page numbers) stacks on phones; a short teaser row stays a swipe row.

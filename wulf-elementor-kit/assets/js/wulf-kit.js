@@ -1177,6 +1177,133 @@
 	/* ================= Widgets ================= */
 	var INIT = {};
 
+	/* ---------- Search: results while typing (WK_Search, 1.45) ---------- */
+	// Designs from the catalog, shop links, pages and blog posts under the search box. The results are
+	// plain links: the down arrow moves into them, up and down move between them (up from the first
+	// goes back to the box), Escape closes them. A polite status line says how much was found.
+	var SRC = {}, srN = 0;
+	var srWords = function (q) { return String(q || '').toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1; }); };
+	var srMark = function (text, ws) {
+		text = String(text == null ? '' : text);
+		if (!ws.length) return esc(text);
+		var re = new RegExp('(^|[^A-Za-z0-9])(' + ws.join('|') + ')', 'gi'), out = '', last = 0, m;
+		while ((m = re.exec(text))) {
+			var at = m.index + m[1].length;
+			out += esc(text.slice(last, at)) + '<mark>' + esc(m[2]) + '</mark>';
+			last = at + m[2].length;
+			if (!m[0].length) re.lastIndex++;
+		}
+		return out + esc(text.slice(last));
+	};
+	var srUrl = function (t) { return ((CFG.search || {}).page || '/?s=') + encodeURIComponent(t); };
+	var srGet = function (q, fresh) {
+		var api = (CFG.search || {}).api;
+		if (!api || !window.fetch) return Promise.reject(new Error('search'));
+		if (!fresh && SRC[q]) return Promise.resolve(SRC[q]);
+		return fetch(api + (api.indexOf('?') < 0 ? '?' : '&') + 'q=' + encodeURIComponent(q), { credentials: 'omit', headers: { Accept: 'application/json' } })
+			.then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+			.then(function (d) { if (d && !d.pending) SRC[q] = d; return d || {}; });
+	};
+	var srChips = function (list, url) { return '<div class="sr-chips">' + list.map(function (x) { return '<a class="opt" href="' + esc(url(x)) + '">' + esc(x.t || x) + '</a>'; }).join('') + '</div>'; };
+	var srHTML = function (d, q) {
+		var ws = srWords(q), main = '', side = '';
+		var starters = function (s) {
+			var h = '';
+			if ((s.popular || []).length) h += '<p class="sr-h">' + esc(T.srPopular || 'Popular searches') + '</p>' + srChips(s.popular, srUrl);
+			if ((s.browse || []).length) h += '<p class="sr-h">' + esc(T.srBrowse || 'Shop by category') + '</p>' + srChips(s.browse, function (b) { return b.u; });
+			return h;
+		};
+		if (!q) { var st = starters(d); return st ? '<div class="sr-in sr-start">' + st + '</div>' : ''; }
+		var des = d.designs || [], pages = d.pages || [], posts = d.posts || [], shop = d.shop || [];
+		var all = '<a class="btn btn-ink" href="' + esc(d.all || srUrl(q)) + '">' + esc((T.srAll || 'See all results for “%s”').replace('%s', q)) + '</a>';
+		var wait = d.pending ? '<span class="sr-wait">' + esc(T.srMore || '') + '</span>' : '';
+		if (!des.length && !pages.length && !posts.length && !shop.length) {
+			return '<div class="sr-in"><p class="sr-none">' + esc((T.srNone || 'Nothing matches “%s”.').replace('%s', q)) + '</p>' + (SRC[''] ? starters(SRC['']) : '') + '<div class="sr-foot">' + wait + all + '</div></div>';
+		}
+		if (des.length) {
+			main += '<p class="sr-h">' + esc(T.srDesigns || 'Designs') + '<span>' + esc(d.total) + '</span></p><ul class="sr-designs">' + des.map(function (x) {
+				return '<li><a class="sr-d" href="' + esc(x.u) + '"><span class="sr-img">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" width="64" height="64">' : '') + '</span><span><b>' + srMark(x.t, ws) + '</b><small>' + esc(x.l) + ' · ' + srMark(x.s, ws) + '</small></span></a></li>';
+			}).join('') + '</ul>';
+			if ((d.lines || []).length) main += '<div class="sr-lines"><span>' + esc(T.srIn || 'In') + '</span>' + d.lines.map(function (l) { return '<a class="opt" href="' + esc(l.u) + '">' + esc(l.label) + '<span>' + esc(l.total) + '</span></a>'; }).join('') + '</div>';
+		}
+		var list = function (label, items, mark) {
+			return items.length ? '<p class="sr-h">' + esc(label) + '</p><ul class="sr-list">' + items.map(function (p) { return '<li><a href="' + esc(p.u) + '"><b>' + (mark ? srMark(p.t, ws) : esc(p.t)) + '</b>' + (p.d ? '<small>' + esc(p.d) + '</small>' : '') + '</a></li>'; }).join('') + '</ul>' : '';
+		};
+		side += list(T.srShop || 'Shop', shop, false) + list(T.srPages || 'Pages', pages, true) + list(T.srBlog || 'From the blog', posts, true);
+		return '<div class="sr-in"><div class="sr-grid' + (main && side ? '' : ' one') + '">' + (main ? '<div class="sr-main">' + main + '</div>' : '') + (side ? '<div class="sr-side">' + side + '</div>' : '') + '<div class="sr-foot">' + wait + all + '</div></div></div>';
+	};
+	var liveSearch = function (form, input, panel, o) {
+		o = o || {};
+		var timer = 0, seq = 0, tries = 0, lastQ = null, status = document.createElement('p');
+		status.className = 'sr'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+		form.appendChild(status);
+		panel.id = panel.id || 'wk-sr-' + (++srN);
+		panel.setAttribute('role', 'region');
+		panel.setAttribute('aria-label', T.srLabel || 'Search suggestions');
+		panel.hidden = true;
+		input.setAttribute('aria-controls', panel.id);
+		input.setAttribute('autocomplete', 'off');
+		var say = function (t) { status.textContent = ''; setTimeout(function () { status.textContent = t; }, 80); };
+		var open = function () { if (panel.hidden) { panel.hidden = false; if (o.onOpen) o.onOpen(); } };
+		var close = function () { if (!panel.hidden) { panel.hidden = true; if (o.onClose) o.onClose(); } };
+		var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
+		var show = function (d, q) {
+			var html = srHTML(d, q);
+			if (!html) { close(); return; }
+			panel.innerHTML = o.wrap ? '<div class="wrap">' + html + '</div>' : html;
+			open();
+			if (!q) return;
+			var n = [];
+			if (d.total) n.push(count(d.total, T.srDesign1 || 'design', T.srDesignN || 'designs'));
+			if (d.pageTotal) n.push(count(d.pageTotal, T.srPage1 || 'page', T.srPageN || 'pages'));
+			if (d.postTotal) n.push(count(d.postTotal, T.srPost1 || 'blog post', T.srPostN || 'blog posts'));
+			say(n.length ? n.join(', ') + '. ' + (T.srHint || '') : (T.srNoRes || 'No results.'));
+		};
+		var run = function (fresh) {
+			var q = input.value.trim(), my = ++seq;
+			if (q.length < 2) q = '';
+			if (q === lastQ && !fresh && !panel.hidden) return;
+			lastQ = q;
+			// The popular searches come along once, for the "nothing matches" message too.
+			if (q && !SRC['']) srGet('').catch(function () {});
+			srGet(q, fresh).then(function (d) {
+				if (my !== seq) return;
+				show(d, q);
+				if (d.pending && tries < 6) { tries++; setTimeout(function () { if (my === seq) run(true); }, 1500); } else { tries = 0; }
+			}).catch(function () { if (my === seq) close(); });
+		};
+		input.addEventListener('input', function () { clearTimeout(timer); tries = 0; timer = setTimeout(run, 180); });
+		if (!o.typedOnly) input.addEventListener('focus', function () { run(); });
+		var links = function () { return $$('a[href]', panel).filter(function (a) { return a.getClientRects().length; }); };
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'ArrowDown' && !panel.hidden) { var l = links(); if (l.length) { e.preventDefault(); l[0].focus(); } }
+			else if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); e.stopPropagation(); close(); }
+		});
+		panel.addEventListener('keydown', function (e) {
+			var l = links(), i = l.indexOf(document.activeElement);
+			if (e.key === 'ArrowDown') { e.preventDefault(); if (i < l.length - 1) l[i + 1].focus(); }
+			else if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) l[i - 1].focus(); else input.focus(); }
+			else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); input.focus(); }
+		});
+		// A click on the panel's background keeps the focus (and the panel) where it is.
+		panel.addEventListener('mousedown', function (e) { if (!e.target.closest('a, button')) e.preventDefault(); });
+		var inside = function (n) { return !!n && (form.contains(n) || panel.contains(n)); };
+		var leave = function (e) { if (!inside(e.relatedTarget)) setTimeout(function () { if (!inside(document.activeElement)) close(); }, 0); };
+		form.addEventListener('focusout', leave);
+		panel.addEventListener('focusout', leave);
+		return { close: close, run: run };
+	};
+
+	// The results page's own search box.
+	INIT.search = function (el) {
+		var f = $('form[data-wk-live]', el), input = f && $('input[type="search"]', f);
+		if (!input) return;
+		var p = document.createElement('div');
+		p.className = 'sp-sr';
+		f.appendChild(p);
+		liveSearch(f, input, p, { typedOnly: true });
+	};
+
 	INIT.header = function (el, c) {
 		var hd = $('.hd', el), sheet = $('.sheet', el), mb = $('.menu-btn', el);
 		// Sticky: stick the outermost Elementor block that holds the header.
@@ -1231,14 +1358,23 @@
 		});
 		// Search: an input slides over the menu.
 		var go = function (q) { if (q.trim()) location.href = (c.search || '/?s=') + encodeURIComponent(q.trim()); };
-		$$('[data-wk-searchform]', el).forEach(function (f) { f.addEventListener('submit', function (e) { e.preventDefault(); go(f.q.value); }); });
+		$$('[data-wk-searchform]', el).forEach(function (f) {
+			f.addEventListener('submit', function (e) { e.preventDefault(); go(f.q.value); });
+			// The menu's search box (phones): results under it, in the menu.
+			if (f.q) { var sp = document.createElement('div'); sp.className = 'sheet-sr'; f.parentNode.insertBefore(sp, f.nextSibling); liveSearch(f, f.q, sp); }
+		});
 		var sb = $('[data-wk-search]', el);
 		if (sb) {
 			var form = document.createElement('form');
 			form.className = 'hd-search'; form.setAttribute('role', 'search'); form.hidden = true;
 			form.innerHTML = '<input type="search" name="q" placeholder="Search rings, diamonds, jewelry" aria-label="Search">' + '<button type="button" class="icon-btn" aria-label="' + esc(T.close || 'Close') + '">' + icon('close') + '</button>';
 			$('.hd > .wrap', el).appendChild(form);
-			var closeS = function () { form.hidden = true; hd.classList.remove('searching'); sb.focus(); };
+			// Results while typing: a panel under the header, like the menus' panels.
+			var srp = document.createElement('div');
+			srp.className = 'hd-sr';
+			hd.appendChild(srp);
+			var live = liveSearch(form, form.q, srp, { wrap: true, onOpen: function () { hd.classList.add('sr-on'); }, onClose: function () { hd.classList.remove('sr-on'); } });
+			var closeS = function () { live.close(); form.hidden = true; hd.classList.remove('searching'); sb.focus(); };
 			sb.addEventListener('click', function () { form.hidden = false; hd.classList.add('searching'); form.q.focus(); });
 			form.querySelector('button').addEventListener('click', closeS);
 			form.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeS(); });

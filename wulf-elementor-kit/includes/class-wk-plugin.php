@@ -59,6 +59,7 @@ class WK_Plugin {
 		WK_Schema::init();
 		WK_Setup::init();
 		WK_Site::init();
+		WK_Search::init();
 		WK_Proof::init();
 		WK_Shortcodes::init();
 		WK_Templates::init();
@@ -389,6 +390,11 @@ class WK_Plugin {
 				'points' => array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) $s['book_points'] ) ) ) ),
 				'cal'    => self::booking_calendar(),
 			),
+			// Results while typing in the header's search (WK_Search).
+			'search'   => array(
+				'api'  => esc_url_raw( rest_url( 'wulf-kit/v1/search' ) ),
+				'page' => esc_url_raw( home_url( '/?s=' ) ),
+			),
 			'icons'    => WK_Icons::for_js(),
 			'i18n'     => array(
 				'openUntil'  => __( 'Open today until %s', 'wulf-kit' ),
@@ -480,6 +486,28 @@ class WK_Plugin {
 				'wbHi'       => __( 'Welcome back', 'wulf-kit' ),
 				/* translators: %s: name of a ring or other piece */
 				'turning'    => __( '%s, turning to show every side', 'wulf-kit' ),
+				'srLabel'    => __( 'Search suggestions', 'wulf-kit' ),
+				'srDesigns'  => __( 'Designs', 'wulf-kit' ),
+				'srShop'     => __( 'Shop', 'wulf-kit' ),
+				'srPages'    => __( 'Pages', 'wulf-kit' ),
+				'srBlog'     => __( 'From the blog', 'wulf-kit' ),
+				'srIn'       => __( 'In', 'wulf-kit' ),
+				'srPopular'  => __( 'Popular searches', 'wulf-kit' ),
+				'srBrowse'   => __( 'Shop by category', 'wulf-kit' ),
+				/* translators: %s: what was searched */
+				'srAll'      => __( 'See all results for “%s”', 'wulf-kit' ),
+				/* translators: %s: what was searched */
+				'srNone'     => __( 'Nothing matches “%s”. Try a style number, a shape like oval, or one of these:', 'wulf-kit' ),
+				'srWait'     => __( 'Searching…', 'wulf-kit' ),
+				'srMore'     => __( 'Still gathering designs from the catalog…', 'wulf-kit' ),
+				'srHint'     => __( 'Press the down arrow to browse them.', 'wulf-kit' ),
+				'srNoRes'    => __( 'No results.', 'wulf-kit' ),
+				'srDesign1'  => __( 'design', 'wulf-kit' ),
+				'srDesignN'  => __( 'designs', 'wulf-kit' ),
+				'srPage1'    => __( 'page', 'wulf-kit' ),
+				'srPageN'    => __( 'pages', 'wulf-kit' ),
+				'srPost1'    => __( 'blog post', 'wulf-kit' ),
+				'srPostN'    => __( 'blog posts', 'wulf-kit' ),
 				'wbOne'      => __( 'Your saved design', 'wulf-kit' ),
 				/* translators: %d: number of saved designs (2 or more) */
 				'wbMany'     => __( 'Your %d saved designs', 'wulf-kit' ),

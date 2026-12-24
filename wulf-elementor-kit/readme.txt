@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.44.5
+Stable tag: 1.45.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,11 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.45.0 =
+* Search, rebuilt. Typing in the header's search (or the phone menu's) shows results as you type: designs from the catalog with their photos (OM Catalog's search index, the one its catalog search uses), shop links for a line or category the search names, pages (ranked by their title first; not the thank-you page, the page-not-found page, other homepage designs or pages set to noindex) and blog posts. The down arrow moves into the results, up and down move between them, Escape closes them, and a status line tells screen readers how much was found. With nothing typed: popular searches and the shop's lines.
+* The search results page in the kit's look: the title banner, a search box with the same results while typing, designs by product line (the catalog's cards, with prices) with a link to each line's full results (24 to a page), shop links, pages, then the blog's posts as the blog's cards with page numbers, and the booking strip. Searches are counted for the catalog's popular searches (not robots').
+* The phone menu (white) shows the logo in ink when its logo slot holds the black header's own white logo; before, it was white on white.
 
 = 1.44.5 =
 * The footer's bottom line links the accessibility statement next to Privacy once that page is published (until the line is edited in Elementor).

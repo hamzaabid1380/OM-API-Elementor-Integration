@@ -60,6 +60,11 @@ class WK_Site {
 			self::assets();
 			return WK_DIR . 'templates/single-post.php';
 		}
+		if ( is_search() && WK_Search::kit_page() ) {
+			self::assets();
+			WK_Search::assets();
+			return WK_DIR . 'templates/search.php';
+		}
 		if ( self::kit_archive() ) {
 			self::assets();
 			return WK_DIR . 'templates/archive-posts.php';
