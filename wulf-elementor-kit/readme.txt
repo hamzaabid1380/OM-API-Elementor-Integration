@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.46.0
+Stable tag: 1.46.4
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,18 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.46.4 =
+* In the Elementor editor the visit section's map shows straight away, as before, since the editor redraws the section without the page script.
+
+= 1.46.3 =
+* The visit section's Google map loads when it comes near the screen: until then its frame holds a small stand-in page with the site's language, a title and a link to the map. Accessibility checkers that read the empty frame (IBM Equal Access) no longer report a page without a language. The map looks the same.
+
+= 1.46.2 =
+* The Google reviews' "Load more" keeps its button role on phones: the widget only makes it focusable once it shows it, after the reviews come into view, so the kit now watches the widget and marks it then.
+
+= 1.46.1 =
+* The studio chart's letters (the color grades D to K and the carat sizes) carry their paint color as their text color too, so contrast checkers that don't read SVG paint (HTML_CodeSniffer) measure the color the screen shows. Nothing looks different.
 
 = 1.46.0 =
 * Accessibility, checked with two more checkers (HTML_CodeSniffer and IBM Equal Access) besides axe and Lighthouse. Both search boxes (the header's and the phone menu's) have a Search button beside the field, so a search can be sent without the Enter key. The phone menu's field and button share one row.

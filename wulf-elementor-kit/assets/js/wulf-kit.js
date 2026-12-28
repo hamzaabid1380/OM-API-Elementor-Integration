@@ -1177,6 +1177,25 @@
 		Array.prototype.forEach.call(document.querySelectorAll('a[href="#visit"]'), function (a) { a.setAttribute('href', CFG.visit); });
 	};
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', visitLinks); else visitLinks();
+	// The visit section's map frame holds a small stand-in page until it's near the screen, then loads Google's map.
+	var mapFrames = $$('iframe[data-map-src]');
+	if (mapFrames.length) {
+		var showMap = function (f) {
+			var src = f.getAttribute('data-map-src');
+			if (!src) return;
+			f.removeAttribute('data-map-src');
+			f.removeAttribute('srcdoc');
+			f.src = src;
+		};
+		if ('IntersectionObserver' in window) {
+			var mapIO = new IntersectionObserver(function (es) {
+				es.forEach(function (e) { if (e.isIntersecting) { mapIO.unobserve(e.target); showMap(e.target); } });
+			}, { rootMargin: '600px 0px' });
+			mapFrames.forEach(function (f) { mapIO.observe(f); });
+		} else {
+			mapFrames.forEach(showMap);
+		}
+	}
 	// The Google reviews widget (Trustindex) draws "Load more" as a focusable box: give it the button role and
 	// let Enter or Space press it, as they would a button. Only boxes with no role of their own are touched.
 	var tiButtons = function () {
@@ -1185,7 +1204,17 @@
 			el.setAttribute('data-wk-btn', '');
 		});
 	};
-	afterLoad(function () { tiButtons(); setTimeout(tiButtons, 4000); });
+	// The widget gives "Load more" its tabindex only when it shows it (on phones, after the reviews come into view),
+	// so watch the widget and mark the box whenever that happens.
+	var tiWatch = function () {
+		var ws = document.querySelectorAll('.ti-widget');
+		if (ws.length && window.MutationObserver) {
+			var t = 0, mo = new MutationObserver(function () { if (!t) t = setTimeout(function () { t = 0; tiButtons(); }, 100); });
+			Array.prototype.forEach.call(ws, function (w) { mo.observe(w, { subtree: true, childList: true, attributes: true, attributeFilter: ['tabindex', 'class', 'style'] }); });
+		}
+		tiButtons();
+	};
+	afterLoad(function () { tiWatch(); setTimeout(tiButtons, 4000); });
 	document.addEventListener('focusin', function (e) { if (e.target && e.target.closest && e.target.closest('.ti-widget')) tiButtons(); });
 	document.addEventListener('keydown', function (e) {
 		var el = e.target;
@@ -1781,7 +1810,7 @@
 	var CARATS = [0.5, 0.75, 1, 1.5, 2, 3];
 	var INC = [[0.05, -0.03, 1], [-0.12, 0.08, 0.8], [0.14, 0.11, 0.9], [-0.04, -0.15, 0.7], [0.2, -0.07, 1.1], [-0.19, -0.03, 0.9]];
 	var CLAR = [[0, 0], [0, 0], [1, 0.7], [2, 0.9], [2, 1.4], [3, 1.8], [4, 2.6], [5, 3.4], [6, 4.6]];
-	var TXT = function (x, y, t, o) { o = o || {}; return '<text x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="' + (o.a || 'middle') + '" font-family="Manrope, sans-serif" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 700) + '" fill="' + (o.c || '#b9c0ca') + '"' + (o.ls ? ' letter-spacing="' + o.ls + '"' : '') + '>' + t + '</text>'; };
+	var TXT = function (x, y, t, o) { o = o || {}; return '<text x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="' + (o.a || 'middle') + '" font-family="Manrope, sans-serif" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 700) + '" fill="' + (o.c || '#b9c0ca') + '" style="color:' + (o.c || '#b9c0ca') + '"' + (o.ls ? ' letter-spacing="' + o.ls + '"' : '') + '>' + t + '</text>'; };
 	function trace(poly, o, dr, n) {
 		var path = [o], p = o, dir = dr, inside = false, last = -1;
 		for (var it = 0; it < 8; it++) {

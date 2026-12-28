@@ -173,7 +173,20 @@ class WK_Visit_Widget extends WK_Widget {
 			if ( 'google' === $map ) {
 				$zoom = max( 12, min( 19, (int) WK_Settings::get( 'map_zoom', 16 ) ) );
 				/* translators: %s: the shop's address */
-				echo '<div class="map"><iframe title="' . esc_attr( sprintf( __( 'Map: %s', 'wulf-kit' ), $set['address'] ) ) . '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' . esc_url( 'https://www.google.com/maps?q=' . rawurlencode( $set['name'] . ' ' . $set['address'] ) . '&z=' . $zoom . '&output=embed' ) . '"></iframe></div>';
+				$map_title = sprintf( __( 'Map: %s', 'wulf-kit' ), $set['address'] );
+				$map_src   = 'https://www.google.com/maps?q=' . rawurlencode( $set['name'] . ' ' . $set['address'] ) . '&z=' . $zoom . '&output=embed';
+				if ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
+					// The editor redraws the section without the page script, so there the map loads straight away.
+					echo '<div class="map"><iframe title="' . esc_attr( $map_title ) . '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' . esc_url( $map_src ) . '"></iframe></div>';
+				} else {
+					// The frame holds a small stand-in page until the map is near the screen (wulf-kit.js loads Google's
+					// map then), so checkers reading the frame find a page with a language and a title instead of an empty
+					// one. Without the script, the stand-in links to the map.
+					$stand_in = '<!doctype html><html lang="' . esc_attr( get_bloginfo( 'language' ) ) . '"><head><meta charset="utf-8"><title>' . esc_html( $map_title ) . '</title></head>'
+						. '<body style="margin:0;height:100vh;display:grid;place-items:center;background:#eef0f2;font:600 14px/1.4 system-ui,sans-serif">'
+						. '<a href="' . esc_url( $maps ) . '" target="_blank" rel="noopener" style="color:#0f1217">' . esc_html__( 'Open the map in Google Maps', 'wulf-kit' ) . '</a></body></html>';
+					echo '<div class="map"><iframe title="' . esc_attr( $map_title ) . '" referrerpolicy="no-referrer-when-downgrade" srcdoc="' . esc_attr( $stand_in ) . '" data-map-src="' . esc_url( $map_src ) . '"></iframe></div>';
+				}
 			} elseif ( 'drawn' === $map ) {
 				echo '<a class="map" href="' . esc_url( $maps ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr__( 'Open directions in Google Maps', 'wulf-kit' ) . '"><span class="map-tag" aria-hidden="true">' . WK_Icons::svg( 'dir' ) . esc_html( $s['map_tag'] ) . '</span>' . self::drawn_map( $s['map_street'] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
