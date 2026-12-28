@@ -322,7 +322,7 @@ class OM_Inquiry {
 	}
 
 	/** One field's markup. */
-	private static function render_field( $field, $prefix ) {
+	private static function render_field( $field, $prefix, $group_note = '' ) {
 		// Fields saved before placeholders existed have none (a PHP warning on every page with the form).
 		$field   += array( 'placeholder' => '' );
 		$id       = $prefix . '-' . $field['key'];
@@ -333,7 +333,7 @@ class OM_Inquiry {
 		$classes  = 'om-field om-field--' . $field['type'] . ' om-field--' . $field['width'];
 
 		if ( in_array( $field['type'], array( 'radio', 'checkboxes' ), true ) ) {
-			echo '<fieldset class="' . esc_attr( $classes ) . '"' . ( $field['required'] ? ' data-om-required="1"' : '' ) . ' aria-labelledby="' . esc_attr( $id ) . '-l"><legend id="' . esc_attr( $id ) . '-l">' . esc_html( $field['label'] ) . $star . '</legend><div class="om-choice-list">'; // phpcs:ignore WordPress.Security.EscapeOutput -- $star is static markup.
+			echo '<fieldset class="' . esc_attr( $classes ) . '"' . ( $field['required'] ? ' data-om-required="1"' : '' ) . ' aria-labelledby="' . esc_attr( $id ) . '-l"><legend id="' . esc_attr( $id ) . '-l">' . esc_html( $field['label'] ) . $star . $group_note . '</legend><div class="om-choice-list">'; // phpcs:ignore WordPress.Security.EscapeOutput -- $star is static markup.
 			foreach ( $field['options'] as $i => $option ) {
 				$input_type = 'radio' === $field['type'] ? 'radio' : 'checkbox';
 				$input_name = 'radio' === $field['type'] ? $name : $name . '[]';
@@ -502,6 +502,10 @@ class OM_Inquiry {
 	/** The form itself: the thank-you after a send, the intro and the fields (or the site's own form). */
 	private static function form_part( $context, $id, $sent, $fields, $custom_fields ) {
 		ob_start();
+		// The chat's copy of the form sits on the same page as the product's own: its groups get a hidden note so
+		// screen readers can tell the two apart (the visible labels stay the same), and the form has its own name.
+		$in_chat    = 'assistant' === (string) $context['place'];
+		$group_note = $in_chat ? '<span class="om-visually-hidden"> ' . esc_html__( '(message to our team)', 'om-catalog' ) . '</span>' : '';
 		?>
 			<?php if ( $sent ) : ?>
 				<p class="om-inquiry-status is-success" role="status"><?php echo esc_html( self::success_message() ); ?></p>
@@ -514,7 +518,7 @@ class OM_Inquiry {
 					<?php echo do_shortcode( $context['custom_form'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- the site's own form plugin output. ?>
 				</div>
 			<?php else : ?>
-			<form class="om-inquiry-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate<?php echo '' !== trim( $heading ) ? ' aria-labelledby="' . esc_attr( $id ) . '-h"' : ' aria-label="' . esc_attr__( 'Inquiry', 'om-catalog' ) . '"'; ?>>
+			<form class="om-inquiry-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate<?php echo '' !== trim( $heading ) ? ' aria-labelledby="' . esc_attr( $id ) . '-h"' : ' aria-label="' . esc_attr( $in_chat ? __( 'Message our team', 'om-catalog' ) : __( 'Inquiry', 'om-catalog' ) ) . '"'; ?>>
 				<input type="hidden" name="action" value="om_inquiry" />
 				<input type="hidden" name="om_t" value="<?php echo esc_attr( self::stamp() ); ?>" />
 				<?php foreach ( array( 'title', 'style', 'line', 'url', 'price', 'diamond', 'summary', 'guide', 'chat', 'link', 'color', 'hint' ) as $field ) : ?>
@@ -551,7 +555,7 @@ class OM_Inquiry {
 				<div class="om-fields">
 					<?php if ( $subj['list'] && $subj['show'] ) : ?>
 						<fieldset class="om-field om-field--full om-field--subject" aria-labelledby="<?php echo esc_attr( $id ); ?>-subj">
-							<legend class="om-field-label" id="<?php echo esc_attr( $id ); ?>-subj"><?php esc_html_e( 'What is it about?', 'om-catalog' ); ?></legend>
+							<legend class="om-field-label" id="<?php echo esc_attr( $id ); ?>-subj"><?php esc_html_e( 'What is it about?', 'om-catalog' ); ?><?php echo $group_note; // phpcs:ignore WordPress.Security.EscapeOutput -- built above with esc_html__. ?></legend>
 							<div class="om-subject-choices">
 								<?php foreach ( $subj['list'] as $choice ) : ?>
 									<label class="om-subject-choice"><input type="radio" name="om_subject" value="<?php echo esc_attr( $choice ); ?>" <?php checked( $choice, $preselect ); ?> /><span><?php echo esc_html( $choice ); ?></span></label>
@@ -561,7 +565,7 @@ class OM_Inquiry {
 					<?php endif; ?>
 					<?php
 					foreach ( $fields as $field ) {
-						self::render_field( $field, $id );
+						self::render_field( $field, $id, $group_note );
 					}
 					?>
 				</div>

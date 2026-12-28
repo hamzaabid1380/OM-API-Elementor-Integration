@@ -332,6 +332,8 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.52.7, accessibility:** the chat's copy of the inquiry form (its "Talk to our team" view) is named "Message our team", and its question groups carry a hidden "(message to our team)" note, so screen readers can tell it apart from the product page's own form. The visible labels are unchanged.
+
 **1.52.6, accessibility (second-opinion checkers):** the catalog search box is a text field with the combobox
 role (W3C's ARIA in HTML allows no role but searchbox on a search field), with a Clear button in place of the
 browser's own ×, which a keyboard can't reach; it looks the same. The inquiry form is named by its heading, and its
