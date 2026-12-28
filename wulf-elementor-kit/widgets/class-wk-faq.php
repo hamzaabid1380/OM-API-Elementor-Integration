@@ -87,7 +87,7 @@ class WK_Faq_Widget extends WK_Widget {
 		$img   = $this->img_url( $s['help_img'] ?? array() );
 		$phone = WK_Settings::get( 'phone' );
 		$out   = '<div class="faq-help">' . ( $img ? '<img class="fh-img" src="' . esc_url( $img ) . '" alt="" loading="lazy" decoding="async">' : '' );
-		$out  .= '<div class="fh-copy">' . ( $s['help_title'] ? '<p class="fh-t">' . esc_html( $s['help_title'] ) . '</p>' : '' ) . ( $s['help_text'] ? '<p class="fh-x">' . esc_html( $s['help_text'] ) . '</p>' : '' ) . '</div>';
+		$out  .= '<div class="fh-copy">' . ( $s['help_title'] ? '<h3 class="fh-t">' . esc_html( $s['help_title'] ) . '</h3>' : '' ) . ( $s['help_text'] ? '<p class="fh-x">' . esc_html( $s['help_text'] ) . '</p>' : '' ) . '</div>';
 		$btns  = $this->button( $s, 'hb', 'btn btn-main ' . ( 'dark' === ( $s['tone'] ?? '' ) ? 'btn-gold' : 'btn-ink' ), true );
 		if ( 'yes' === ( $s['help_call'] ?? '' ) && $phone ) {
 			$btns .= '<a class="btn btn-line" href="' . esc_attr( WK_Settings::tel( $phone ) ) . '">' . WK_Icons::svg( 'phone' ) . esc_html( $phone ) . '</a>';

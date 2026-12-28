@@ -1054,7 +1054,8 @@ html :where(.om-catalog-wrap, .om-product-wrap, .om-single-product, .om-related,
 	margin-bottom: 36px;
 }
 
-.om-stone-table td {
+.om-stone-table td,
+.om-stone-table th {
 	padding: 11px 0;
 	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 	font-size: 14px;
@@ -12455,3 +12456,51 @@ html p.om-intro-reels-title { margin: 0 0 14px; }
 	.om-hint-page .om-hp-note blockquote { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) { .om-hp-photo img { transition: none; } .om-hp-photo:hover img { transform: none; } }
+/* Windows high contrast (forced colors): box-shadow focus rings (video stories, chat box) are dropped by the browser,
+   so every focused control gets a real outline. */
+@media (forced-colors: active) {
+	html body :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+	html body :is(input, select, textarea):focus { outline: 2px solid Highlight !important; outline-offset: 1px !important; }
+}
+
+/* The search box's Clear button (1.52.6): the box is a text field now (a combobox may not be type=search),
+   so the browser's clear cross is gone; this one looks the same, sits inside the field and works by keyboard. */
+.om-catalog-wrap .om-search-clear {
+	position: relative;
+	z-index: 1;
+	flex: none;
+	align-self: center;
+	width: 36px;
+	height: 36px;
+	margin: 0 4px 0 -40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	cursor: pointer;
+}
+.om-catalog-wrap .om-search-clear[hidden] {
+	display: none;
+}
+.om-catalog-wrap .om-search-clear::before {
+	content: "";
+	position: absolute;
+	inset: 11px;
+	background-color: var(--om-color-primary, #00111C);
+	opacity: 0.55;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.om-catalog-wrap .om-search-clear:hover::before,
+.om-catalog-wrap .om-search-clear:focus-visible::before {
+	opacity: 1;
+}
+.om-catalog-wrap .om-search:has(.om-search-clear:not([hidden])) .om-search-input {
+	padding-right: 44px;
+}
+
+/* Stone details: the first cell of a row is its header (1.52.6), shown like the other cells. */
+.om-stone-table th {
+	text-align: left;
+	color: inherit;
+}

@@ -1327,7 +1327,7 @@ class OM_Ring_Builder {
 				<?php if ( 'url' === $atts['book'] && '' !== trim( (string) $atts['book_url'] ) ) : ?>
 					<a class="om-rb-book" href="<?php echo esc_url( $atts['book_url'] ); ?>"><?php echo esc_html( $atts['book_text'] ); ?></a>
 				<?php elseif ( 'inquiry' === $atts['book'] ) : ?>
-					<a class="om-rb-book" href="<?php echo esc_attr( '#om-inquiry?subject=' . rawurlencode( (string) $atts['book_subject'] ) ); ?>"><?php echo esc_html( $atts['book_text'] ); ?></a>
+					<a class="om-rb-book" href="#om-inquiry" data-om-inquiry="<?php echo esc_attr( 'subject=' . rawurlencode( (string) $atts['book_subject'] ) ); ?>"><?php echo esc_html( $atts['book_text'] ); ?></a>
 				<?php endif; ?>
 				<?php echo self::chat_button( $atts, 'om-rb-chat--review' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in chat_button(). ?>
 				<?php

@@ -79,8 +79,8 @@ class WK_Bookbar_Widget extends WK_Widget {
 		if ( '#visit' === $back && class_exists( 'WK_Pages' ) ) {
 			$back = WK_Pages::url( 'contact-us', '#visit' );
 		}
-		echo '<form class="bkbar' . ( $chips ? ' has-chips' : '' ) . '" data-bkbar novalidate data-fallback="' . esc_url( $back ) . '">';
-		echo '<div class="bkbar-head"><p class="bkbar-t">' . esc_html( $s['title'] ) . '</p>' . ( $s['sub'] ? '<p class="bkbar-s">' . esc_html( $s['sub'] ) . '</p>' : '' ) . '</div>';
+		echo '<form class="bkbar' . ( $chips ? ' has-chips' : '' ) . '" data-bkbar novalidate data-fallback="' . esc_url( $back ) . '"' . ( $s['title'] ? ' aria-labelledby="' . esc_attr( $uid ) . '-title"' : ' aria-label="' . esc_attr__( 'Book a visit', 'wulf-kit' ) . '"' ) . '>';
+		echo '<div class="bkbar-head"><p class="bkbar-t" id="' . esc_attr( $uid ) . '-title">' . esc_html( $s['title'] ) . '</p>' . ( $s['sub'] ? '<p class="bkbar-s">' . esc_html( $s['sub'] ) . '</p>' : '' ) . '</div>';
 		echo '<label class="bkbar-f" for="' . esc_attr( $uid ) . '-t"><span>' . esc_html( $s['topic_label'] ) . '</span><select id="' . esc_attr( $uid ) . '-t" name="topic"><option value="">' . esc_html( $s['topic_ph'] ) . '</option>';
 		foreach ( WK_Settings::book_topics() as $t ) {
 			echo '<option value="' . esc_attr( $t[0] ) . '">' . esc_html( $t[0] ) . '</option>';

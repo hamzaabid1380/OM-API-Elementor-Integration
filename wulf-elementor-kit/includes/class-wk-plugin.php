@@ -361,6 +361,8 @@ class WK_Plugin {
 			'sms'      => WK_Settings::sms(),
 			'maps'     => $s['maps_url'],
 			'book'     => $s['book_url'] ? $s['book_url'] : '#visit',
+			// The contact page's visit section, for "#visit" links on pages that have none of their own.
+			'visit'    => WK_Pages::url( 'contact-us', '#visit' ),
 			'tray'     => (bool) $s['tray'],
 			// Saves go to OM Catalog's list (see om_saved()); otherwise the kit's own tray.
 			'omSaved'  => self::om_saved(),
@@ -422,6 +424,7 @@ class WK_Plugin {
 				'mailSent'   => __( 'Sent to %s. Check your inbox.', 'wulf-kit' ),
 				'remove'     => __( 'Remove', 'wulf-kit' ),
 				'close'      => __( 'Close', 'wulf-kit' ),
+				'searchBtn'  => __( 'Search', 'wulf-kit' ),
 				'pieces'     => __( 'Your tray · %d piece', 'wulf-kit' ),
 				'piecesN'    => __( 'Your tray · %d pieces', 'wulf-kit' ),
 				'onTray'     => __( 'On your tray', 'wulf-kit' ),

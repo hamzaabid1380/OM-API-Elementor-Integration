@@ -332,6 +332,17 @@ without prices keep the site's setting, a shorter site setting is never lengthen
 missing a price is still kept only 5 minutes. Changing the jewelry or diamond markup, or the wording
 shown in place of a price, empties the page cache at once, so every page shows the new prices.
 
+**1.52.6, accessibility (second-opinion checkers):** the catalog search box is a text field with the combobox
+role (W3C's ARIA in HTML allows no role but searchbox on a search field), with a Clear button in place of the
+browser's own ×, which a keyboard can't reach; it looks the same. The inquiry form is named by its heading, and its
+fields and choice groups name themselves by their labels outright too (IBM's checker can't read a label inside a
+closed section). Stone details head each row with its stones. The filter column is a named landmark; the sticky
+bar's sort menu is named directly. The back link carries words before the script fills it. The plugin's own
+"Ask about this set", "Book a viewing" and ring builder links point at the form itself (#om-inquiry) and carry
+their options in data-om-inquiry; "#om-inquiry?subject=…" links still work. The empty catalog's message is a
+level-2 heading. Windows high contrast: every focused control shows a system-colored outline. Text sizes up to
+24px are written in rem at build time, so they follow the browser's font-size setting (identical at the default size).
+
 **1.52.5, accessibility:** a product's films are named by what they show ("Solitaire Bezel Engagement Ring,
 turning to show every side"). The supplier's films are silent, so this name is their text alternative (WCAG 1.2.1).
 

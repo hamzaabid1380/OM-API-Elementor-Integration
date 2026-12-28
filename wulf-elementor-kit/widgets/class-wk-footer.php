@@ -152,8 +152,8 @@ class WK_Footer_Widget extends WK_Widget {
 		echo '<footer class="ft"><div class="wrap">';
 		if ( 'yes' === $s['news_on'] ) {
 			$id = 'wk-n-' . $this->get_id();
-			echo '<div class="news" id="subscribe"><div><h2 class="h3">' . esc_html( $s['news_title'] ) . '</h2>' . ( $s['news_text'] ? '<p>' . esc_html( $s['news_text'] ) . '</p>' : '' ) . '</div>';
-			echo '<form novalidate data-news><label class="sr" for="' . esc_attr( $id ) . '">' . esc_html__( 'Email address', 'wulf-kit' ) . '</label><input id="' . esc_attr( $id ) . '" type="email" name="email" placeholder="' . esc_attr( $s['news_ph'] ) . '" autocomplete="email"><input type="text" name="website" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true"><button class="btn btn-gold" type="submit">' . esc_html( $s['news_btn'] ) . '</button></form></div>';
+			echo '<div class="news" id="subscribe"><div><h2 class="h3" id="' . esc_attr( $id ) . '-t">' . esc_html( $s['news_title'] ) . '</h2>' . ( $s['news_text'] ? '<p>' . esc_html( $s['news_text'] ) . '</p>' : '' ) . '</div>';
+			echo '<form novalidate data-news' . ( $s['news_title'] ? ' aria-labelledby="' . esc_attr( $id ) . '-t"' : ' aria-label="' . esc_attr__( 'Newsletter sign-up', 'wulf-kit' ) . '"' ) . '><label class="sr" for="' . esc_attr( $id ) . '">' . esc_html__( 'Email address', 'wulf-kit' ) . '</label><input id="' . esc_attr( $id ) . '" type="email" name="email" placeholder="' . esc_attr( $s['news_ph'] ) . '" autocomplete="email"><input type="text" name="website" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true"><button class="btn btn-gold" type="submit">' . esc_html( $s['news_btn'] ) . '</button></form></div>';
 		}
 		echo '<div class="cols"><div>';
 		if ( 'image' === $s['logo_type'] && ! empty( $s['logo_img']['url'] ) ) {

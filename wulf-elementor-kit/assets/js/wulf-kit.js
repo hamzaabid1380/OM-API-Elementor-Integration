@@ -1169,6 +1169,30 @@
 	window.addEventListener('hashchange', function () { openQuestion(location.hash); });
 	var onArrive = function () { questionTop(); openQuestion(location.hash, true); };
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onArrive); else onArrive();
+	// A "#visit" link on a page without its own visit section points at the contact page's, so it still leads
+	// somewhere in a new tab or without the script; a click still opens the booking panel.
+	var visitLinks = function () {
+		if (!CFG.visit || document.getElementById('visit')) return;
+		if (!CFG.book || CFG.book === '#visit') CFG.book = CFG.visit;
+		Array.prototype.forEach.call(document.querySelectorAll('a[href="#visit"]'), function (a) { a.setAttribute('href', CFG.visit); });
+	};
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', visitLinks); else visitLinks();
+	// The Google reviews widget (Trustindex) draws "Load more" as a focusable box: give it the button role and
+	// let Enter or Space press it, as they would a button. Only boxes with no role of their own are touched.
+	var tiButtons = function () {
+		Array.prototype.forEach.call(document.querySelectorAll('.ti-widget [tabindex="0"]:not(a):not(button):not(input):not(select):not(textarea):not(summary):not([role])'), function (el) {
+			el.setAttribute('role', 'button');
+			el.setAttribute('data-wk-btn', '');
+		});
+	};
+	afterLoad(function () { tiButtons(); setTimeout(tiButtons, 4000); });
+	document.addEventListener('focusin', function (e) { if (e.target && e.target.closest && e.target.closest('.ti-widget')) tiButtons(); });
+	document.addEventListener('keydown', function (e) {
+		var el = e.target;
+		if ((e.key !== 'Enter' && e.key !== ' ') || !el || !el.hasAttribute || !el.hasAttribute('data-wk-btn')) return;
+		e.preventDefault();
+		el.click();
+	});
 	// Once the page has fully loaded (photos can shift it), line it up again, unless the visitor has moved on.
 	var movedOn = false;
 	['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { movedOn = true; }, { once: true, passive: true }); });
@@ -1367,7 +1391,7 @@
 		if (sb) {
 			var form = document.createElement('form');
 			form.className = 'hd-search'; form.setAttribute('role', 'search'); form.hidden = true;
-			form.innerHTML = '<input type="search" name="q" placeholder="Search rings, diamonds, jewelry" aria-label="Search">' + '<button type="button" class="icon-btn" aria-label="' + esc(T.close || 'Close') + '">' + icon('close') + '</button>';
+			form.innerHTML = '<input type="search" name="q" placeholder="Search rings, diamonds, jewelry" aria-label="Search">' + '<button type="submit" class="icon-btn" aria-label="' + esc(T.searchBtn || 'Search') + '">' + icon('search') + '</button>' + '<button type="button" class="icon-btn hd-search-x" aria-label="' + esc(T.close || 'Close') + '">' + icon('close') + '</button>';
 			$('.hd > .wrap', el).appendChild(form);
 			// Results while typing: a panel under the header, like the menus' panels.
 			var srp = document.createElement('div');
@@ -1376,7 +1400,7 @@
 			var live = liveSearch(form, form.q, srp, { wrap: true, onOpen: function () { hd.classList.add('sr-on'); }, onClose: function () { hd.classList.remove('sr-on'); } });
 			var closeS = function () { live.close(); form.hidden = true; hd.classList.remove('searching'); sb.focus(); };
 			sb.addEventListener('click', function () { form.hidden = false; hd.classList.add('searching'); form.q.focus(); });
-			form.querySelector('button').addEventListener('click', closeS);
+			form.querySelector('.hd-search-x').addEventListener('click', closeS);
 			form.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeS(); });
 			form.addEventListener('submit', function (e) { e.preventDefault(); go(form.q.value); });
 		}

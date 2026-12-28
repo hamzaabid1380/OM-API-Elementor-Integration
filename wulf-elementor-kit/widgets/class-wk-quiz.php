@@ -324,7 +324,7 @@ class WK_Quiz_Widget extends WK_Widget {
 
 		// Results (filled in by the script)
 		$mail_id = 'qz-mail-' . $uid;
-		echo '<div class="qz-res" data-qz-res hidden><p class="qz-lbl" data-qz-lbl></p><h3 class="h3 qz-name" data-qz-name tabindex="-1"></h3><p class="qz-meta" data-qz-meta></p><ul class="qz-why" data-qz-why></ul><p class="qz-note" data-qz-note hidden></p>';
+		echo '<div class="qz-res" data-qz-res hidden><p class="qz-lbl" data-qz-lbl></p><h3 class="h3 qz-name" data-qz-name tabindex="-1">' . esc_html__( 'Your match', 'wulf-kit' ) . '</h3><p class="qz-meta" data-qz-meta></p><ul class="qz-why" data-qz-why></ul><p class="qz-note" data-qz-note hidden></p>';
 		echo '<p class="qz-alts-h">' . esc_html( $s['r_three'] ) . '</p><div class="qz-alts" data-qz-alts role="group" aria-label="' . esc_attr( $s['r_three'] ) . '"></div>';
 		echo '<p class="qz-budget" data-qz-budget hidden></p>';
 		echo '<div class="qz-acts"><a class="btn btn-gold"' . self::link_attrs( array( 'url' => '#visit' ) ) . ' data-topic="Engagement ring" data-qz-book>' . esc_html( $s['r_book'] ) . ' ' . WK_Icons::svg( 'arr', 'arr' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

@@ -2404,3 +2404,13 @@ body.wk-day .wk .sp-row input { padding-inline: 4px; border: 0; border-bottom: 1
 .wk :is(.hd-search, .sheet-search, .sp-row) input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 /* The phone menu is white: the black header's white logo, used again for it, is shown in ink (1.45). */
 .wk .sheet-top .logo img.lg-ink { filter: brightness(0); }
+/* Windows high contrast (forced colors): the browser drops every box-shadow and forces border colors, so a focus ring
+   drawn with a shadow, or focus shown only by a border color, would disappear. Every focused control gets a real outline. */
+@media (forced-colors: active) {
+	html body :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+	html body :is(input, select, textarea):focus { outline: 2px solid Highlight !important; outline-offset: 1px !important; }
+}
+/* The phone menu's search box has a Search button beside the field, like the desktop one (1.46). */
+.wk .sheet-search { display: flex; align-items: center; gap: 4px; }
+.wk .sheet-search input { flex: 1 1 auto; min-width: 0; width: auto; }
+.wk .sheet-search .icon-btn { flex: none; color: var(--ink); }

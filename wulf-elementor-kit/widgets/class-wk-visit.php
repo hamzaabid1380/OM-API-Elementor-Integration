@@ -202,10 +202,10 @@ class WK_Visit_Widget extends WK_Widget {
 			$times = array_filter( array_map( 'trim', explode( ',', (string) $s['times'] ) ) );
 			// The SimplyBook calendar (OM Catalog › Inquiries), in place of the form or beside it as two tabs.
 			$cal = WK_Plugin::booking_calendar( (string) ( $s['booking'] ?? '' ) );
-			echo '<div class="box book" id="' . esc_attr( $uid ) . '-book"><h3 class="h3">' . esc_html( $s['f_title'] ) . '</h3>';
+			echo '<div class="box book" id="' . esc_attr( $uid ) . '-book"><h3 class="h3" id="' . esc_attr( $uid ) . '-ft">' . esc_html( $s['f_title'] ) . '</h3>';
 			ob_start();
 			echo $s['f_sub'] ? '<p class="sub">' . esc_html( $s['f_sub'] ) . '</p>' : '';
-			echo '<form novalidate data-book-form><div style="display:grid;gap:18px">';
+			echo '<form novalidate data-book-form' . ( $s['f_title'] ? ' aria-labelledby="' . esc_attr( $uid ) . '-ft"' : '' ) . '><div style="display:grid;gap:18px">';
 			echo '<div class="tray-card" data-tray-card hidden><b data-tray-title></b><div class="thumbs tray-thumbs" data-tray-thumbs></div><p>' . esc_html__( 'We\'ll bring these in for your visit, usually within a few business days.', 'wulf-kit' ) . '</p></div>';
 			if ( $bring ) {
 				echo '<div class="field"><span class="lbl" id="' . esc_attr( $uid ) . '-t">' . esc_html__( 'I\'d like to talk about', 'wulf-kit' ) . ' <span style="font-weight:500;color:var(--sub)">' . esc_html__( '(choose any)', 'wulf-kit' ) . '</span></span><div class="chips" role="group" aria-labelledby="' . esc_attr( $uid ) . '-t">';
@@ -214,7 +214,7 @@ class WK_Visit_Widget extends WK_Widget {
 				}
 				echo '</div></div>';
 			}
-			echo '<div class="row2"><div class="field"><label for="' . esc_attr( $uid ) . '-name">' . esc_html__( 'Name', 'wulf-kit' ) . '</label><input id="' . esc_attr( $uid ) . '-name" name="name" autocomplete="name"><span class="err" hidden>' . esc_html__( 'Please add your name.', 'wulf-kit' ) . '</span></div>';
+			echo '<div class="row2"><div class="field"><label for="' . esc_attr( $uid ) . '-name">' . esc_html__( 'Name', 'wulf-kit' ) . '</label><input id="' . esc_attr( $uid ) . '-name" type="text" name="name" autocomplete="name"><span class="err" hidden>' . esc_html__( 'Please add your name.', 'wulf-kit' ) . '</span></div>';
 			echo '<div class="field"><label for="' . esc_attr( $uid ) . '-phone">' . esc_html__( 'Mobile', 'wulf-kit' ) . '</label><input id="' . esc_attr( $uid ) . '-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(219) 000-0000"><span class="err" hidden>' . esc_html__( 'Please add a 10-digit number.', 'wulf-kit' ) . '</span></div></div>';
 			$short = 'yes' === ( $s['f_short'] ?? '' );
 			if ( ! $short ) {

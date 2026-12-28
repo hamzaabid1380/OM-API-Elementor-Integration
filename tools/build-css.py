@@ -197,6 +197,12 @@ def main():
     with open(SRC, encoding='utf-8') as f:
         css = f.read()
     built = '/* Built from om-catalog.css by tools/build-css.py. Do not edit. */\n' + transform(css)
+    # Reading-size text in rem (the Wulf kit's converter), so it follows the browser's font-size setting.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('rem_text', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'wulf-elementor-kit', 'tools', 'rem-text.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    built = mod.rem_text(built)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(built)
     print('wrote', os.path.relpath(OUT), len(built), 'bytes')

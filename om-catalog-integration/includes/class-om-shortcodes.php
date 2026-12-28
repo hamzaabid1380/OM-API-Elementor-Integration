@@ -841,7 +841,7 @@ class OM_Shortcodes {
 		}
 		if ( '' !== $s['sort'] && $has( 'sort' ) ) {
 			$id = 'om-st-sort-' . wp_rand( 1000, 9999 );
-			echo '<label class="om-st-sort" for="' . esc_attr( $id ) . '"><span class="om-visually-hidden">' . esc_html__( 'Sort by', 'om-catalog' ) . '</span><select id="' . esc_attr( $id ) . '" class="om-filter-nav om-sort-select">' . $s['sort'] . '</select></label>'; // phpcs:ignore WordPress.Security.EscapeOutput -- options escaped when built.
+			echo '<span class="om-st-sort"><select id="' . esc_attr( $id ) . '" class="om-filter-nav om-sort-select" aria-label="' . esc_attr__( 'Sort by', 'om-catalog' ) . '">' . $s['sort'] . '</select></span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- options escaped when built.
 		}
 		if ( $has( 'top' ) ) {
 			echo '<button type="button" class="om-st-btn om-st-top" aria-label="' . esc_attr__( 'Back to top', 'om-catalog' ) . '"><span class="om-st-icon om-st-icon--top" aria-hidden="true"></span></button>';
@@ -1177,7 +1177,7 @@ class OM_Shortcodes {
 	 */
 	private function render_sidebar( $facets, $chips, $clear_url, $atts ) {
 		$title = '' !== trim( (string) $atts['filters_title'] ) ? $atts['filters_title'] : __( 'Filters', 'om-catalog' );
-		echo '<aside class="om-filter-sidebar">';
+		echo '<aside class="om-filter-sidebar" aria-label="' . esc_attr( wp_strip_all_tags( $title ) ) . '">';
 		echo '<details class="om-filter-panel" open>';
 		echo '<summary class="om-filter-toggle"><span class="om-filter-toggle-icon" aria-hidden="true"></span>' . esc_html( $title );
 		if ( $chips ) {
@@ -1316,7 +1316,8 @@ class OM_Shortcodes {
 			<?php endif; ?>
 			<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php esc_html_e( 'Search the catalog', 'om-catalog' ); ?></label>
 			<span class="om-search-icon" aria-hidden="true"></span>
-			<input id="<?php echo esc_attr( $input_id ); ?>" class="om-search-input" type="search" name="om_q" value="<?php echo esc_attr( '' !== $state['q'] ? $state['q'] : ( $state['asked'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="<?php echo esc_attr( $input_id ); ?>-list" enterkeyhint="search" />
+			<input id="<?php echo esc_attr( $input_id ); ?>" class="om-search-input" type="text" inputmode="search" name="om_q" value="<?php echo esc_attr( '' !== $state['q'] ? $state['q'] : ( $state['asked'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="<?php echo esc_attr( $input_id ); ?>-list" enterkeyhint="search" />
+			<button class="om-search-clear" type="button" aria-label="<?php esc_attr_e( 'Clear search', 'om-catalog' ); ?>"<?php echo '' === ( '' !== $state['q'] ? $state['q'] : (string) ( $state['asked'] ?? '' ) ) ? ' hidden' : ''; ?>></button>
 			<button class="om-search-submit" type="submit"><?php esc_html_e( 'Search', 'om-catalog' ); ?></button>
 			<ul class="om-suggest" id="<?php echo esc_attr( $input_id ); ?>-list" role="listbox" hidden></ul>
 		</form>
@@ -1388,12 +1389,12 @@ class OM_Shortcodes {
 		}
 		echo '<div class="om-empty-state om-empty" role="status">';
 		echo '<span class="om-empty-icon" aria-hidden="true"></span>';
-		echo '<h3 class="om-empty-title">' . esc_html(
+		echo '<h2 class="om-empty-title">' . esc_html(
 			$searching
 				/* translators: %s: search words. */
 				? sprintf( __( 'Nothing found for "%s"', 'om-catalog' ), $state['q'] )
 				: __( 'No designs match these filters', 'om-catalog' )
-		) . '</h3>';
+		) . '</h2>';
 		echo '<p class="om-empty-text">' . esc_html(
 			$searching
 				? __( 'Check the spelling, try fewer words, or search by style number.', 'om-catalog' )
@@ -1459,7 +1460,7 @@ class OM_Shortcodes {
 			// Designed error state with a retry (re-renders just this block).
 			echo '<div class="om-empty-state om-error" role="alert">';
 			echo '<span class="om-empty-icon om-empty-icon--error" aria-hidden="true"></span>';
-			echo '<h3 class="om-empty-title">' . esc_html__( 'The catalog didn\'t load', 'om-catalog' ) . '</h3>';
+			echo '<h2 class="om-empty-title">' . esc_html__( 'The catalog didn\'t load', 'om-catalog' ) . '</h2>';
 			echo '<p class="om-empty-text">' . esc_html( om_public_error_message( $data ) ) . '</p>';
 			echo '<div class="om-empty-actions"><a class="om-btn om-btn--solid om-retry" href="' . esc_url( $url( array( 'q' => $state['q'], 'page' => $paged ) ) ) . '">' . esc_html__( 'Try again', 'om-catalog' ) . '</a></div>';
 			echo '</div>';

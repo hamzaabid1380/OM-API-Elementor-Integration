@@ -201,25 +201,25 @@ class WK_Studio_Widget extends WK_Widget {
 		$this->head( $s );
 		echo '<div class="studio-card"><div class="preview"><div class="main slot swap" data-ring-main></div><div class="alts" data-alts role="group" aria-label="' . esc_attr__( 'Other matching designs', 'wulf-kit' ) . '"></div><p class="shown" data-shown></p></div><div class="controls">';
 
-		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>1</span>' . esc_html( $s['l_style'] ) . '</b><output data-o="setting"></output></span></legend><div class="grid3" role="radiogroup" aria-label="' . esc_attr( $s['l_style'] ) . '" data-ctl="setting">';
+		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>1</span>' . esc_html( $s['l_style'] ) . '</b><span class="ctl-val" data-o="setting"></span></span></legend><div class="grid3" role="radiogroup" aria-label="' . esc_attr( $s['l_style'] ) . '" data-ctl="setting">';
 		foreach ( $styles as $st ) {
 			echo '<button class="opt" type="button" role="radio" data-v="' . esc_attr( $st ) . '">' . esc_html( $st ) . '</button>';
 		}
 		echo '</div></fieldset>';
 
-		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>2</span>' . esc_html( $s['l_metal'] ) . '</b><output data-o="metal"></output></span></legend><div class="grid3" role="radiogroup" aria-label="' . esc_attr( $s['l_metal'] ) . '" data-ctl="metal">';
+		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>2</span>' . esc_html( $s['l_metal'] ) . '</b><span class="ctl-val" data-o="metal"></span></span></legend><div class="grid3" role="radiogroup" aria-label="' . esc_attr( $s['l_metal'] ) . '" data-ctl="metal">';
 		foreach ( array( 'yellow' => __( 'Yellow', 'wulf-kit' ), 'white' => __( 'White', 'wulf-kit' ), 'rose' => __( 'Rose', 'wulf-kit' ) ) as $m => $ml ) {
 			echo '<button class="opt" type="button" role="radio" data-v="' . esc_attr( $m ) . '"><i class="sw sw-' . esc_attr( $m ) . '"></i>' . esc_html( $ml ) . '</button>';
 		}
 		echo '</div></fieldset>';
 
-		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>3</span>' . esc_html( $s['l_shape'] ) . '</b><output data-o="shape"></output></span></legend><div class="shape-opts" role="radiogroup" aria-label="' . esc_attr( $s['l_shape'] ) . '" data-ctl="shape">';
+		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>3</span>' . esc_html( $s['l_shape'] ) . '</b><span class="ctl-val" data-o="shape"></span></span></legend><div class="shape-opts" role="radiogroup" aria-label="' . esc_attr( $s['l_shape'] ) . '" data-ctl="shape">';
 		foreach ( self::SHAPES as $sh ) {
 			echo '<button class="opt" type="button" role="radio" data-v="' . esc_attr( $sh ) . '"><span data-shape-icon="' . esc_attr( $sh ) . '"></span>' . esc_html( $names[ $sh ] ) . '</button>';
 		}
 		echo '</div><p class="hint" data-hint aria-live="polite"></p></fieldset>';
 
-		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>4</span>' . esc_html( $s['l_size'] ) . '</b><output data-o="carat"></output></span></legend>';
+		echo '<fieldset class="ctl"><legend><span class="ctl-head"><b><span>4</span>' . esc_html( $s['l_size'] ) . '</b><span class="ctl-val" data-o="carat"></span></span></legend>';
 		echo '<input type="range" min="0" max="' . (int) ( count( $carats ) - 1 ) . '" step="1" value="' . (int) $cfg['carat'] . '" aria-label="' . esc_attr( $s['l_size'] ) . '" data-carat>';
 		echo '<div class="ticks" aria-hidden="true">';
 		foreach ( $carats as $c ) {

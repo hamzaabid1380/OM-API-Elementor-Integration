@@ -917,9 +917,13 @@
 	   ========================================================= */
 
 	// Any link to "#om-inquiry" (optionally "#om-inquiry?subject=Book a
-	// viewing") opens the page's inquiry form with that subject chosen.
+	// viewing", or the options in data-om-inquiry="subject=…", as the
+	// plugin's own links carry them) opens the page's inquiry form with that
+	// subject chosen.
 	$(document).on('click', 'a[href*="#om-inquiry"]', function (e) {
 		var href = this.getAttribute('href') || '';
+		var opts = this.getAttribute('data-om-inquiry');
+		if (opts && href.indexOf('?', href.indexOf('#om-inquiry')) === -1) { href += '?' + opts; }
 		// A link to another page's form (the quick view's buttons): go there.
 		if (href.charAt(0) !== '#') {
 			try { if (new URL(href, window.location.href).pathname !== window.location.pathname) { return; } } catch (err) { return; }
@@ -1729,6 +1733,16 @@
 		var $form = $(this).closest('.om-search');
 		closeSuggest($form);
 		loadBlock($form.closest('.om-catalog-wrap'), this.href);
+	});
+
+	// The Clear button (in place of the browser's own clear cross, which a keyboard can't reach).
+	$(document).on('input', '.om-catalog-wrap .om-search-input', function () {
+		$(this).closest('.om-search').find('.om-search-clear').prop('hidden', !this.value);
+	});
+	$(document).on('click', '.om-catalog-wrap .om-search-clear', function () {
+		var $input = $(this).closest('.om-search').find('.om-search-input');
+		$(this).prop('hidden', true);
+		$input.val('').trigger('input').trigger('focus');
 	});
 
 	$(document).on('keydown', '.om-catalog-wrap .om-search-input', function (e) {

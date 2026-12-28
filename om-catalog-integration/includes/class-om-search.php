@@ -763,7 +763,8 @@ class OM_Search {
 				<input type="hidden" name="om_line" value="" class="om-search-line" disabled />
 				<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php esc_html_e( 'Search the catalog', 'om-catalog' ); ?></label>
 				<span class="om-search-icon" aria-hidden="true"></span>
-				<input id="<?php echo esc_attr( $input_id ); ?>" class="om-search-input" type="search" name="om_q" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="<?php echo esc_attr( $input_id ); ?>-list" enterkeyhint="search" />
+				<input id="<?php echo esc_attr( $input_id ); ?>" class="om-search-input" type="text" inputmode="search" name="om_q" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="<?php echo esc_attr( $input_id ); ?>-list" enterkeyhint="search" />
+				<button class="om-search-clear" type="button" aria-label="<?php esc_attr_e( 'Clear search', 'om-catalog' ); ?>" hidden></button>
 				<?php if ( 'no' !== $atts['button'] ) : ?>
 					<button class="om-search-submit" type="submit"><?php esc_html_e( 'Search', 'om-catalog' ); ?></button>
 				<?php endif; ?>

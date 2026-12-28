@@ -1985,7 +1985,7 @@ class OM_Elementor_Product_Widget extends Widget_Base {
 				'label'     => __( 'Body text color', 'om-catalog' ),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => array(
-					'{{WRAPPER}} .om-description, {{WRAPPER}} .om-stone-table td' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .om-description, {{WRAPPER}} .om-stone-table td, {{WRAPPER}} .om-stone-table th' => 'color: {{VALUE}};',
 				),
 			)
 		);

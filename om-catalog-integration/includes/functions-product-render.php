@@ -238,9 +238,10 @@ function om_render_product_detail( $product, $product_line, $style_number, $args
 	ob_start();
 	if ( $args['back_link'] ) {
 		printf(
-			'<nav class="om-back" aria-label="%s" data-om-back-text="%s" hidden><a class="om-back-link" href="#"><span class="om-back-arrow" aria-hidden="true"></span><span class="om-back-label"></span></a><span class="om-back-filters"></span></nav>',
+			'<nav class="om-back" aria-label="%s" data-om-back-text="%s" hidden><a class="om-back-link" href="#"><span class="om-back-arrow" aria-hidden="true"></span><span class="om-back-label">%s</span></a><span class="om-back-filters"></span></nav>',
 			esc_attr__( 'Back to results', 'om-catalog' ),
-			esc_attr( (string) $args['back_text'] )
+			esc_attr( (string) $args['back_text'] ),
+			esc_html__( 'Back to results', 'om-catalog' )
 		);
 	}
 	?>
@@ -454,7 +455,7 @@ function om_render_product_detail( $product, $product_line, $style_number, $args
 			if ( $args['show_stones'] && ! empty( $product['stone_breakdown'] ) ) {
 				$rows = '';
 				foreach ( $product['stone_breakdown'] as $stone ) {
-					$rows .= '<tr><td>' . esc_html( trim( ( $stone['quantity'] ?? '' ) . ' × ' . ( $stone['shape'] ?? '' ) . ' ' . ( $stone['type'] ?? '' ) ) ) . '</td><td>' . esc_html( isset( $stone['carat'] ) ? $stone['carat'] . ' ct' : '' ) . '</td><td>' . esc_html( $stone['dimension'] ?? '' ) . '</td></tr>';
+					$rows .= '<tr><th scope="row">' . esc_html( trim( ( $stone['quantity'] ?? '' ) . ' × ' . ( $stone['shape'] ?? '' ) . ' ' . ( $stone['type'] ?? '' ) ) ) . '</th><td>' . esc_html( isset( $stone['carat'] ) ? $stone['carat'] . ' ct' : '' ) . '</td><td>' . esc_html( $stone['dimension'] ?? '' ) . '</td></tr>';
 				}
 				$sections['stones'] = array( __( 'Stone details', 'om-catalog' ), '<table class="om-stone-table">' . $rows . '</table>' );
 			}

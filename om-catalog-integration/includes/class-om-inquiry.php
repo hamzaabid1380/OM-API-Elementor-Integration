@@ -333,7 +333,7 @@ class OM_Inquiry {
 		$classes  = 'om-field om-field--' . $field['type'] . ' om-field--' . $field['width'];
 
 		if ( in_array( $field['type'], array( 'radio', 'checkboxes' ), true ) ) {
-			echo '<fieldset class="' . esc_attr( $classes ) . '"' . ( $field['required'] ? ' data-om-required="1"' : '' ) . '><legend>' . esc_html( $field['label'] ) . $star . '</legend><div class="om-choice-list">'; // phpcs:ignore WordPress.Security.EscapeOutput -- $star is static markup.
+			echo '<fieldset class="' . esc_attr( $classes ) . '"' . ( $field['required'] ? ' data-om-required="1"' : '' ) . ' aria-labelledby="' . esc_attr( $id ) . '-l"><legend id="' . esc_attr( $id ) . '-l">' . esc_html( $field['label'] ) . $star . '</legend><div class="om-choice-list">'; // phpcs:ignore WordPress.Security.EscapeOutput -- $star is static markup.
 			foreach ( $field['options'] as $i => $option ) {
 				$input_type = 'radio' === $field['type'] ? 'radio' : 'checkbox';
 				$input_name = 'radio' === $field['type'] ? $name : $name . '[]';
@@ -364,13 +364,14 @@ class OM_Inquiry {
 			return;
 		}
 
-		echo '<p class="' . esc_attr( $classes ) . '"><label for="' . esc_attr( $id ) . '">' . esc_html( $field['label'] ) . $star . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput -- $star is static markup.
+		echo '<p class="' . esc_attr( $classes ) . '"><label for="' . esc_attr( $id ) . '" id="' . esc_attr( $id ) . '-l">' . esc_html( $field['label'] ) . $star . '</label>';
+		$named = ' aria-labelledby="' . esc_attr( $id ) . '-l"'; // phpcs:ignore WordPress.Security.EscapeOutput -- $star is static markup.
 		switch ( $field['type'] ) {
 			case 'textarea':
-				echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="4"' . $ph . $required . '></textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+				echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="4"' . $named . $ph . $required . '></textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 				break;
 			case 'select':
-				echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $required . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- static.
+				echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $named . $required . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- static.
 				if ( '' !== $field['placeholder'] || $field['required'] ) {
 					echo '<option value="">' . esc_html( '' !== $field['placeholder'] ? $field['placeholder'] : __( 'Choose…', 'om-catalog' ) ) . '</option>';
 				}
@@ -387,7 +388,7 @@ class OM_Inquiry {
 					'number' => ' type="number" inputmode="decimal"',
 				);
 				$auto  = 'name' === $field['key'] ? ' autocomplete="name"' : '';
-				echo '<input id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . ( $attrs[ $field['type'] ] ?? ' type="text"' . $auto ) . $ph . $required . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+				echo '<input id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . ( $attrs[ $field['type'] ] ?? ' type="text"' . $auto ) . $named . $ph . $required . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 		}
 		echo '</p>';
 	}
@@ -476,9 +477,9 @@ class OM_Inquiry {
 
 		ob_start();
 		if ( $context['collapsible'] ) {
-			echo '<details class="om-inquiry' . esc_attr( $class ) . '"' . ( $context['open'] || $sent ? ' open' : '' ) . '><summary class="om-inquiry-toggle">' . esc_html( $heading ) . '</summary>';
+			echo '<details class="om-inquiry' . esc_attr( $class ) . '"' . ( $context['open'] || $sent ? ' open' : '' ) . '><summary class="om-inquiry-toggle" id="' . esc_attr( $id ) . '-h">' . esc_html( $heading ) . '</summary>';
 		} else {
-			echo '<div class="om-inquiry om-inquiry--open' . esc_attr( $class ) . '">' . ( '' !== trim( $heading ) ? '<h3 class="om-inquiry-heading">' . esc_html( $heading ) . '</h3>' : '' );
+			echo '<div class="om-inquiry om-inquiry--open' . esc_attr( $class ) . '">' . ( '' !== trim( $heading ) ? '<h3 class="om-inquiry-heading" id="' . esc_attr( $id ) . '-h">' . esc_html( $heading ) . '</h3>' : '' );
 		}
 		echo '<div class="om-inquiry-body">';
 		if ( 'form' === $mode ) {
@@ -513,7 +514,7 @@ class OM_Inquiry {
 					<?php echo do_shortcode( $context['custom_form'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- the site's own form plugin output. ?>
 				</div>
 			<?php else : ?>
-			<form class="om-inquiry-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
+			<form class="om-inquiry-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate<?php echo '' !== trim( $heading ) ? ' aria-labelledby="' . esc_attr( $id ) . '-h"' : ' aria-label="' . esc_attr__( 'Inquiry', 'om-catalog' ) . '"'; ?>>
 				<input type="hidden" name="action" value="om_inquiry" />
 				<input type="hidden" name="om_t" value="<?php echo esc_attr( self::stamp() ); ?>" />
 				<?php foreach ( array( 'title', 'style', 'line', 'url', 'price', 'diamond', 'summary', 'guide', 'chat', 'link', 'color', 'hint' ) as $field ) : ?>
@@ -549,8 +550,8 @@ class OM_Inquiry {
 				<p class="om-pair-chip" hidden><span class="om-pair-chip-label"><?php esc_html_e( 'Together with', 'om-catalog' ); ?></span> <span class="om-pair-chip-name"></span><button type="button" class="om-pair-remove" aria-label="<?php esc_attr_e( 'Remove the paired design', 'om-catalog' ); ?>">&times;</button></p>
 				<div class="om-fields">
 					<?php if ( $subj['list'] && $subj['show'] ) : ?>
-						<fieldset class="om-field om-field--full om-field--subject">
-							<legend class="om-field-label"><?php esc_html_e( 'What is it about?', 'om-catalog' ); ?></legend>
+						<fieldset class="om-field om-field--full om-field--subject" aria-labelledby="<?php echo esc_attr( $id ); ?>-subj">
+							<legend class="om-field-label" id="<?php echo esc_attr( $id ); ?>-subj"><?php esc_html_e( 'What is it about?', 'om-catalog' ); ?></legend>
 							<div class="om-subject-choices">
 								<?php foreach ( $subj['list'] as $choice ) : ?>
 									<label class="om-subject-choice"><input type="radio" name="om_subject" value="<?php echo esc_attr( $choice ); ?>" <?php checked( $choice, $preselect ); ?> /><span><?php echo esc_html( $choice ); ?></span></label>

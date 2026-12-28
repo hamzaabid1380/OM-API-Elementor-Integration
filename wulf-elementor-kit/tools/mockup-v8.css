@@ -237,7 +237,7 @@ ul, ol { padding: 0; list-style: none; }
 .ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; }
 .ctl-head b { display: inline-flex; align-items: center; gap: 10px; font: 700 15.5px/1.2 var(--sans); color: var(--ink); }
 .ctl-head b span { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 12.5px; }
-.ctl-head output { font: 500 15px/1.2 var(--sans); color: var(--sub); text-align: right; }
+.ctl-head :is(output, .ctl-val) { font: 500 15px/1.2 var(--sans); color: var(--sub); text-align: right; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .opt { min-height: 46px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--field); background: #fff; font: 600 14.5px/1.2 var(--sans); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: border-color .2s, background .2s, color .2s; text-align: center; }
 .opt:hover { border-color: var(--ink); }
@@ -304,7 +304,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .tip svg { width: 22px; height: 22px; color: var(--gold); flex: none; margin-top: 1px; }
 .cs-next { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .cs-guide { margin: 16px 0 0; }
-.viz { position: relative; border-radius: var(--r); background: radial-gradient(circle at 50% 40%, #1d2638, #10151f 70%); border: 1px solid var(--line-night); overflow: hidden; }
+.viz { position: relative; border-radius: var(--r); background: radial-gradient(circle at 50% 40%, #1d2638, #10151f 70%) #10151f; border: 1px solid var(--line-night); overflow: hidden; }
 .viz svg { width: 100%; height: auto; }
 .viz [data-v] { cursor: pointer; }
 .viz-cap { position: absolute; top: 18px; left: 20px; font: 700 12.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--sub-night); }
@@ -529,6 +529,7 @@ body:not(.show-slots) .slot-tag { display: none !important; }
 /* ---------- v5: reviews ---------- */
 .rev { gap: 16px; }
 .rev .qm { display: block; height: 30px; font: 400 72px/1 var(--serif); color: var(--gold-deep); }
+.rev .qm::before { content: "\201C"; }
 .rev blockquote { color: var(--text); font-style: normal; font: 400 18.5px/1.55 var(--serif); }
 .rev figcaption { font-size: 14.5px; color: var(--sub); }
 .rev figcaption b { display: block; color: var(--ink); font-weight: 600; }

@@ -18,3 +18,5 @@ still=$(mktemp)
 python3 tools/still-css.py assets/css/wulf-kit.css > "$still"
 cat "$still" >> assets/css/wulf-kit.css
 rm -f "$still"
+# Reading-size text in rem, so it follows the browser's font-size setting (same look at the default 16px).
+python3 tools/rem-text.py assets/css/wulf-kit.css

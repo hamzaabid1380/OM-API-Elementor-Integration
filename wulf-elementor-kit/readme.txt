@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.45.0
+Stable tag: 1.46.0
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,16 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.46.0 =
+* Accessibility, checked with two more checkers (HTML_CodeSniffer and IBM Equal Access) besides axe and Lighthouse. Both search boxes (the header's and the phone menu's) have a Search button beside the field, so a search can be sent without the Enter key. The phone menu's field and button share one row.
+* The visit form, the booking bar and the footer's sign-up each carry their own name (their heading), so a screen reader's list of forms tells them apart. The visit form's name field says it is a text field (its autofill hint then counts).
+* The ring studio's choices beside each step title are plain text rather than form outputs; they look the same. The studio's picture has a solid dark base under its glow, so checkers that can't read gradients measure its caption correctly.
+* The quiz's result heading is never empty ("Your match" until the result fills it). The FAQ's "Still have a question?" card title is a heading. The reviews' quote mark is drawn by the stylesheet, so it is not read or measured as text. The logo link's name holds its visible words with a space between them.
+* Windows high contrast: every focused control shows an outline in the system's highlight color (focus rings drawn as shadows disappear in that mode).
+* "#visit" links on a page without its own visit section point at the contact page's visit section, so they still lead somewhere in a new tab; a click still opens the booking panel.
+* Text follows the browser's font-size setting. Every text size up to 24px is written in rem at build time (tools/rem-text.py), so a visitor who sets a larger default font gets larger text; at the default size every page renders exactly as before (full-page screenshots of seven pages on a computer and a phone match to the pixel). Display headings above 24px keep their sizes, so they never outgrow a phone screen.
+* The Google reviews widget's "Load more" box (Trustindex) gets the button role and works with Enter and Space.
 
 = 1.45.0 =
 * Search, rebuilt. Typing in the header's search (or the phone menu's) shows results as you type: designs from the catalog with their photos (OM Catalog's search index, the one its catalog search uses), shop links for a line or category the search names, pages (ranked by their title first; not the thank-you page, the page-not-found page, other homepage designs or pages set to noindex) and blog posts. The down arrow moves into the results, up and down move between them, Escape closes them, and a status line tells screen readers how much was found. With nothing typed: popular searches and the shop's lines.

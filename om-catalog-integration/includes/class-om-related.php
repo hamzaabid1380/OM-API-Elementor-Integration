@@ -431,7 +431,7 @@ class OM_Related {
 				$extra[] = '<p class="om-card-set-price" data-om-style="' . esc_attr( $sn ) . '" aria-live="polite"></p>';
 			}
 			if ( 'yes' === $atts['set_inquiry'] && '' !== $style ) {
-				$extra[] = '<a class="om-set-ask" href="' . esc_attr( '#om-inquiry?subject=' . rawurlencode( __( 'Bridal set', 'om-catalog' ) ) . '&pair=' . rawurlencode( $target . '|' . $sn ) ) . '" data-om-pair-title="' . esc_attr( (string) ( $item['title'] ?? $sn ) ) . '">' . esc_html__( 'Ask about this set', 'om-catalog' ) . '</a>';
+				$extra[] = '<a class="om-set-ask" href="#om-inquiry" data-om-inquiry="' . esc_attr( 'subject=' . rawurlencode( __( 'Bridal set', 'om-catalog' ) ) . '&pair=' . rawurlencode( $target . '|' . $sn ) ) . '" data-om-pair-title="' . esc_attr( (string) ( $item['title'] ?? $sn ) ) . '">' . esc_html__( 'Ask about this set', 'om-catalog' ) . '</a>';
 			}
 			echo om_render_card( // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the renderer.
 				$item,
