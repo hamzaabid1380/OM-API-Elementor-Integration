@@ -2752,9 +2752,13 @@ class OM_Insights_Report {
 
 	/** A catalog filter value in words ("popular" sort, "hidden-halo" style, "3000" price). */
 	public static function filter_value( $key, $value ) {
+		if ( 'price' === $key && class_exists( 'OM_Prices' ) && '' !== OM_Prices::label( (string) $value ) ) {
+			return OM_Prices::label( (string) $value );
+		}
 		if ( 'upto' === $key && is_numeric( $value ) ) {
-			/* translators: %s: price. */
-			return sprintf( __( 'Up to $%s', 'om-catalog' ), number_format_i18n( (float) $value ) );
+			// om_upto is "Load more": that many pages shown at once.
+			/* translators: %d: number of pages. */
+			return sprintf( _n( 'First %d page', 'First %d pages', (int) $value, 'om-catalog' ), (int) $value );
 		}
 		if ( 'sort' === $key ) {
 			$sorts = array( 'featured' => __( 'Featured', 'om-catalog' ), 'newest' => __( 'Newest', 'om-catalog' ), 'popular' => __( 'Most viewed', 'om-catalog' ), 'style' => __( 'Style number', 'om-catalog' ) );
@@ -2767,7 +2771,7 @@ class OM_Insights_Report {
 
 	/** A page's search and filters ("q=oval&shape=pear") in words. */
 	public static function meta_words( $meta ) {
-		$names = array( 'q' => __( 'Search', 'om-catalog' ), 'shape' => __( 'Shape', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'line' => __( 'Line', 'om-catalog' ), 'upto' => __( 'Price', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
+		$names = array( 'q' => __( 'Search', 'om-catalog' ), 'shape' => __( 'Shape', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'line' => __( 'Line', 'om-catalog' ), 'price' => __( 'Price', 'om-catalog' ), 'upto' => __( 'Pages shown', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
 		$out   = array();
 		foreach ( explode( '&', (string) $meta ) as $pair ) {
 			$kv = explode( '=', $pair, 2 );
@@ -4566,7 +4570,7 @@ class OM_Insights_Report {
 		}
 		$out  .= self::card( __( 'Searches that found nothing', 'om-catalog' ), self::table( array( __( 'Search', 'om-catalog' ), __( 'Times', 'om-catalog' ), '' ), $rows, __( 'Every search found something.', 'om-catalog' ) ), array( 'sub' => __( 'What visitors wanted and didn\'t find: ideas for designs to add, or words to use in titles.', 'om-catalog' ) ) );
 		$out  .= '</div>';
-		$names = array( 'shape' => __( 'Diamond shape', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'upto' => __( 'Price up to', 'om-catalog' ), 'line' => __( 'Product line', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
+		$names = array( 'shape' => __( 'Diamond shape', 'om-catalog' ), 'style' => __( 'Style', 'om-catalog' ), 'metal' => __( 'Metal', 'om-catalog' ), 'color' => __( 'Gold color', 'om-catalog' ), 'price' => __( 'Price', 'om-catalog' ), 'upto' => __( 'Pages shown', 'om-catalog' ), 'line' => __( 'Product line', 'om-catalog' ), 'sort' => __( 'Sorted by', 'om-catalog' ), 'size' => __( 'Ring size', 'om-catalog' ) );
 		$tabs  = array();
 		foreach ( $names as $key => $name ) {
 			if ( empty( $data['filters'][ $key ] ) ) {

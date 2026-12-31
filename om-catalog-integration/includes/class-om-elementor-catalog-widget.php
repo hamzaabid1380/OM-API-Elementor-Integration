@@ -242,6 +242,16 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 		);
 
 		$this->add_control(
+			'filter_prices',
+			array(
+				'label'       => __( 'Price filter', 'om-catalog' ),
+				'type'        => Controls_Manager::SWITCHER,
+				'default'     => 'yes',
+				'description' => __( 'Groups by starting price (Under $500 to $10,000 and up). It shows once most of the line\'s prices have been gathered in the background, a day or two after the first switch-on.', 'om-catalog' ),
+			)
+		);
+
+		$this->add_control(
 			'filter_position',
 			array(
 				'label'   => __( 'Filter position', 'om-catalog' ),
@@ -305,6 +315,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 					'custom'      => __( 'One collection group, by name', 'om-catalog' ),
 					'shape'       => __( 'Shape', 'om-catalog' ),
 					'metal'       => __( 'Metal color', 'om-catalog' ),
+					'price'       => __( 'Price', 'om-catalog' ),
 				),
 			)
 		);
@@ -357,9 +368,9 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 					array( 'group' => 'shape' ),
 					array( 'group' => 'metal' ),
 				),
-				'title_field' => "{{{ ( 'custom' === group ? ( group_name || 'Collection group' ) : ( { line: 'Product type', collections: 'Collections', shape: 'Shape', metal: 'Metal color' }[ group ] || group ) ) + ( 'yes' === hide ? ' (hidden)' : ( 'yes' === collapsed ? ' (starts closed)' : '' ) ) }}}",
+				'title_field' => "{{{ ( 'custom' === group ? ( group_name || 'Collection group' ) : ( { line: 'Product type', collections: 'Collections', shape: 'Shape', metal: 'Metal color', price: 'Price' }[ group ] || group ) ) + ( 'yes' === hide ? ' (hidden)' : ( 'yes' === collapsed ? ' (starts closed)' : '' ) ) }}}",
 				'prevent_empty' => false,
-				'description' => __( 'Applies to the sidebar, top bar and dropdowns. Shape and metal only show when switched on above; filters missing from the list keep their place at the end.', 'om-catalog' ),
+				'description' => __( 'Applies to the sidebar, top bar and dropdowns. Shape, metal and price only show when switched on above. Price follows the collections unless the list places it; other filters missing from the list keep their place at the end.', 'om-catalog' ),
 			)
 		);
 
@@ -2344,6 +2355,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 			'filter_shapes'   => (string) ( $settings['filter_shapes'] ?? '' ),
 			'shape_options'   => (string) ( $settings['shape_options'] ?? '' ),
 			'filter_metals'   => (string) ( $settings['filter_metals'] ?? '' ),
+			'filter_prices'   => (string) ( $settings['filter_prices'] ?? 'yes' ),
 			'filters_title'   => (string) ( $settings['filters_title'] ?? '' ),
 			'filter_accordion' => 'yes' === ( $settings['filter_accordion'] ?? 'yes' ) ? 'yes' : 'no',
 			'filter_picked'   => 'yes' === ( $settings['filter_picked'] ?? 'yes' ) ? 'yes' : 'no',

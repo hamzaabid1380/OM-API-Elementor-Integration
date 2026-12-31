@@ -334,6 +334,8 @@ shown in place of a price, empties the page cache at once, so every page shows t
 
 **1.52.7, accessibility:** the chat's copy of the inquiry form (its "Talk to our team" view) is named "Message our team", and its question groups carry a hidden "(message to our team)" note, so screen readers can tell it apart from the product page's own form. The visible labels are unchanged.
 
+**1.53.0, price filter:** catalogs get a **Price** group of starting prices (Under $500 to $10,000 and up), on by default in the Elementor widget, placed after the collections. The plugin keeps each design's starting price and fills that list in the background at a gentle pace (20 quotes a run, at most 20 calls a minute, as the supplier login is shared); a line's group shows once 90% of its designs have a price. Insights now record price picks, and name om_upto "Pages shown" (it's "Load more", not a price) instead of "Price up to". See *Price filter (1.53)*.
+
 **1.52.6, accessibility (second-opinion checkers):** the catalog search box is a text field with the combobox
 role (W3C's ARIA in HTML allows no role but searchbox on a search field), with a Clear button in place of the
 browser's own ×, which a keyboard can't reach; it looks the same. The inquiry form is named by its heading, and its
@@ -399,8 +401,9 @@ secret, whether a token is saved, the last deliveries without anyone's email or 
 
 In the **OM Product Catalog** widget (Content tab > Visitor filters):
 
-- **Collection filter**, **Shape filter**, **Metal colour filter** — switch on
-  the ones shoppers should see.
+- **Collection filter**, **Shape filter**, **Metal colour filter**, **Price
+  filter** — switch on the ones shoppers should see (Price is on unless
+  switched off; see *Price filter* below).
 - **Filter position** — *Top bar* (pills/tabs above the grid), *Dropdowns*
   (compact selects above the grid), *Sidebar — left* or *Sidebar — right*.
   On phones the sidebar folds into a "Filters" button.
@@ -440,6 +443,46 @@ filter_labels="shape=Diamond shape|metal=Metal colour" filter_accordion="yes"
 filter_shape_look="tiles" filter_metal_look="swatches" filter_visible="6"`.
 A collection group is named by its heading in lower case with dashes
 (e.g. `peg-heads`).
+
+### Price filter (1.53)
+
+A **Price** group of starting prices: Under $500, $500 – $1,000,
+$1,000 – $2,000, $2,000 – $3,000, $3,000 – $5,000, $5,000 – $10,000 and
+$10,000 and up, in the prices shoppers see (the markup applied, rounded as on
+the cards). A design belongs to the group of its starting price, the price of
+its default setup; groups with no designs aren't listed. It works with the
+other filters, the sort, "Load more" and the catalog search, and the result
+count and pages count only the designs in the group.
+
+Overnight Mountings' lists carry no prices, so the plugin keeps each design's
+starting price, line by line, and fills that list in the background:
+
+- every price the site asks for anyway (product pages, cards, search,
+  compare) goes into it, and card prices saved in the last 12 hours are
+  copied over without a call;
+- the background refresh asks for up to 20 more each run (every 10 minutes),
+  0.3 seconds apart and never more than 20 calls in a minute, the line with
+  the fewest missing first; designs the line no longer has drop out;
+- after that, a price is asked again once it's 3 days old (a design that
+  couldn't be priced, after a day).
+
+A line's Price group shows once 90% of its designs have an answer, so a group
+never leaves out a large share of the line (filter `om_price_filter_ready`).
+At 20 a run, a line of 1,000 designs takes about 8 hours from a standing
+start; the small lines come first. Designs Overnight Mountings can't price
+belong to no group, as their cards show no price. Progress is under
+**Settings > OM Catalog** (the background refresh line) and in the admin
+connection report (`price_lists`). An admin can run one fill step at once
+with `POST /wp-json/om-catalog/v1/price-fill` (`max` up to 20).
+
+When cards show prices, a price group's cards show the saved price it was
+picked by, so a card never contradicts its group. Price picks are kept out of
+search results (canonical to the list without them) like the other filters.
+
+Shortcode: `filter_prices="yes"` (off unless set); in the Elementor widget
+it's on by default. Order it with `price` in `filter_order`; unless the order
+names it, it follows the collections. Hooks: `om_price_fill_per_run`,
+`om_price_fill_calls_per_minute`.
 
 ## Price & buttons on product pages
 

@@ -207,12 +207,17 @@ class OM_Warmer {
 			}
 		}
 		update_option( 'om_warm_built', $built, false );
+
+		// The designs' starting prices for the catalogs' Price filter, with the time the run has left.
+		$prices = class_exists( 'OM_Prices' ) && self::time_ok( 6 ) ? OM_Prices::fill( array_keys( $lines ) ) : array( 'asked' => 0 );
+
 		update_option(
 			self::STATUS,
 			array(
 				'time'    => $now,
 				'pages'   => $done,
 				'tracked' => count( $queries ),
+				'prices'  => (int) $prices['asked'],
 				'secs'    => time() - $now,
 			),
 			false
@@ -234,6 +239,19 @@ class OM_Warmer {
 			return __( 'On. The first refresh runs within a few minutes of site traffic.', 'om-catalog' );
 		}
 		/* translators: 1: time ago, 2: pages refreshed, 3: pages tracked. */
-		return sprintf( __( 'On. Last run %1$s ago: refreshed %2$d of %3$d tracked catalog pages.', 'om-catalog' ), human_time_diff( (int) $status['time'] ), (int) $status['pages'], (int) $status['tracked'] );
+		$text = sprintf( __( 'On. Last run %1$s ago: refreshed %2$d of %3$d tracked catalog pages.', 'om-catalog' ), human_time_diff( (int) $status['time'] ), (int) $status['pages'], (int) $status['tracked'] );
+		if ( class_exists( 'OM_Prices' ) ) {
+			$lines  = array();
+			$labels = OM_Shortcodes::line_labels();
+			foreach ( OM_Prices::report() as $line => $row ) {
+				/* translators: 1: product line, 2: designs with a price answer, 3: designs. */
+				$lines[] = sprintf( __( '%1$s %2$s of %3$s', 'om-catalog' ), $labels[ $line ] ?? ucwords( str_replace( '-', ' ', $line ) ), number_format_i18n( $row['answered'] ), number_format_i18n( $row['designs'] ) );
+			}
+			if ( $lines ) {
+				/* translators: %s: list of lines with their counts. */
+				$text .= ' ' . sprintf( __( 'Starting prices for the Price filter: %s (each line\'s filter shows from 90%%).', 'om-catalog' ), implode( ', ', $lines ) );
+			}
+		}
+		return $text;
 	}
 }

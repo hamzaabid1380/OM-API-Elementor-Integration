@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * These blocks sit on ordinary pages, and their views are that page with parameters: page 2 of a
  * list (?om_page=2), another line of a several-line catalog (?om_line=…), filters, sorting and
- * "show more" (?om_style=…, ?om_shape=…, ?om_metal=…, ?om_sort=…, ?om_upto=…), a search
+ * "show more" (?om_style=…, ?om_shape=…, ?om_metal=…, ?om_price=…, ?om_sort=…, ?om_upto=…), a search
  * (?om_q=…), ring builder designs (?rb_…, ?g_…) and diamond filters (?od_…). WordPress and Rank
  * Math name the bare page as the canonical of every one of them, which tells search engines that
  * page 2 is page 1, so designs listed only on later pages drop out of search.
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class OM_SEO {
 
 	/** Choices that only filter, sort or lengthen a list. */
-	const NARROW = array( 'om_style', 'om_shape', 'om_metal', 'om_sort', 'om_upto' );
+	const NARROW = array( 'om_style', 'om_shape', 'om_metal', 'om_price', 'om_sort', 'om_upto' );
 
 	/** Transient: which page lists each product line (see line_page()). */
 	const LINE_PAGES = 'om_line_pages';

@@ -148,6 +148,12 @@ class OM_Search {
 		return is_wp_error( $done ) ? $done : new WP_Error( 'om_index_building', __( 'Search is warming up, please try again in a moment.', 'om-catalog' ) );
 	}
 
+	/** The line's index when it's built and saved, without building it (no call), else null. */
+	public static function cached_index( $line ) {
+		$cached = get_transient( 'om_index_' . md5( $line ) );
+		return is_array( $cached ) ? $cached : null;
+	}
+
 	/** A new index for the line is part-way built (the background refresh carries on with it). */
 	public static function building( $line ) {
 		return is_array( get_transient( 'om_index_' . md5( $line ) . '_wip' ) );

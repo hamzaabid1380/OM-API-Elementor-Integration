@@ -689,6 +689,11 @@ class OM_API_Client {
 		wp_cache_delete( self::CALLS_OPTION, 'options' );
 	}
 
+	/** Calls this request has made so far (counted with the others when it ends). */
+	public static function made_here() {
+		return null === self::$made ? 0 : (int) self::$made['n'];
+	}
+
 	/** The stored counts as saved, read past any object cache (null when none yet). */
 	private static function calls_raw() {
 		global $wpdb;
@@ -1040,6 +1045,20 @@ class OM_API_Client {
 	 * @return float|null|false
 	 */
 	public static function cached_card_price( $product_line, $style_number ) {
+		$saved = self::saved_card_price( $product_line, $style_number );
+		if ( false === $saved && class_exists( 'OM_Prices' ) ) {
+			// The Price filter's list asked lately (the background refresh asks for every design).
+			return OM_Prices::card_price( $product_line, $style_number );
+		}
+		return $saved;
+	}
+
+	/**
+	 * The card price in its own 12-hour cache only (false = not there, null = no price).
+	 *
+	 * @return float|null|false
+	 */
+	public static function saved_card_price( $product_line, $style_number ) {
 		$cached = get_transient( 'om_cardprice_' . md5( $product_line . '|' . $style_number ) );
 		if ( false === $cached ) {
 			return false;
@@ -1057,8 +1076,14 @@ class OM_API_Client {
 	public static function get_card_price( $product_line, $style_number ) {
 		$cache_key = 'om_cardprice_' . md5( $product_line . '|' . $style_number );
 		$cached    = get_transient( $cache_key );
+		$prices    = class_exists( 'OM_Prices' );
 		if ( false !== $cached ) {
-			return 'none' === $cached ? null : (float) $cached;
+			$price = 'none' === $cached ? null : (float) $cached;
+			if ( $prices ) {
+				// The Price filter's list learns it too, when it has nothing newer.
+				OM_Prices::learn( $product_line, $style_number, $price );
+			}
+			return $price;
 		}
 		$quote = self::request( 'products/' . $product_line . '/quotation', array( 'styleNumber' => $style_number ) );
 		if ( self::skipped( $quote ) ) {
@@ -1068,9 +1093,15 @@ class OM_API_Client {
 		if ( is_wp_error( $quote ) || ! isset( $quote['price'] ) ) {
 			// Remember "no price" briefly so a broken product isn't re-quoted on every view.
 			set_transient( $cache_key, 'none', 30 * MINUTE_IN_SECONDS );
+			if ( $prices ) {
+				OM_Prices::record( $product_line, $style_number, null );
+			}
 			return null;
 		}
 		set_transient( $cache_key, (float) $quote['price'], 12 * HOUR_IN_SECONDS );
+		if ( $prices ) {
+			OM_Prices::record( $product_line, $style_number, (float) $quote['price'] );
+		}
 		return (float) $quote['price'];
 	}
 

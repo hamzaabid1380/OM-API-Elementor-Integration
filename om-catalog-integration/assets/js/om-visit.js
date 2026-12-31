@@ -205,7 +205,7 @@
 		var out = [];
 		try {
 			new URLSearchParams(location.search).forEach(function (v, k) {
-				if (v && /^om_(q|style|line|shape|metal|color|sort|upto|size)$/.test(k)) { out.push(k.slice(3) + '=' + String(v).slice(0, 60)); }
+				if (v && /^om_(q|style|line|shape|metal|price|color|sort|upto|size)$/.test(k)) { out.push(k.slice(3) + '=' + String(v).slice(0, 60)); }
 			});
 		} catch (e) { /* old browser */ }
 		return out.join('&').slice(0, 180);

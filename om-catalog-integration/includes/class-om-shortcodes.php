@@ -41,7 +41,7 @@ class OM_Shortcodes {
 	);
 
 	/** Query-string parameters that carry visitor state. */
-	const STATE_PARAMS = array( 'om_style', 'om_page', 'om_line', 'om_shape', 'om_metal', 'om_q', 'om_sort', 'om_upto' );
+	const STATE_PARAMS = array( 'om_style', 'om_page', 'om_line', 'om_shape', 'om_metal', 'om_price', 'om_q', 'om_sort', 'om_upto' );
 
 	/** Metal colours offered by the visitor "Metal" filter. */
 	const DEFAULT_METAL_COLORS = array( 'White', 'Yellow', 'Rose' );
@@ -131,6 +131,7 @@ class OM_Shortcodes {
 			'line'     => sanitize_title( $get( 'om_line' ) ),
 			'shape'    => sanitize_text_field( $get( 'om_shape' ) ),
 			'metal'    => sanitize_text_field( $get( 'om_metal' ) ),
+			'price'    => sanitize_key( $get( 'om_price' ) ),
 			'q'        => mb_substr( sanitize_text_field( $get( 'om_q' ) ), 0, 80 ),
 			'sort'     => sanitize_key( $get( 'om_sort' ) ),
 			// "Load more": pages 1..upto shown at once (coming back to a
@@ -221,6 +222,9 @@ class OM_Shortcodes {
 				'filter_shapes'   => '',
 				'shape_options'   => '',
 				'filter_metals'   => '',
+				// Starting-price groups ("Under $500" … "$10,000 and up"), shown once the line's
+				// prices are in (see OM_Prices).
+				'filter_prices'   => '',
 				'filter_position' => 'top',
 				// Top-bar design: pills, underline, buttons, minimal.
 				'filter_style'    => 'pills',
@@ -430,11 +434,15 @@ class OM_Shortcodes {
 			$metal_options = array_combine( self::DEFAULT_METAL_COLORS, self::DEFAULT_METAL_COLORS );
 		}
 
+		// Price groups holding designs of this line, once its prices are in (none until then).
+		$price_options = 'yes' === $atts['filter_prices'] && class_exists( 'OM_Prices' ) ? OM_Prices::options( $active_line ) : array();
+
 		$state = array(
 			'line'  => $active_line,
 			'style' => isset( $allowed_styles[ $request['style'] ] ) ? $request['style'] : '',
 			'shape' => isset( $shape_options[ $request['shape'] ] ) ? $request['shape'] : '',
 			'metal' => isset( $metal_options[ $request['metal'] ] ) ? $request['metal'] : '',
+			'price' => isset( $price_options[ $request['price'] ?? '' ] ) ? (string) $request['price'] : '',
 			'sort'  => 'featured' === $request['sort'] ? '' : ( ( '' !== $request['sort'] && isset( self::SORTS[ $request['sort'] ] ) ) ? $request['sort'] : ( isset( self::SORTS[ $atts['sort'] ] ) ? (string) $atts['sort'] : '' ) ),
 			'q'     => 'yes' === $atts['show_search'] ? trim( (string) ( $request['q'] ?? '' ) ) : '',
 		);
@@ -480,7 +488,7 @@ class OM_Shortcodes {
 			if ( $s['sort'] !== $default_sort ) {
 				$args['om_sort'] = '' === $s['sort'] ? 'featured' : $s['sort'];
 			}
-			foreach ( array( 'style' => 'om_style', 'shape' => 'om_shape', 'metal' => 'om_metal' ) as $key => $param ) {
+			foreach ( array( 'style' => 'om_style', 'shape' => 'om_shape', 'metal' => 'om_metal', 'price' => 'om_price' ) as $key => $param ) {
 				if ( '' !== (string) $s[ $key ] ) {
 					$args[ $param ] = rawurlencode( $s[ $key ] );
 				}
@@ -528,9 +536,39 @@ class OM_Shortcodes {
 		$w_offset = $window > 1 ? 0 : ( $paged - 1 ) * $per_page;
 		$w_length = $per_page * $window;
 
-		if ( '' !== $state['q'] ) {
+		if ( '' !== $state['price'] && '' === $state['q'] ) {
+			// A price group: the designs matching the other choices, in the order asked, kept to
+			// those whose starting price is in the group (from the saved prices, no quotes), then
+			// one call for this page's designs.
+			$styles = OM_Prices::candidates( $active_line, $args, $state['sort'] );
+			if ( is_wp_error( $styles ) ) {
+				$data = $styles;
+			} else {
+				$styles = OM_Prices::in_band( $active_line, $styles, $state['price'] );
+				if ( '' !== trim( (string) $atts['exclude'] ) ) {
+					// The hide list comes off before counting, so the total and the pages are exact.
+					$drop   = array_flip( array_map( 'strtoupper', self::csv( $atts['exclude'] ) ) );
+					$styles = array_values(
+						array_filter(
+							$styles,
+							static function ( $style ) use ( $drop ) {
+								return ! isset( $drop[ strtoupper( (string) $style ) ] );
+							}
+						)
+					);
+				}
+				$products = OM_Engage::products_in_order( $active_line, array_slice( $styles, $w_offset, $w_length ) );
+				$data     = is_wp_error( $products ) ? $products : array(
+					'products'    => $products,
+					'total_count' => count( $styles ),
+				);
+			}
+		} elseif ( '' !== $state['q'] ) {
 			// Keyword search runs against the line's local index.
 			$hits = OM_Search::search( $active_line, $state['q'] );
+			if ( ! is_wp_error( $hits ) && '' !== $state['price'] ) {
+				$hits = OM_Prices::keep_band( $active_line, $hits, $state['price'] );
+			}
 			$data = is_wp_error( $hits ) ? $hits : array(
 				'products'    => array_slice( $hits, $w_offset, $w_length ),
 				'total_count' => count( $hits ),
@@ -612,6 +650,18 @@ class OM_Shortcodes {
 				'all'   => array( 'label' => __( 'All', 'om-catalog' ), 'url' => $url( array( 'style' => '' ) ), 'active' => '' === $state['style'] ),
 			);
 		}
+		if ( $price_options ) {
+			$items = array();
+			foreach ( $price_options as $value => $label ) {
+				$items[] = array( 'label' => $label, 'url' => $url( array( 'price' => $value ) ), 'active' => $state['price'] === (string) $value );
+			}
+			$facets[] = array(
+				'key'   => 'price',
+				'title' => __( 'Price', 'om-catalog' ),
+				'items' => $items,
+				'all'   => array( 'label' => __( 'All prices', 'om-catalog' ), 'url' => $url( array( 'price' => '' ) ), 'active' => '' === $state['price'] ),
+			);
+		}
 		if ( $shape_options ) {
 			$items = array();
 			foreach ( $shape_options as $value ) {
@@ -654,7 +704,10 @@ class OM_Shortcodes {
 		if ( '' !== $state['metal'] ) {
 			$chips[] = array( 'label' => $state['metal'], 'url' => $url( array( 'metal' => '' ) ) );
 		}
-		$clear_url = $url( array( 'style' => '', 'shape' => '', 'metal' => '' ) );
+		if ( '' !== $state['price'] ) {
+			$chips[] = array( 'label' => $price_options[ $state['price'] ], 'url' => $url( array( 'price' => '' ) ) );
+		}
+		$clear_url = $url( array( 'style' => '', 'shape' => '', 'metal' => '', 'price' => '' ) );
 
 		// ---- Output ----
 
@@ -698,7 +751,11 @@ class OM_Shortcodes {
 
 		$this->window = $window;
 		$this->sticky = array();
+		if ( '' !== $state['price'] ) {
+			OM_Prices::$band_view = true;
+		}
 		$this->render_results( $data, $atts, $paged, $per_page, $columns, $layout, $active_line, $chips, $clear_url, $state, $url, $base_url, $multi );
+		OM_Prices::$band_view = false;
 
 		if ( $has_side ) {
 			echo '</div></div>';
@@ -984,7 +1041,7 @@ class OM_Shortcodes {
 		}
 
 		// "product-type" reads naturally too.
-		$alias = array( 'product-type' => 'line', 'type' => 'line', 'collection' => 'collections', 'shapes' => 'shape', 'metals' => 'metal' );
+		$alias = array( 'product-type' => 'line', 'type' => 'line', 'collection' => 'collections', 'shapes' => 'shape', 'metals' => 'metal', 'prices' => 'price' );
 		foreach ( array( 'order', 'hide', 'collapsed' ) as $name ) {
 			$$name = array_map(
 				static function ( $t ) use ( $alias ) {
@@ -1024,6 +1081,25 @@ class OM_Shortcodes {
 		}
 		foreach ( array_keys( $facets ) as $i ) {
 			$take( $i );
+		}
+
+		// Price came after the orders saved so far: unless an order names it, it follows the
+		// collections (ahead of shape and metal), where shoppers look for it.
+		if ( ! in_array( 'price', $order, true ) ) {
+			$at    = null;
+			$after = -1;
+			foreach ( $out as $i => $facet ) {
+				if ( 'price' === $facet['key'] ) {
+					$at = $i;
+				} elseif ( in_array( $facet['key'], array( 'line', 'style' ), true ) ) {
+					$after = $i;
+				}
+			}
+			if ( null !== $at ) {
+				$price = $out[ $at ];
+				array_splice( $out, $at, 1 );
+				array_splice( $out, $after > $at ? $after : $after + 1, 0, array( $price ) );
+			}
 		}
 
 		$first_style = true;
@@ -1327,7 +1403,7 @@ class OM_Shortcodes {
 			echo '<div class="om-search-popular"><span class="om-search-popular-label">' . esc_html__( 'Popular', 'om-catalog' ) . '</span>';
 			foreach ( array_slice( $popular, 0, 6 ) as $term ) {
 				// On a page of several lines, the search picks its line.
-				$changes = array( 'q' => $term, 'style' => '', 'shape' => '', 'metal' => '' );
+				$changes = array( 'q' => $term, 'style' => '', 'shape' => '', 'metal' => '', 'price' => '' );
 				$link    = $url( $changes );
 				if ( $multi ) {
 					$link = remove_query_arg( 'om_line', $link );
@@ -1412,7 +1488,7 @@ class OM_Shortcodes {
 				foreach ( $found['groups'] as $group ) {
 					$others[] = array(
 						'label' => ( $labels[ $group['line'] ] ?? ucwords( str_replace( '-', ' ', $group['line'] ) ) ) . ' (' . number_format_i18n( $group['total'] ) . ')',
-						'url'   => $url( array( 'line' => $group['line'], 'q' => $state['q'], 'style' => '', 'shape' => '', 'metal' => '' ) ),
+						'url'   => $url( array( 'line' => $group['line'], 'q' => $state['q'], 'style' => '', 'shape' => '', 'metal' => '', 'price' => '' ) ),
 					);
 				}
 			}
@@ -1443,7 +1519,7 @@ class OM_Shortcodes {
 		if ( $popular ) {
 			echo '<div class="om-empty-popular"><span class="om-empty-popular-label">' . esc_html__( 'Popular searches', 'om-catalog' ) . '</span>';
 			foreach ( array_slice( $popular, 0, 6 ) as $term ) {
-				echo '<a class="om-chip om-chip--ghost" href="' . esc_url( $url( array( 'q' => $term, 'style' => '', 'shape' => '', 'metal' => '' ) ) ) . '" rel="nofollow">' . esc_html( $term ) . '</a>';
+				echo '<a class="om-chip om-chip--ghost" href="' . esc_url( $url( array( 'q' => $term, 'style' => '', 'shape' => '', 'metal' => '', 'price' => '' ) ) ) . '" rel="nofollow">' . esc_html( $term ) . '</a>';
 			}
 			echo '</div>';
 		}

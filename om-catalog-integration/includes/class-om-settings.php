@@ -129,7 +129,10 @@ class OM_Settings {
 					'tracked' => (int) ( $warm['tracked'] ?? 0 ),
 					'skipped' => $utc( $warm['skipped'] ?? 0 ),
 					'next'    => $utc( wp_next_scheduled( OM_Warmer::HOOK ) ),
+					'prices'  => (int) ( $warm['prices'] ?? 0 ),
 				),
+				// The Price filter's saved starting prices, line by line.
+				'price_lists' => class_exists( 'OM_Prices' ) ? OM_Prices::report() : null,
 			)
 		);
 	}
