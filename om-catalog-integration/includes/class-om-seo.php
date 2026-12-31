@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class OM_SEO {
 
 	/** Choices that only filter, sort or lengthen a list. */
-	const NARROW = array( 'om_style', 'om_shape', 'om_metal', 'om_price', 'om_sort', 'om_upto' );
+	const NARROW = array( 'om_style', 'om_shape', 'om_metal', 'om_price', 'om_pmin', 'om_pmax', 'om_sort', 'om_upto' );
 
 	/** Transient: which page lists each product line (see line_page()). */
 	const LINE_PAGES = 'om_line_pages';

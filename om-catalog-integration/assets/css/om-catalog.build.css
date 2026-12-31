@@ -9440,6 +9440,264 @@ html body .om-swatch--all { background: conic-gradient(from 210deg, #f3dc9c 0 33
 .om-cdesign-modern .om-filter-sidebar .om-filter-link.has-swatch .om-swatch { width: 20px; height: 20px; }
 .om-cdesign-modern .om-filter-sidebar .om-filter-group--swatches .om-filter-link.has-swatch .om-swatch { width: 32px; height: 32px; }
 
+/* Price filter as buttons: the price groups in a wrapping row, like the shape tiles. */
+.om-filter-sidebar .om-filter-group--pills .om-filter-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.om-filter-sidebar .om-filter-group--pills .om-filter-list > li { margin: 0; }
+
+.om-catalog-wrap .om-filter-sidebar .om-filter-group--pills .om-filter-link.om-filter-link {
+	justify-content: center;
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 14px;
+	box-sizing: border-box;
+	border: 1px solid var(--om-hair, #e6e0d6);
+	border-radius: var(--om-tile-radius, 12px);
+	background: var(--om-color-background, #fff);
+	font-size: 0.8125rem;
+	line-height: 1.2;
+	white-space: nowrap;
+	transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.om-catalog-wrap .om-filter-sidebar .om-filter-group--pills .om-filter-link.om-filter-link:hover { border-color: #a9a39a; }
+
+.om-catalog-wrap .om-filter-sidebar .om-filter-group--pills .om-filter-link.om-filter-link.is-active {
+	border-color: var(--om-color-primary, #00111C);
+	background: var(--om-photo-tone, #f3efe8);
+	font-weight: 500;
+}
+
+.om-catalog-wrap .om-filter-sidebar .om-filter-group--pills .om-filter-link::before { display: none; }
+
+/* Price slider: bars showing where designs sit, a line with two handles, then Min/Max boxes. */
+html body .om-price-slider {
+	padding: 2px 0 4px;
+	container: om-price / inline-size;
+}
+
+/* While a list loads the rest of the catalog waits; the slider can move on (that list is then dropped). */
+.om-catalog-wrap.om-loading .om-price-slider { pointer-events: auto; }
+
+html body .om-price-bars {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 44px;
+	margin: 0 12px;
+}
+
+html body .om-price-bar {
+	flex: 1 1 0;
+	min-width: 0;
+	border-radius: 1px 1px 0 0;
+	background: var(--om-hair, #e6e0d6);
+	transition: background-color 0.15s ease;
+}
+
+.om-price-bar.is-in { background: var(--om-gold, var(--gold-deep, #b8955a)); }
+
+html body .om-price-track {
+	position: relative;
+	height: 24px;
+	margin: 6px 0 0;
+	touch-action: pan-y;
+	cursor: pointer;
+}
+
+html body .om-price-rail {
+	position: absolute;
+	top: 50%;
+	right: 12px;
+	left: 12px;
+	height: 2px;
+	margin-top: -1px;
+	border-radius: 2px;
+	background: var(--om-hair, #e6e0d6);
+}
+
+html body .om-price-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background: var(--om-color-primary, #00111C);
+}
+
+.om-catalog-wrap .om-price-range.om-price-range {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 2;
+	width: 100%;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	outline: none;
+	pointer-events: none;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.om-catalog-wrap .om-price-range.om-price-range.is-top { z-index: 3; }
+
+.om-catalog-wrap .om-price-range::-webkit-slider-runnable-track { height: 24px; border: 0; background: none; }
+.om-catalog-wrap .om-price-range::-moz-range-track { height: 24px; border: 0; background: none; }
+
+.om-catalog-wrap .om-price-range::-webkit-slider-thumb {
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	border: 1.5px solid var(--om-color-primary, #00111C);
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+	cursor: grab;
+	pointer-events: auto;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.om-catalog-wrap .om-price-range::-moz-range-thumb {
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	border: 1.5px solid var(--om-color-primary, #00111C);
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+	cursor: grab;
+	pointer-events: auto;
+}
+
+.om-catalog-wrap .om-price-range:active::-webkit-slider-thumb { cursor: grabbing; }
+.om-catalog-wrap .om-price-range:active::-moz-range-thumb { cursor: grabbing; }
+
+.om-catalog-wrap .om-price-range:focus-visible::-webkit-slider-thumb {
+	box-shadow: 0 0 0 3px var(--om-color-background, #fff), 0 0 0 5px var(--om-color-primary, #00111C);
+}
+
+.om-catalog-wrap .om-price-range:focus-visible::-moz-range-thumb {
+	box-shadow: 0 0 0 3px var(--om-color-background, #fff), 0 0 0 5px var(--om-color-primary, #00111C);
+}
+
+html body .om-price-boxes {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: end;
+	gap: 10px 8px;
+	margin: 12px 0 0;
+}
+
+@container om-price (min-width: 330px) {
+	html body .om-price-boxes { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+}
+
+html body .om-price-box {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	margin: 0;
+}
+
+html body .om-price-box-label {
+	color: #5f5a52;
+	font-size: 0.6875rem;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+html body .om-price-box-field {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	height: 40px;
+	padding: 0 10px;
+	box-sizing: border-box;
+	border: 1px solid #8a8378;
+	border-radius: var(--om-radius, var(--om-radius-d, 0));
+	background: var(--om-color-background, #fff);
+	color: var(--om-color-text, #1d1d1d);
+	font-size: 0.875rem;
+}
+
+.om-price-box-field:focus-within {
+	border-color: var(--om-color-primary, #00111C);
+	box-shadow: 0 0 0 1px var(--om-color-primary, #00111C);
+}
+
+html body .om-price-box-cur { color: #5f5a52; }
+
+.om-catalog-wrap .om-price-box-field input[type="text"] {
+	flex: 1 1 auto;
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	outline: none;
+}
+
+.om-catalog-wrap .om-price-box-field input[type="text"]::placeholder { color: #767067; opacity: 1; }
+
+html body .om-price-dash {
+	flex: 0 0 auto;
+	color: #5f5a52;
+	line-height: 40px;
+}
+
+.om-catalog-wrap .om-price-boxes .om-price-go.om-price-go {
+	grid-column: 1 / -1;
+	width: 100%;
+	height: 40px;
+	min-width: 0;
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid var(--om-color-primary, #00111C);
+	border-radius: var(--om-btn-radius, var(--om-radius, 0));
+	background-color: transparent;
+	color: var(--om-color-primary, #00111C);
+	font: inherit;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	line-height: 1;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.om-catalog-wrap .om-price-boxes .om-price-go.om-price-go:is(:hover, :focus-visible) {
+	background-color: var(--om-color-primary, #00111C);
+	color: #fff;
+}
+
+@container om-price (min-width: 330px) {
+	.om-catalog-wrap .om-price-boxes .om-price-go.om-price-go { grid-column: auto; width: auto; }
+}
+
+.om-catalog-wrap .om-price-boxes .om-price-go.om-price-go:focus-visible {
+	outline: 2px solid var(--om-color-primary, #00111C);
+	outline-offset: 2px;
+}
+
+/* Without the script the boxes alone pick a range. */
+html:not(.om-js) .om-price-bars,
+html:not(.om-js) .om-price-track { display: none; }
+
 /* Sticky sidebar taller than the screen scrolls on its own. */
 html body .om-filter-sidebar {
 	scrollbar-width: thin;

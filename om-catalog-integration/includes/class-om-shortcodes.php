@@ -41,7 +41,7 @@ class OM_Shortcodes {
 	);
 
 	/** Query-string parameters that carry visitor state. */
-	const STATE_PARAMS = array( 'om_style', 'om_page', 'om_line', 'om_shape', 'om_metal', 'om_price', 'om_q', 'om_sort', 'om_upto' );
+	const STATE_PARAMS = array( 'om_style', 'om_page', 'om_line', 'om_shape', 'om_metal', 'om_price', 'om_pmin', 'om_pmax', 'om_q', 'om_sort', 'om_upto' );
 
 	/** Metal colours offered by the visitor "Metal" filter. */
 	const DEFAULT_METAL_COLORS = array( 'White', 'Yellow', 'Rose' );
@@ -131,7 +131,8 @@ class OM_Shortcodes {
 			'line'     => sanitize_title( $get( 'om_line' ) ),
 			'shape'    => sanitize_text_field( $get( 'om_shape' ) ),
 			'metal'    => sanitize_text_field( $get( 'om_metal' ) ),
-			'price'    => sanitize_key( $get( 'om_price' ) ),
+			// The slider and the boxes send om_price; the boxes without the script send om_pmin/om_pmax.
+			'price'    => '' !== $get( 'om_price' ) ? sanitize_key( $get( 'om_price' ) ) : self::price_boxes( $get( 'om_pmin' ), $get( 'om_pmax' ) ),
 			'q'        => mb_substr( sanitize_text_field( $get( 'om_q' ) ), 0, 80 ),
 			'sort'     => sanitize_key( $get( 'om_sort' ) ),
 			// "Load more": pages 1..upto shown at once (coming back to a
@@ -242,6 +243,8 @@ class OM_Shortcodes {
 				'filter_picked'   => 'yes',
 				'filter_shape_look' => 'tiles',
 				'filter_metal_look' => 'swatches',
+				// Price filter in the sidebar: list (radio rows), buttons, or slider (with Min/Max boxes).
+				'filter_price_look' => 'list',
 				'filter_visible'  => 6,
 				'show_count'      => 'yes',
 				// Keyword search box with as-you-type suggestions.
@@ -446,7 +449,8 @@ class OM_Shortcodes {
 			'style' => isset( $allowed_styles[ $request['style'] ] ) ? $request['style'] : '',
 			'shape' => isset( $shape_options[ $request['shape'] ] ) ? $request['shape'] : '',
 			'metal' => isset( $metal_options[ $request['metal'] ] ) ? $request['metal'] : '',
-			'price' => isset( $price_options[ $request['price'] ?? '' ] ) ? (string) $request['price'] : '',
+			// A group's key, or any range from the slider or the boxes, once the line's filter shows.
+			'price' => $price_options && class_exists( 'OM_Prices' ) ? OM_Prices::key( $request['price'] ?? '' ) : '',
 			'sort'  => 'featured' === $request['sort'] ? '' : ( ( '' !== $request['sort'] && isset( self::SORTS[ $request['sort'] ] ) ) ? $request['sort'] : ( isset( self::SORTS[ $atts['sort'] ] ) ? (string) $atts['sort'] : '' ) ),
 			'q'     => 'yes' === $atts['show_search'] ? trim( (string) ( $request['q'] ?? '' ) ) : '',
 		);
@@ -659,12 +663,24 @@ class OM_Shortcodes {
 			foreach ( $price_options as $value => $label ) {
 				$items[] = array( 'label' => $label, 'url' => $url( array( 'price' => $value ) ), 'active' => $state['price'] === (string) $value );
 			}
-			$facets[] = array(
-				'key'   => 'price',
-				'title' => __( 'Price', 'om-catalog' ),
-				'items' => $items,
-				'all'   => array( 'label' => __( 'All prices', 'om-catalog' ), 'url' => $url( array( 'price' => '' ) ), 'active' => '' === $state['price'] ),
+			$facet = array(
+				'key'    => 'price',
+				'title'  => __( 'Price', 'om-catalog' ),
+				'items'  => $items,
+				'all'    => array( 'label' => __( 'All prices', 'om-catalog' ), 'url' => $url( array( 'price' => '' ) ), 'active' => '' === $state['price'] ),
+				// A range from the slider or the boxes is no one row: the heading still says it.
+				'picked' => '' !== $state['price'] ? OM_Prices::label( $state['price'] ) : '',
 			);
+			if ( 'slider' === $atts['filter_price_look'] ) {
+				$slider = OM_Prices::slider( $active_line );
+				if ( $slider ) {
+					$facet['slider'] = $slider + array(
+						'pick' => OM_Prices::range( $state['price'] ),
+						'base' => $url( array( 'price' => '' ) ),
+					);
+				}
+			}
+			$facets[] = $facet;
 		}
 		if ( $shape_options ) {
 			$items = array();
@@ -709,7 +725,7 @@ class OM_Shortcodes {
 			$chips[] = array( 'label' => $state['metal'], 'url' => $url( array( 'metal' => '' ) ) );
 		}
 		if ( '' !== $state['price'] ) {
-			$chips[] = array( 'label' => $price_options[ $state['price'] ], 'url' => $url( array( 'price' => '' ) ) );
+			$chips[] = array( 'label' => OM_Prices::label( $state['price'] ), 'url' => $url( array( 'price' => '' ) ) );
 		}
 		$clear_url = $url( array( 'style' => '', 'shape' => '', 'metal' => '', 'price' => '' ) );
 
@@ -1281,6 +1297,11 @@ class OM_Shortcodes {
 				$look = 'tiles';
 			} elseif ( 'metal' === $facet['key'] && 'list' !== $atts['filter_metal_look'] ) {
 				$look = 'swatches';
+			} elseif ( 'price' === $facet['key'] && ! empty( $facet['slider'] ) ) {
+				$look = 'slider';
+			} elseif ( 'price' === $facet['key'] && in_array( $atts['filter_price_look'], array( 'buttons', 'slider' ), true ) ) {
+				// Buttons; a slider with too few prices to slide over shows them too.
+				$look = 'pills';
 			}
 			$this->sidebar_shapes = 'shape' === $facet['key'];
 
@@ -1290,6 +1311,9 @@ class OM_Shortcodes {
 				if ( $item['active'] ) {
 					$picked = $item['label'];
 				}
+			}
+			if ( '' === $picked && ! empty( $facet['picked'] ) ) {
+				$picked = $facet['picked'];
 			}
 
 			printf(
@@ -1308,6 +1332,13 @@ class OM_Shortcodes {
 				echo '<summary class="om-filter-heading">' . $heading . '<span class="om-filter-chev" aria-hidden="true"></span></summary>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 			} else {
 				echo '<p class="om-filter-heading">' . $heading . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+			}
+
+			if ( 'slider' === $look ) {
+				$this->price_slider( $facet['slider'] );
+				echo $accordion ? '</details>' : '';
+				echo '</div>';
+				continue;
 			}
 
 			// Long lists show the first few options plus "Show more"; tiles
@@ -1343,6 +1374,109 @@ class OM_Shortcodes {
 		$this->sidebar_shapes = false;
 		echo '<div class="om-filter-sheet-foot"><button type="button" class="om-filter-done">' . esc_html__( 'Show results', 'om-catalog' ) . '</button></div>';
 		echo '</div></details></aside>';
+	}
+
+	/**
+	 * The price slider: two handles on a scale from the line's lowest to its highest price (each
+	 * step a fixed share more than the last, see OM_Prices::slider), bars showing where designs
+	 * sit, and Min/Max boxes for exact amounts. The boxes are a real GET form, so they work without
+	 * the script and give a way to pick a range without dragging; the script moves the handles and
+	 * updates the list in place once a handle is let go or the boxes are applied.
+	 *
+	 * @param array $s [ min, max, bars, pick (OM_Prices::range or null), base (URL without a price) ].
+	 */
+	private function price_slider( $s ) {
+		$steps = OM_Prices::SLIDER_STEPS;
+		$from  = $s['pick'] ? (int) $s['pick'][0] : 0;
+		$top   = $s['pick'] ? (int) $s['pick'][1] : 0;
+		$lo    = $from > $s['min'] ? OM_Prices::slider_pos( $s, $from ) : 0;
+		$hi    = $top && $top < $s['max'] ? OM_Prices::slider_pos( $s, $top ) : $steps;
+		$hi    = max( $lo, $hi );
+
+		printf(
+			'<div class="om-price-slider" data-om-price-slider data-min="%d" data-max="%d" data-steps="%d" data-base="%s">',
+			(int) $s['min'],
+			(int) $s['max'],
+			(int) $steps,
+			esc_url( $s['base'] )
+		);
+
+		// Where the designs sit, darker between the handles (drawing only: the list says the rest).
+		$most = max( 1, max( $s['bars'] ) );
+		$per  = $steps / max( 1, count( $s['bars'] ) );
+		echo '<div class="om-price-bars" aria-hidden="true">';
+		foreach ( $s['bars'] as $i => $n ) {
+			$in = ( $i + 1 ) * $per > $lo && $i * $per < $hi;
+			printf( '<span class="om-price-bar%s" style="height:%d%%"></span>', $in ? ' is-in' : '', $n ? max( 8, (int) round( 100 * $n / $most ) ) : 0 );
+		}
+		echo '</div>';
+
+		printf(
+			'<div class="om-price-track"><span class="om-price-rail"><span class="om-price-fill" style="left:%1$s%%;right:%2$s%%"></span></span>',
+			esc_attr( round( 100 * $lo / $steps, 2 ) ),
+			esc_attr( round( 100 - 100 * $hi / $steps, 2 ) )
+		);
+		$ends = array(
+			array( 'min', $lo, __( 'Lowest price', 'om-catalog' ), $lo ? om_format_price_short( $from ) : __( 'No minimum', 'om-catalog' ) ),
+			array( 'max', $hi, __( 'Highest price', 'om-catalog' ), $hi < $steps ? om_format_price_short( $top ) : __( 'No maximum', 'om-catalog' ) ),
+		);
+		foreach ( $ends as $end ) {
+			printf(
+				'<input type="range" class="om-price-range om-price-range--%1$s%6$s" min="0" max="%2$d" step="1" value="%3$d" aria-label="%4$s" aria-valuetext="%5$s" data-om-focus="range-%1$s">',
+				esc_attr( $end[0] ),
+				(int) $steps,
+				(int) $end[1],
+				esc_attr( $end[2] ),
+				esc_attr( $end[3] ),
+				// Handles on one spot can always be pulled apart: the low one is on top in the dear half.
+				'min' === $end[0] && $lo > $steps / 2 ? ' is-top' : ''
+			);
+		}
+		echo '</div>';
+
+		// The boxes: a GET form to the list without a price, carrying its other choices.
+		$parts = wp_parse_url( $s['base'] );
+		$keep  = array();
+		if ( ! empty( $parts['query'] ) ) {
+			wp_parse_str( $parts['query'], $keep );
+		}
+		printf( '<form class="om-price-boxes" action="%s" method="get">', esc_url( strtok( $s['base'], '?' ) ) );
+		foreach ( $keep as $name => $value ) {
+			if ( is_scalar( $value ) && ! in_array( $name, array( 'om_price', 'om_pmin', 'om_pmax', 'om_page' ), true ) ) {
+				printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $name ), esc_attr( (string) $value ) );
+			}
+		}
+		$boxes = array(
+			array( 'om_pmin', __( 'Min', 'om-catalog' ), $lo ? $from : '', number_format_i18n( $s['min'] ), 'box-min', __( 'price', 'om-catalog' ) ),
+			array( 'om_pmax', __( 'Max', 'om-catalog' ), $hi < $steps ? $top : '', number_format_i18n( $s['max'] ) . '+', 'box-max', __( 'price', 'om-catalog' ) ),
+		);
+		foreach ( $boxes as $i => $box ) {
+			if ( $i ) {
+				echo '<span class="om-price-dash" aria-hidden="true">&ndash;</span>';
+			}
+			printf(
+				'<label class="om-price-box"><span class="om-price-box-label">%1$s<span class="om-visually-hidden"> %6$s</span></span><span class="om-price-box-field"><span class="om-price-box-cur" aria-hidden="true">$</span><input type="text" inputmode="numeric" name="%2$s" value="%3$s" placeholder="%4$s" autocomplete="off" maxlength="9" data-om-focus="%5$s"></span></label>',
+				esc_html( $box[1] ),
+				esc_attr( $box[0] ),
+				esc_attr( '' !== $box[2] ? number_format_i18n( (int) $box[2] ) : '' ),
+				esc_attr( $box[3] ),
+				esc_attr( $box[4] ),
+				esc_html( $box[5] )
+			);
+		}
+		echo '<button type="submit" class="om-price-go" data-om-focus="go">' . esc_html__( 'Apply', 'om-catalog' ) . '</button>';
+		echo '</form></div>';
+	}
+
+	/** The Min/Max boxes' amounts as a price pick ("750-2400", "5000-"), '' when both are empty. */
+	private static function price_boxes( $min, $max ) {
+		$amount = static function ( $value ) {
+			$whole = explode( '.', (string) $value );
+			return min( 9999999, (int) preg_replace( '/\D/', '', $whole[0] ) );
+		};
+		$min = $amount( $min );
+		$max = $amount( $max );
+		return $min || $max ? $min . '-' . ( $max ? $max : '' ) : '';
 	}
 
 	private function sidebar_link( $item, $extra = false ) {

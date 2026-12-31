@@ -1242,6 +1242,8 @@
 		// The phone filter sheet stays open while filters are tapped.
 		var sheetOpen = isSheet($wrap) && $wrap.find('.om-filter-panel').prop('open');
 		var sheetScroll = sheetOpen ? $wrap.find('.om-filter-panel-body').scrollTop() : 0;
+		// A control the visitor was on (the price slider's handles and boxes) has focus again after.
+		var focusKey = $wrap.find(document.activeElement).length ? (document.activeElement.getAttribute('data-om-focus') || '') : '';
 		$wrap.addClass('om-loading').attr('aria-busy', 'true');
 		if (!isDiamonds) { showSkeleton($wrap); }
 
@@ -1259,6 +1261,10 @@
 			var $fresh = $($.parseHTML($.trim(response.data.html)));
 			$wrap.replaceWith($fresh);
 			initBlock($fresh);
+			if (focusKey) {
+				var focusEl = $fresh.find('[data-om-focus="' + focusKey + '"]')[0];
+				if (focusEl) { try { focusEl.focus({ preventScroll: true }); } catch (err) { focusEl.focus(); } }
+			}
 			announce($fresh.find('.om-result-count').first().text() || $fresh.find('.om-empty-title').first().text());
 			if (sheetOpen) {
 				$fresh.find('.om-filter-panel').prop('open', true);
@@ -1399,6 +1405,144 @@
 		url.search = params.toString();
 		return url.toString();
 	}
+
+	/* ---------- Price slider ---------- */
+
+	// The scale the server draws (OM_Prices::slider): from the line's lowest price to its highest,
+	// each step a fixed share more than the last, in round amounts.
+	function priceRound(v) {
+		var g = v < 100 ? 5 : (v < 1000 ? 10 : (v < 5000 ? 50 : (v < 10000 ? 100 : (v < 50000 ? 500 : 1000))));
+		return Math.max(g, Math.round(v / g) * g);
+	}
+	function sliderScale($s) {
+		var min = +$s.attr('data-min') || 1;
+		return { min: min, max: Math.max(min * 2, +$s.attr('data-max') || 0), steps: +$s.attr('data-steps') || 100 };
+	}
+	function priceAt(s, pos) {
+		if (pos <= 0) { return s.min; }
+		if (pos >= s.steps) { return s.max; }
+		return priceRound(s.min * Math.pow(s.max / s.min, pos / s.steps));
+	}
+	function priceStep(s, price) {
+		if (price <= s.min) { return 0; }
+		if (price >= s.max) { return s.steps; }
+		return Math.max(0, Math.min(s.steps, Math.round(s.steps * Math.log(price / s.min) / Math.log(s.max / s.min))));
+	}
+	function priceText(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
+	function priceAmount(text) { return parseInt(String(text || '').split('.')[0].replace(/\D/g, ''), 10) || 0; }
+
+	// The handles, the dark stretch between them, the bars and (unless typed there) the boxes.
+	function paintSlider($s, fromBoxes) {
+		var s = sliderScale($s);
+		var $lo = $s.find('.om-price-range--min');
+		var $hi = $s.find('.om-price-range--max');
+		var a = +$lo.val();
+		var b = +$hi.val();
+		$s.find('.om-price-fill').css({ left: (100 * a / s.steps) + '%', right: (100 - 100 * b / s.steps) + '%' });
+		$lo.attr('aria-valuetext', a > 0 ? priceText(priceAt(s, a)) : t('priceNoMin', 'No minimum'));
+		$hi.attr('aria-valuetext', b < s.steps ? priceText(priceAt(s, b)) : t('priceNoMax', 'No maximum'));
+		// Handles on one spot can always be pulled apart: the low one is on top in the dear half.
+		$lo.toggleClass('is-top', a > s.steps / 2);
+		var $bars = $s.find('.om-price-bar');
+		var per = s.steps / Math.max(1, $bars.length);
+		$bars.each(function (i) { $(this).toggleClass('is-in', (i + 1) * per > a && i * per < b); });
+		if (!fromBoxes) {
+			$s.find('input[name="om_pmin"]').val(a > 0 ? priceAt(s, a).toLocaleString('en-US') : '');
+			$s.find('input[name="om_pmax"]').val(b < s.steps ? priceAt(s, b).toLocaleString('en-US') : '');
+		}
+	}
+
+	// The list for a range of whole dollars (0 = no bound), in place.
+	function applyPrice($s, from, to) {
+		var url = new URL($s.attr('data-base'), window.location.href);
+		url.searchParams.delete('om_pmin');
+		url.searchParams.delete('om_pmax');
+		if (to && from > to) { var low = to; to = from; from = low; }
+		if (from > 0 || to > 0) {
+			url.searchParams.set('om_price', (from > 0 ? from : 0) + '-' + (to > 0 ? to : ''));
+		} else {
+			url.searchParams.delete('om_price');
+		}
+		loadBlock($s.closest('.om-catalog-wrap'), url.toString());
+	}
+	// The slider a finger or the mouse is on: its list waits until it's let go.
+	var heldSlider = null;
+	function applySlider($s, wait) {
+		clearTimeout($s.data('omTimer'));
+		$s.data('omTimer', setTimeout(function () {
+			if (!document.contains($s[0])) { return; }
+			if (heldSlider && heldSlider[0] === $s[0]) { applySlider($s, 150); return; }
+			var s = sliderScale($s);
+			var a = +$s.find('.om-price-range--min').val();
+			var b = +$s.find('.om-price-range--max').val();
+			applyPrice($s, a > 0 ? priceAt(s, a) : 0, b < s.steps ? priceAt(s, b) : 0);
+		}, wait));
+	}
+	// One handle moved (by the visitor): the other never crosses it.
+	function keepOrder($s, $moved) {
+		var $lo = $s.find('.om-price-range--min');
+		var $hi = $s.find('.om-price-range--max');
+		if (+$lo.val() > +$hi.val()) {
+			if ($moved.is($lo)) { $lo.val($hi.val()); } else { $hi.val($lo.val()); }
+		}
+	}
+
+	$(document).on('input', '.om-catalog-wrap .om-price-range', function () {
+		var $s = $(this).closest('.om-price-slider');
+		keepOrder($s, $(this));
+		// A list asked for before this move is no longer wanted; the move's own follows,
+		// once the handle is let go (keys move a step at a time: then after a pause).
+		blockSeq++;
+		paintSlider($s);
+		applySlider($s, $s.data('omKeys') ? 700 : 150);
+	});
+	$(document).on('keydown', '.om-catalog-wrap .om-price-range', function () {
+		$(this).closest('.om-price-slider').data('omKeys', true);
+	});
+	// A tap on the line, off the handles, moves the nearer handle there.
+	$(document).on('pointerdown', '.om-catalog-wrap .om-price-track', function (e) {
+		var $s = $(this).closest('.om-price-slider');
+		$s.data('omKeys', false);
+		heldSlider = $s;
+		if ($(e.target).is('.om-price-range')) { return; }
+		var rail = $(this).find('.om-price-rail')[0];
+		if (!rail) { return; }
+		var box = rail.getBoundingClientRect();
+		var s = sliderScale($s);
+		var pos = Math.round(s.steps * Math.max(0, Math.min(1, (e.clientX - box.left) / Math.max(1, box.width))));
+		var $lo = $s.find('.om-price-range--min');
+		var $hi = $s.find('.om-price-range--max');
+		var $near = Math.abs(pos - (+$lo.val())) <= Math.abs(pos - (+$hi.val())) && pos <= +$hi.val() ? $lo : $hi;
+		$near.val(pos);
+		keepOrder($s, $near);
+		try { $near[0].focus({ preventScroll: true }); } catch (err) { $near[0].focus(); }
+		blockSeq++;
+		paintSlider($s);
+		applySlider($s, 150);
+	});
+	$(document).on('pointerup pointercancel', function () { heldSlider = null; });
+	// Typed amounts move the handles as they're typed; Enter or "Apply" asks for the list.
+	$(document).on('input', '.om-catalog-wrap .om-price-boxes input[type="text"]', function () {
+		var $s = $(this).closest('.om-price-slider');
+		var s = sliderScale($s);
+		var v = priceAmount(this.value);
+		var isMin = this.name === 'om_pmin';
+		var $r = $s.find(isMin ? '.om-price-range--min' : '.om-price-range--max');
+		$r.val(v > 0 ? priceStep(s, v) : (isMin ? 0 : s.steps));
+		keepOrder($s, $r);
+		paintSlider($s, true);
+	});
+	$(document).on('submit', '.om-catalog-wrap .om-price-boxes', function (e) {
+		var $s = $(this).closest('.om-price-slider');
+		if (!$s.length || !window.URL) { return; }
+		e.preventDefault();
+		clearTimeout($s.data('omTimer'));
+		var s = sliderScale($s);
+		var from = priceAmount($(this).find('input[name="om_pmin"]').val());
+		var to = priceAmount($(this).find('input[name="om_pmax"]').val());
+		// The slider's own ends are no bound at all.
+		applyPrice($s, from > s.min ? from : 0, to && to < s.max ? to : 0);
+	});
 
 	// Error state: "Try again" re-renders just this block.
 	$(document).on('click', '.om-catalog-wrap .om-retry', function (e) {

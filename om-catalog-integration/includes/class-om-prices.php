@@ -225,27 +225,143 @@ class OM_Prices {
 		return (float) round( round( (float) $wholesale * om_markup_multiplier(), 2 ) );
 	}
 
-	/** A price group's words: "Under $500", "$500 – $1,000", "$10,000 and up". */
-	public static function label( $band ) {
-		if ( ! isset( self::BANDS[ $band ] ) ) {
+	/**
+	 * A price pick's range: one of the groups ("1000-2000": from $1,000, below $2,000) or any range
+	 * of whole dollars from the slider or the Min/Max boxes ("750-2400": $750 up to and including
+	 * $2,400; "5000-" has no top).
+	 *
+	 * @param string $key The pick, as in om_price.
+	 * @return array|null [ from, top (0 = none), top included ], or null when it isn't a range.
+	 */
+	public static function range( $key ) {
+		$key = (string) $key;
+		if ( isset( self::BANDS[ $key ] ) ) {
+			return array( self::BANDS[ $key ][0], self::BANDS[ $key ][1], false );
+		}
+		if ( ! preg_match( '/^(\d{1,7})-(\d{0,7})$/', $key, $m ) ) {
+			return null;
+		}
+		$from = (int) $m[1];
+		$top  = '' === $m[2] ? 0 : (int) $m[2];
+		if ( $top && $top < $from ) {
+			list( $from, $top ) = array( $top, $from );
+		}
+		if ( 0 === $from && 0 === $top ) {
+			return null;
+		}
+		return array( $from, $top, true );
+	}
+
+	/** A price pick written one way ("750-2400", "5000-"), or '' when it isn't a range. */
+	public static function key( $key ) {
+		$range = self::range( $key );
+		if ( null === $range ) {
 			return '';
 		}
-		list( $from, $below ) = self::BANDS[ $band ];
-		if ( 0 === $from ) {
-			/* translators: %s: price. */
-			return sprintf( __( 'Under %s', 'om-catalog' ), om_format_price_short( $below ) );
+		if ( ! $range[2] ) {
+			return (string) $key;
 		}
-		if ( 0 === $below ) {
+		return $range[0] . '-' . ( $range[1] ? $range[1] : '' );
+	}
+
+	/** A price pick's words: "Under $500", "$500 – $1,000", "$10,000 and up", "Up to $750". */
+	public static function label( $band ) {
+		$range = self::range( $band );
+		if ( null === $range ) {
+			return '';
+		}
+		list( $from, $top, $included ) = $range;
+		if ( 0 === $from ) {
+			return $included
+				/* translators: %s: price. */
+				? sprintf( __( 'Up to %s', 'om-catalog' ), om_format_price_short( $top ) )
+				/* translators: %s: price. */
+				: sprintf( __( 'Under %s', 'om-catalog' ), om_format_price_short( $top ) );
+		}
+		if ( 0 === $top ) {
 			/* translators: %s: price. */
 			return sprintf( __( '%s and up', 'om-catalog' ), om_format_price_short( $from ) );
 		}
 		/* translators: 1: lower price, 2: upper price. */
-		return sprintf( __( '%1$s – %2$s', 'om-catalog' ), om_format_price_short( $from ), om_format_price_short( $below ) );
+		return sprintf( __( '%1$s – %2$s', 'om-catalog' ), om_format_price_short( $from ), om_format_price_short( $top ) );
 	}
 
 	private static function in( $shown, $band ) {
-		list( $from, $below ) = self::BANDS[ $band ];
-		return $shown >= $from && ( 0 === $below || $shown < $below );
+		$range = self::range( $band );
+		if ( null === $range ) {
+			return true;
+		}
+		list( $from, $top, $included ) = $range;
+		return $shown >= $from && ( 0 === $top || ( $included ? $shown <= $top : $shown < $top ) );
+	}
+
+	/** Steps of the price slider, from the line's lowest price to its highest. */
+	const SLIDER_STEPS = 100;
+
+	/** Bars drawn above the slider, each over the same number of steps. */
+	const SLIDER_BARS = 25;
+
+	/**
+	 * What the price slider needs for a line: its lowest and highest shown starting price, rounded
+	 * out to round amounts, and how many designs sit under each bar. The scale makes each step a
+	 * fixed share more than the last, so the many cheaper designs get finer steps than the few
+	 * very dear ones. Null until the line's price filter shows, or with fewer than two prices.
+	 *
+	 * @return array|null [ min, max, bars ].
+	 */
+	public static function slider( $line ) {
+		if ( ! self::options( $line ) ) {
+			return null;
+		}
+		$cache = 'om_pslide_' . md5( $line . '|' . om_markup_multiplier() );
+		$data  = get_transient( $cache );
+		if ( ! is_array( $data ) ) {
+			$map    = self::map( $line );
+			$prices = array();
+			foreach ( (array) self::line_styles( $line ) as $style ) {
+				$key = strtoupper( $style );
+				if ( isset( $map[ $key ] ) ) {
+					$price = self::parse( $map[ $key ] )[0];
+					if ( $price >= 0 ) {
+						$prices[] = self::shown( $price );
+					}
+				}
+			}
+			$data = array();
+			if ( count( array_unique( $prices ) ) >= 2 ) {
+				$min  = max( 10, self::round_amount( min( $prices ), false ) );
+				$max  = max( $min * 2, self::round_amount( max( $prices ), true ) );
+				$bars = array_fill( 0, self::SLIDER_BARS, 0 );
+				foreach ( $prices as $price ) {
+					$at = log( max( $min, $price ) / $min ) / log( $max / $min );
+					$bars[ min( self::SLIDER_BARS - 1, max( 0, (int) floor( $at * self::SLIDER_BARS ) ) ) ]++;
+				}
+				$data = array(
+					'min'  => (int) $min,
+					'max'  => (int) $max,
+					'bars' => $bars,
+				);
+			}
+			set_transient( $cache, $data, 30 * MINUTE_IN_SECONDS );
+		}
+		return $data ? $data : null;
+	}
+
+	/** A price rounded down (or up) to a round amount for the slider's ends: $150, $1,000, $40,000. */
+	private static function round_amount( $price, $up ) {
+		$step = $price < 100 ? 10 : ( $price < 1000 ? 50 : ( $price < 10000 ? 500 : 5000 ) );
+		return $up ? ceil( $price / $step ) * $step : floor( $price / $step ) * $step;
+	}
+
+	/** Where a price sits on the line's slider (0 to SLIDER_STEPS); the script uses the same scale. */
+	public static function slider_pos( $slider, $price ) {
+		if ( $price <= $slider['min'] ) {
+			return 0;
+		}
+		if ( $price >= $slider['max'] ) {
+			return self::SLIDER_STEPS;
+		}
+		return (int) max( 0, min( self::SLIDER_STEPS, round( self::SLIDER_STEPS * log( $price / $slider['min'] ) / log( $slider['max'] / $slider['min'] ) ) ) );
 	}
 
 	/** Style numbers of the line (from its saved search index), or null while it isn't built. */
@@ -353,7 +469,7 @@ class OM_Prices {
 
 	/** The style numbers whose shown starting price is in the group, in the order given. */
 	public static function in_band( $line, $styles, $band ) {
-		if ( ! isset( self::BANDS[ $band ] ) ) {
+		if ( null === self::range( $band ) ) {
 			return $styles;
 		}
 		$map = self::map( $line );

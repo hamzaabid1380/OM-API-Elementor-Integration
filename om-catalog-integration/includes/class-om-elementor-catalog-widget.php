@@ -433,6 +433,25 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 		);
 
 		$this->add_control(
+			'filter_price_look',
+			array(
+				'label'       => __( 'Price filter look', 'om-catalog' ),
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'list',
+				'options'     => array(
+					'list'    => __( 'List', 'om-catalog' ),
+					'buttons' => __( 'Buttons', 'om-catalog' ),
+					'slider'  => __( 'Slider with Min/Max boxes', 'om-catalog' ),
+				),
+				'description' => __( 'The slider runs from the line\'s lowest to its highest price, with bars showing where designs sit; the boxes take exact amounts.', 'om-catalog' ),
+				'condition'   => array(
+					'filter_position' => array( 'left', 'right' ),
+					'filter_prices'   => 'yes',
+				),
+			)
+		);
+
+		$this->add_control(
 			'filter_visible',
 			array(
 				'label'       => __( 'Options before "Show more"', 'om-catalog' ),
@@ -2361,6 +2380,7 @@ class OM_Elementor_Catalog_Widget extends Widget_Base {
 			'filter_picked'   => 'yes' === ( $settings['filter_picked'] ?? 'yes' ) ? 'yes' : 'no',
 			'filter_shape_look' => 'list' === ( $settings['filter_shape_look'] ?? '' ) ? 'list' : 'tiles',
 			'filter_metal_look' => 'list' === ( $settings['filter_metal_look'] ?? '' ) ? 'list' : 'swatches',
+			'filter_price_look' => in_array( $settings['filter_price_look'] ?? '', array( 'buttons', 'slider' ), true ) ? $settings['filter_price_look'] : 'list',
 			'filter_visible'  => max( 3, min( 30, (int) ( $settings['filter_visible'] ?? 6 ) ) ),
 			'show_count'      => (string) ( $settings['show_count'] ?? 'yes' ),
 			'show_search'     => (string) ( $settings['show_search'] ?? 'yes' ),

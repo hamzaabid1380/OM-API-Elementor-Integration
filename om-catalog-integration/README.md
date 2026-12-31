@@ -340,6 +340,8 @@ shown in place of a price, empties the page cache at once, so every page shows t
 
 **1.53.2, only the line's pages:** when a line's price groups change, only that line's catalog pages are emptied from the page cache, not the whole site, so thousands of product pages aren't rebuilt at once. Each catalog page with the price filter carries the LiteSpeed tag `om_pf_{line}`; the new action `om_price_groups_changed` lets other page caches do the same.
 
+**1.54.0, price filter looks:** the Elementor widget's new **Price filter look** setting shows the Price group as a **List** (as before), as **Buttons**, or as a **Slider with Min/Max boxes**: two handles over bars that show where the line's designs sit, and boxes for exact amounts. Any range can be picked ("$750 – $2,400", "Up to $1,500", "$5,000 and up"), and it reads that way in the chip and the group's heading. The list updates once a handle is let go (after a short pause with the keys); the slider stays usable while a list loads. Without the script the boxes alone pick the range. See *Price filter looks (1.54)*.
+
 **1.52.6, accessibility (second-opinion checkers):** the catalog search box is a text field with the combobox
 role (W3C's ARIA in HTML allows no role but searchbox on a search field), with a Clear button in place of the
 browser's own ×, which a keyboard can't reach; it looks the same. The inquiry form is named by its heading, and its
@@ -493,6 +495,41 @@ it's on by default. Order it with `price` in `filter_order`; unless the order
 names it, it follows the collections. Hooks: `om_price_fill_per_run`,
 `om_price_fill_calls_per_minute`, and the action
 `om_price_groups_changed( $line, $bands )`.
+
+### Price filter looks (1.54)
+
+In the Elementor widget, **Price filter look** (Content tab, with the filters
+on the left or right) shows the Price group as:
+
+- **List**: the groups as rows (the default, as before 1.54).
+- **Buttons**: the same groups as a wrapping row of buttons, like the shape
+  tiles.
+- **Slider with Min/Max boxes**: two handles on a line from the line's lowest
+  to its highest starting price. Each step is the same share more than the
+  last, so the handles move as finely at $300 as at $8,000, and the amounts
+  are rounded ($5 steps under $100 up to $1,000 steps over $50,000). Bars over
+  the line show how many designs sit at each price, darker between the
+  handles. The boxes take exact amounts (Enter or Apply).
+
+Any range can be picked: `om_price=750-2400` (both ends included),
+`om_price=0-1500` ("Up to $1,500"), `om_price=5000-` ("$5,000 and up"). The
+chip and the group's heading say it that way. A handle at an end of the line
+is no bound, so an empty box means "no minimum" or "no maximum".
+
+The list updates in place once a handle is let go (after 0.7 s without a key
+press with the arrow keys), and a tap on the line moves the nearer handle
+there. While a list loads, the rest of the catalog waits but the slider can
+move on; the list for the older range is then dropped. The handles are range
+inputs named "Lowest price" and "Highest price" and say their amount ("No
+minimum" at the ends), and focus stays on the control after the list updates.
+
+Without the script the bars and handles are hidden and the boxes work as a
+plain form (`om_pmin`, `om_pmax`); the page's links then carry `om_price`.
+Ranges are kept out of search results like the groups.
+
+A line with prices too close together to slide over (fewer than two
+different prices) shows the buttons instead. The slider's scale and bars are
+kept for 30 minutes per line. Shortcode: `filter_price_look="list|buttons|slider"`.
 
 ## Price & buttons on product pages
 
