@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.46.4
+Stable tag: 1.46.5
 
 The Wulf Diamond Jewelers website as Elementor widgets: every section, the site header and footer,
 and every page of wulfdiamondjewelers.com as a ready-made template you can pick and build.
@@ -630,6 +630,9 @@ The diamond W is also in the icon lists of the kit's widgets ("Wulf diamond W").
   stays active and the caches are cleared. Only these two plugins can be installed this way.
 
 == Changelog ==
+
+= 1.46.5 =
+* Visit section in the Daylight look, on screens 861px and wider: the store photo above the live map gets the larger share of the space and its crop sits higher, so the sign over the counters is no longer cut off at the top. About two thirds of the photo's height shows instead of half; the map is a little shorter and the section keeps its height.
 
 = 1.46.4 =
 * In the Elementor editor the visit section's map shows straight away, as before, since the editor redraws the section without the page script.
