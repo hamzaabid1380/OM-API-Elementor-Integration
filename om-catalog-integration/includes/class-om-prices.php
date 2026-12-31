@@ -29,6 +29,27 @@ class OM_Prices {
 	/** The price groups each line's catalogs last showed: [ line => "0-500,500-1000,…" ]. */
 	const SHOWN = 'om_pbands_shown';
 
+	/**
+	 * The page cache tag of the catalog pages whose filters can show this line's Price group
+	 * (LiteSpeed's; the site's own prefix is added by LiteSpeed).
+	 *
+	 * @param string $line Product line code.
+	 * @return string
+	 */
+	public static function cache_tag( $line ) {
+		return 'om_pf_' . sanitize_key( (string) $line );
+	}
+
+	/**
+	 * Tags the page being built as one showing this line's price filter, so a change to the
+	 * line's groups empties just these pages from the page cache.
+	 *
+	 * @param string $line Product line code.
+	 */
+	public static function tag_page( $line ) {
+		do_action( 'litespeed_tag_add', self::cache_tag( $line ) );
+	}
+
 	/** A price is asked again after this. */
 	const REFRESH = 259200; // 3 days.
 
@@ -303,17 +324,22 @@ class OM_Prices {
 			}
 			set_transient( $cache, $bands, ( $ready ? 30 : 5 ) * MINUTE_IN_SECONDS );
 
-			// The line's Price group just appeared, changed or went: pages kept in the page cache
-			// still show the old filters, so they're emptied once (it happens rarely).
+			// The line's Price group just appeared, changed or went: this line's catalog pages kept in
+			// the page cache still show the old filters, so only they are emptied (it happens rarely).
 			$shown = get_option( self::SHOWN, array() );
 			$shown = is_array( $shown ) ? $shown : array();
 			$now   = implode( ',', $bands );
 			if ( (string) ( $shown[ $line ] ?? '' ) !== $now ) {
 				$shown[ $line ] = $now;
 				update_option( self::SHOWN, $shown, false );
-				if ( function_exists( 'om_purge_page_caches' ) ) {
-					om_purge_page_caches( 'OM catalog price groups changed (' . $line . ')' );
-				}
+				do_action( 'litespeed_purge', self::cache_tag( $line ) );
+				/**
+				 * A line's price groups changed; other page caches can empty its catalog pages here.
+				 *
+				 * @param string   $line  Product line code.
+				 * @param string[] $bands Its price groups now (empty when it shows none).
+				 */
+				do_action( 'om_price_groups_changed', $line, $bands );
 			}
 		}
 		$out = array();

@@ -338,6 +338,8 @@ shown in place of a price, empties the page cache at once, so every page shows t
 
 **1.53.1, price filter in cached pages:** when a line's Price group appears, changes or goes, the page cache is emptied once, so pages saved before (LiteSpeed keeps a page up to a week) show the new filters. The background refresh checks each line's groups itself, so this happens even while every catalog view is served from the cache.
 
+**1.53.2, only the line's pages:** when a line's price groups change, only that line's catalog pages are emptied from the page cache, not the whole site, so thousands of product pages aren't rebuilt at once. Each catalog page with the price filter carries the LiteSpeed tag `om_pf_{line}`; the new action `om_price_groups_changed` lets other page caches do the same.
+
 **1.52.6, accessibility (second-opinion checkers):** the catalog search box is a text field with the combobox
 role (W3C's ARIA in HTML allows no role but searchbox on a search field), with a Clear button in place of the
 browser's own ×, which a keyboard can't reach; it looks the same. The inquiry form is named by its heading, and its
@@ -477,8 +479,10 @@ belong to no group, as their cards show no price. Progress is under
 connection report (`price_lists`). An admin can run one fill step at once
 with `POST /wp-json/om-catalog/v1/price-fill` (`max` up to 20).
 
-When a line's groups appear, change or go, the page cache is emptied once
-(1.53.1), so cached catalog pages show the new filters.
+When a line's groups appear, change or go, that line's catalog pages are
+emptied from the page cache once (1.53.2), so they show the new filters. Each
+catalog page with the price filter carries the LiteSpeed tag `om_pf_{line}`;
+other page caches can listen to the `om_price_groups_changed` action.
 
 When cards show prices, a price group's cards show the saved price it was
 picked by, so a card never contradicts its group. Price picks are kept out of
@@ -487,7 +491,8 @@ search results (canonical to the list without them) like the other filters.
 Shortcode: `filter_prices="yes"` (off unless set); in the Elementor widget
 it's on by default. Order it with `price` in `filter_order`; unless the order
 names it, it follows the collections. Hooks: `om_price_fill_per_run`,
-`om_price_fill_calls_per_minute`.
+`om_price_fill_calls_per_minute`, and the action
+`om_price_groups_changed( $line, $bands )`.
 
 ## Price & buttons on product pages
 

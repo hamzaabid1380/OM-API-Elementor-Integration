@@ -436,6 +436,10 @@ class OM_Shortcodes {
 
 		// Price groups holding designs of this line, once its prices are in (none until then).
 		$price_options = 'yes' === $atts['filter_prices'] && class_exists( 'OM_Prices' ) ? OM_Prices::options( $active_line ) : array();
+		if ( 'yes' === $atts['filter_prices'] && class_exists( 'OM_Prices' ) ) {
+			// Even before the group shows, so the page is emptied from the page cache when it appears.
+			OM_Prices::tag_page( $active_line );
+		}
 
 		$state = array(
 			'line'  => $active_line,
