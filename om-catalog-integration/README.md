@@ -336,6 +336,8 @@ shown in place of a price, empties the page cache at once, so every page shows t
 
 **1.53.0, price filter:** catalogs get a **Price** group of starting prices (Under $500 to $10,000 and up), on by default in the Elementor widget, placed after the collections. The plugin keeps each design's starting price and fills that list in the background at a gentle pace (20 quotes a run, at most 20 calls a minute, as the supplier login is shared); a line's group shows once 90% of its designs have a price. Insights now record price picks, and name om_upto "Pages shown" (it's "Load more", not a price) instead of "Price up to". See *Price filter (1.53)*.
 
+**1.53.1, price filter in cached pages:** when a line's Price group appears, changes or goes, the page cache is emptied once, so pages saved before (LiteSpeed keeps a page up to a week) show the new filters. The background refresh checks each line's groups itself, so this happens even while every catalog view is served from the cache.
+
 **1.52.6, accessibility (second-opinion checkers):** the catalog search box is a text field with the combobox
 role (W3C's ARIA in HTML allows no role but searchbox on a search field), with a Clear button in place of the
 browser's own ×, which a keyboard can't reach; it looks the same. The inquiry form is named by its heading, and its
@@ -474,6 +476,9 @@ belong to no group, as their cards show no price. Progress is under
 **Settings > OM Catalog** (the background refresh line) and in the admin
 connection report (`price_lists`). An admin can run one fill step at once
 with `POST /wp-json/om-catalog/v1/price-fill` (`max` up to 20).
+
+When a line's groups appear, change or go, the page cache is emptied once
+(1.53.1), so cached catalog pages show the new filters.
 
 When cards show prices, a price group's cards show the saved price it was
 picked by, so a card never contradicts its group. Price picks are kept out of

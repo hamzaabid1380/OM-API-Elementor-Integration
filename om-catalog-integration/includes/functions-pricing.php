@@ -195,14 +195,18 @@ function om_price_setting_changed( $old, $new ) {
 	om_purge_page_caches();
 }
 
-/** Empties the site's page cache (LiteSpeed), once per request however many settings changed. */
-function om_purge_page_caches() {
+/**
+ * Empties the site's page cache (LiteSpeed), once per request however many settings changed.
+ *
+ * @param string $why Shown in LiteSpeed's log.
+ */
+function om_purge_page_caches( $why = 'OM catalog price settings changed' ) {
 	static $done = false;
 	if ( $done ) {
 		return;
 	}
 	$done = true;
-	do_action( 'litespeed_purge_all', 'OM catalog price settings changed' );
+	do_action( 'litespeed_purge_all', is_string( $why ) && '' !== $why ? $why : 'OM catalog price settings changed' );
 }
 
 /**

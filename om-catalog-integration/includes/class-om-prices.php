@@ -26,6 +26,9 @@ class OM_Prices {
 	/** Option name prefix; the line code follows (om_pmap_engagement-rings). */
 	const OPTION = 'om_pmap_';
 
+	/** The price groups each line's catalogs last showed: [ line => "0-500,500-1000,…" ]. */
+	const SHOWN = 'om_pbands_shown';
+
 	/** A price is asked again after this. */
 	const REFRESH = 259200; // 3 days.
 
@@ -299,6 +302,19 @@ class OM_Prices {
 				$bands = array_keys( array_filter( $count ) );
 			}
 			set_transient( $cache, $bands, ( $ready ? 30 : 5 ) * MINUTE_IN_SECONDS );
+
+			// The line's Price group just appeared, changed or went: pages kept in the page cache
+			// still show the old filters, so they're emptied once (it happens rarely).
+			$shown = get_option( self::SHOWN, array() );
+			$shown = is_array( $shown ) ? $shown : array();
+			$now   = implode( ',', $bands );
+			if ( (string) ( $shown[ $line ] ?? '' ) !== $now ) {
+				$shown[ $line ] = $now;
+				update_option( self::SHOWN, $shown, false );
+				if ( function_exists( 'om_purge_page_caches' ) ) {
+					om_purge_page_caches( 'OM catalog price groups changed (' . $line . ')' );
+				}
+			}
 		}
 		$out = array();
 		foreach ( $bands as $band ) {
@@ -510,6 +526,11 @@ class OM_Prices {
 			$done['asked']++;
 		}
 		self::save();
+		// Each line's groups worked out again when due, so a line's Price group turns on (and cached
+		// pages are emptied) even if every catalog view meanwhile came from the page cache.
+		foreach ( array_keys( $work ) as $line ) {
+			self::options( $line );
+		}
 		return $done;
 	}
 
