@@ -140,18 +140,24 @@ function om_render_product_detail( $product, $product_line, $style_number, $args
 			$price_reason = __( 'no pricing markup is set yet. Add one under Settings > OM Catalog > Pricing Markup.', 'om-catalog' );
 		} else {
 			$can_requote = true;
-			$quote       = OM_API_Client::get_quotation(
-				$product_line,
-				array_filter(
-					array(
-						'styleNumber' => $style_number,
-						'metal'       => $default_metal,
-						'color'       => $default_color,
-						'level'       => $default_level,
-						'quality'     => $default_quality,
-					)
+			$quote_args  = array_filter(
+				array(
+					'styleNumber' => $style_number,
+					'metal'       => $default_metal,
+					'color'       => $default_color,
+					'level'       => $default_level,
+					'quality'     => $default_quality,
 				)
 			);
+			// The design's own default choice (not one from the address): a saved price can stand in
+			// for crawlers and in a busy minute (see OM_API_Client::get_default_quotation()).
+			$own_default = (string) $default_metal === (string) ( $product['default_metal'] ?? '' )
+				&& (string) $default_color === (string) ( $product['default_color'] ?? '' )
+				&& (string) $default_level === (string) ( $product['default_level'] ?? '' )
+				&& (string) $default_quality === (string) ( $product['default_quality'] ?? '' );
+			$quote       = $own_default
+				? OM_API_Client::get_default_quotation( $product_line, $style_number, $quote_args )
+				: OM_API_Client::get_quotation( $product_line, $quote_args );
 			if ( ! is_wp_error( $quote ) && isset( $quote['price'] ) ) {
 				$price_text = om_format_price( om_apply_markup( floatval( $quote['price'] ) ) );
 			} else {

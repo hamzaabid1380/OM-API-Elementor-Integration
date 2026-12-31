@@ -342,6 +342,8 @@ shown in place of a price, empties the page cache at once, so every page shows t
 
 **1.54.0, price filter looks:** the Elementor widget's new **Price filter look** setting shows the Price group as a **List** (as before), as **Buttons**, or as a **Slider with Min/Max boxes**: two handles over bars that show where the line's designs sit, and boxes for exact amounts. Any range can be picked ("$750 – $2,400", "Up to $1,500", "$5,000 and up"), and it reads that way in the chip and the group's heading. The list updates once a handle is let go (after a short pause with the keys); the slider stays usable while a list loads. Without the script the boxes alone pick the range. See *Price filter looks (1.54)*.
 
+**1.55.0, saved copies for crawlers and busy minutes:** crawlers (search engines included) are shown the last saved copy of a design or list, and the Price filter's saved price, instead of the site asking Overnight Mountings again. At most 20 calls a minute are made for them; after that, a product page with nothing saved answers "try again shortly" (503). Once the site has made 70 calls in a minute, page views use saved copies too (saved prices only when under a day old). Prices asked as visitors choose options, forms, signed-in users and background jobs ask as before. A product page's own first price now goes into the Price filter's list, and the background price fill no longer stops on a busy site. The call counts also say which kind of page made the calls ("on product page", "on page /rings/", "on ajax om_get_quote"). See *Saved copies for crawlers and busy minutes (1.55)*.
+
 **1.52.6, accessibility (second-opinion checkers):** the catalog search box is a text field with the combobox
 role (W3C's ARIA in HTML allows no role but searchbox on a search field), with a Clear button in place of the
 browser's own ×, which a keyboard can't reach; it looks the same. The inquiry form is named by its heading, and its
@@ -530,6 +532,42 @@ Ranges are kept out of search results like the groups.
 A line with prices too close together to slide over (fewer than two
 different prices) shows the buttons instead. The slider's scale and bars are
 kept for 30 minutes per line. Shortcode: `filter_price_look="list|buttons|slider"`.
+
+### Saved copies for crawlers and busy minutes (1.55)
+
+Overnight Mountings answers "too many requests" when one login asks too much
+in a minute (about 115 to 130 calls, December 2026), and then every price on
+the site waits a minute. Most calls were made for crawlers and for page views
+of designs nobody had opened lately, so:
+
+- **Crawlers** (a user agent naming a bot, crawler, spider or scraper, one of a
+  script such as curl or python, HeadlessChrome, or none) are shown the last
+  saved copy of a design or list (kept up to a week). For a design's first
+  price they get the Price filter's saved price, up to four days old; a page
+  built with one over a day old is kept in page caches 10 minutes at most.
+  When nothing is saved, a call is made, up to 20 a minute for all crawlers.
+  Past that, or once the site has made 70 calls that minute, nothing new is
+  asked for them: a product page answers 503 with `Retry-After: 120`, which
+  search engines take as "come back later", and isn't kept in page caches.
+- **Page views** ask as usual until the site has made 70 calls in the minute.
+  Then they use saved copies too, and the Price filter's saved price when it
+  is under a day old, so the first price a visitor sees stays at most about a
+  day old.
+- **Unchanged:** prices asked as visitors pick a metal, color or size (AJAX),
+  forms, signed-in users, the admin and background jobs.
+- A product page's own first price, asked live, goes into the Price filter's
+  list when the saved one is over 12 hours old.
+- The background price fill keeps its own calls under 20 a minute and stops
+  at 70 for the whole site. Before, any 20 calls in a minute (visitors' too)
+  stopped it, so on a busy site it hardly ran and saved prices grew old.
+- The connection report's counts per minute add **on …**, the kind of page
+  that made the calls: "product page", "page /rings/", "ring builder",
+  "diamond search", "search", "ajax om_get_quote", "rest
+  om-catalog/v1/price-fill", "background job". Crawlers are counted as
+  "by crawler …" whatever they asked for.
+
+Filter `om_api_budget` changes the numbers, for example
+`add_filter( 'om_api_budget', fn() => array( 'busy' => 80, 'crawler' => 10 ) );`.
 
 ## Price & buttons on product pages
 

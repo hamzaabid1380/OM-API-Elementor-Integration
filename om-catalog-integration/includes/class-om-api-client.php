@@ -79,6 +79,29 @@ class OM_API_Client {
 	private static $made = null;
 
 	/**
+	 * Calls to Overnight Mountings in a minute after which page views use what was saved instead of
+	 * asking again (see thrifty()): the last copy of a design or a list (up to BACKUP_SECONDS old) and
+	 * the Price filter's saved price when it's under a day old. The login answered "too many
+	 * requests" at about 115 to 130 calls a minute (December 2026), mostly asked for crawlers and
+	 * page views; what visitors ask as they choose options, forms and background jobs keep the rest.
+	 * Filter "om_api_budget" (busy, crawler) changes both numbers.
+	 */
+	const BUSY_CALLS = 70;
+
+	/**
+	 * Calls a minute made for crawlers (search engines included). Crawlers always get saved copies
+	 * when there are any; past this (or BUSY_CALLS), nothing new is asked for them that minute, and a
+	 * product page answers "try again shortly" (503).
+	 */
+	const CRAWLER_CALLS = 20;
+
+	/** This request's crawler name ('' for a person, a signed-in user or the site's own jobs), once known. */
+	private static $crawler = null;
+
+	/** The current minute's saved counts, read at most every few seconds by this_minute(). */
+	private static $minute = array( 'at' => 0, 'm' => 0, 'n' => 0, 'crawler' => 0 );
+
+	/**
 	 * Forget the cached token and any cached auth failure. Called when the
 	 * credentials are saved, so new credentials take effect immediately.
 	 */
@@ -460,6 +483,22 @@ class OM_API_Client {
 	public static function request( $path, $query = array() ) {
 		$key    = self::BACKUP_PREFIX . md5( $path . '|' . wp_json_encode( $query ) );
 		$backup = false === strpos( $path, 'quotation' ) && false === strpos( $path, 'diamonds' );
+		$mode   = self::thrifty();
+		if ( '' !== $mode && $backup ) {
+			// A crawler, or a busy minute: the last saved copy, without a call.
+			$saved = get_transient( $key );
+			if ( false !== $saved ) {
+				return self::tidy_products( $saved );
+			}
+		}
+		if ( 'only' === $mode ) {
+			// Nothing saved, and crawlers have had their calls this minute. The page built without it
+			// isn't kept in page caches, so the next visitor gets it whole.
+			if ( function_exists( 'om_no_page_cache' ) ) {
+				om_no_page_cache( 'OM catalog: crawlers had their calls this minute' );
+			}
+			return new WP_Error( 'om_api_paused', __( 'The catalog is busy right now. Please try again in a minute.', 'om-catalog' ), array( 'status' => 0 ) );
+		}
 		$result = self::request_live( $path, $query );
 		if ( ! is_wp_error( $result ) ) {
 			$result = self::tidy_products( $result );
@@ -660,6 +699,7 @@ class OM_API_Client {
 		global $wpdb;
 		$made       = self::$made;
 		$by         = 'by ' . self::caller();
+		$on         = 'on ' . self::page_kind();
 		self::$made = array( 'n' => 0, 'prices' => 0, 'busy' => 0, 'down' => 0 );
 		$minute     = (int) ( floor( time() / 60 ) * 60 );
 		for ( $try = 0; $try < 5; $try++ ) {
@@ -676,6 +716,7 @@ class OM_API_Client {
 				$row[ $k ] = (int) ( $row[ $k ] ?? 0 ) + (int) $v;
 			}
 			$row[ $by ]     = (int) ( $row[ $by ] ?? 0 ) + (int) $made['n'];
+			$row[ $on ]     = (int) ( $row[ $on ] ?? 0 ) + (int) $made['n'];
 			$all[ $minute ] = $row;
 			if ( null === $old ) {
 				add_option( self::CALLS_OPTION, $all, '', false );
@@ -702,12 +743,18 @@ class OM_API_Client {
 	}
 
 	/**
-	 * What made this request: a background job, the admin, AJAX, the REST API, a crawler (by the
-	 * name in its user agent; nothing else of it is kept) or a page view.
+	 * Who made this request: a background job, a crawler (by the name in its user agent; nothing else
+	 * of it is kept, and it comes first, whatever the crawler asked for), AJAX, the REST API, the
+	 * admin or a page view.
 	 */
 	private static function caller() {
 		if ( wp_doing_cron() ) {
 			return 'cron';
+		}
+		// A crawler first, whatever it asked for (a page, AJAX, the REST API): "on …" says which.
+		$crawler = self::crawler_name();
+		if ( '' !== $crawler ) {
+			return 'crawler ' . $crawler;
 		}
 		if ( wp_doing_ajax() ) {
 			return 'ajax';
@@ -718,14 +765,151 @@ class OM_API_Client {
 		if ( is_admin() ) {
 			return 'admin';
 		}
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only matched.
-		if ( '' === $ua ) {
-			return 'crawler (no name)';
-		}
-		if ( preg_match( '/([a-z0-9._-]*(?:bot|crawler|spider|slurp|scraper|fetcher))\b/', $ua, $m ) || preg_match( '/\b(curl|wget|python|go-http-client|java|okhttp|headlesschrome|httpclient|scrapy|node-fetch|axios|lighthouse)\b/', $ua, $m ) ) {
-			return 'crawler ' . substr( $m[1], 0, 30 );
-		}
 		return 'page view';
+	}
+
+	/**
+	 * The crawler named in this request's user agent ("googlebot"; "(no name)" without a user agent),
+	 * or '' for a browser, a signed-in user and the site's own jobs. Nothing else of it is kept.
+	 */
+	private static function crawler_name() {
+		if ( null !== self::$crawler ) {
+			return self::$crawler;
+		}
+		$name = '';
+		if ( wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || self::signed_in() ) {
+			$name = '';
+		} else {
+			$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only matched.
+			if ( '' === $ua ) {
+				$name = '(no name)';
+			} elseif ( preg_match( '/([a-z0-9._-]*(?:bot|crawler|spider|slurp|scraper|fetcher))\b/', $ua, $m ) || preg_match( '/\b(curl|wget|python|go-http-client|java|okhttp|headlesschrome|httpclient|scrapy|node-fetch|axios|lighthouse)\b/', $ua, $m ) ) {
+				// "Cubot" is a phone maker, not a crawler.
+				$name = 'cubot' === $m[1] ? '' : substr( $m[1], 0, 30 );
+			}
+		}
+		// Known for good once WordPress has started (and knows who is signed in).
+		if ( did_action( 'init' ) ) {
+			self::$crawler = $name;
+		}
+		return $name;
+	}
+
+	/**
+	 * A signed-in user. Only asked once WordPress has started: asking earlier settles "nobody" before
+	 * the REST API has checked an application password.
+	 */
+	private static function signed_in() {
+		return did_action( 'init' ) && function_exists( 'is_user_logged_in' ) && is_user_logged_in();
+	}
+
+	/** The calls a minute that make page views and crawlers use saved copies: [ busy, crawler ]. */
+	public static function budget() {
+		$budget = (array) apply_filters( 'om_api_budget', array( 'busy' => self::BUSY_CALLS, 'crawler' => self::CRAWLER_CALLS ) );
+		return array(
+			'busy'    => (int) ( $budget['busy'] ?? self::BUSY_CALLS ),
+			'crawler' => (int) ( $budget['crawler'] ?? self::CRAWLER_CALLS ),
+		);
+	}
+
+	/**
+	 * Calls made this minute so far: [ n => all, crawler => for crawlers, own => the site's own
+	 * work (background jobs, the admin, the REST API) ], this request's included. The saved counts are
+	 * read again at most every 5 seconds.
+	 */
+	public static function this_minute() {
+		$now    = time();
+		$minute = (int) ( floor( $now / 60 ) * 60 );
+		if ( self::$minute['m'] !== $minute || $now - self::$minute['at'] >= 5 ) {
+			$raw   = self::calls_raw();
+			$all   = null === $raw ? array() : maybe_unserialize( $raw );
+			$row   = is_array( $all ) && isset( $all[ $minute ] ) && is_array( $all[ $minute ] ) ? $all[ $minute ] : array();
+			$crawl = 0;
+			foreach ( $row as $k => $v ) {
+				if ( 0 === strpos( (string) $k, 'by crawler' ) ) {
+					$crawl += (int) $v;
+				}
+			}
+			self::$minute = array(
+				'at'      => $now,
+				'm'       => $minute,
+				'n'       => (int) ( $row['n'] ?? 0 ),
+				'crawler' => $crawl,
+				'own'     => (int) ( $row['by cron'] ?? 0 ) + (int) ( $row['by rest'] ?? 0 ) + (int) ( $row['by admin'] ?? 0 ),
+			);
+		}
+		$here = self::made_here();
+		$mine = self::caller();
+		return array(
+			'n'       => self::$minute['n'] + $here,
+			'crawler' => self::$minute['crawler'] + ( 0 === strpos( $mine, 'crawler' ) ? $here : 0 ),
+			'own'     => (int) ( self::$minute['own'] ?? 0 ) + ( in_array( $mine, array( 'cron', 'rest', 'admin' ), true ) ? $here : 0 ),
+		);
+	}
+
+	/**
+	 * How this request asks Overnight Mountings:
+	 * - '' as usual (visitors choosing options over AJAX, forms, signed-in users, background jobs);
+	 * - 'saved': the last saved copy when there is one, else a call: a crawler, or a page view once
+	 *   the site has made BUSY_CALLS calls this minute;
+	 * - 'only': saved copies and nothing else: a crawler once crawlers have made CRAWLER_CALLS calls
+	 *   this minute, or the site BUSY_CALLS.
+	 */
+	public static function thrifty() {
+		$crawler = '' !== self::crawler_name();
+		if ( ! $crawler ) {
+			$page = ! wp_doing_ajax() && ! wp_doing_cron() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && ! is_admin() && ! ( defined( 'WP_CLI' ) && WP_CLI );
+			if ( ! $page || self::signed_in() ) {
+				return '';
+			}
+		}
+		$budget = self::budget();
+		$calls  = self::this_minute();
+		if ( $crawler ) {
+			return $calls['crawler'] >= $budget['crawler'] || $calls['n'] >= $budget['busy'] ? 'only' : 'saved';
+		}
+		return $calls['n'] >= $budget['busy'] ? 'saved' : '';
+	}
+
+	/**
+	 * What this request was, for the call counts ("on …"): "product page", "page /rings/", "ring
+	 * builder", "diamond search", "search", "ajax om_get_quote", "rest om-catalog/v1/price-fill",
+	 * "background job" or "admin". Addresses are reduced to their first part; nothing else is kept.
+	 */
+	private static function page_kind() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- only names are read, for a count.
+		if ( wp_doing_cron() ) {
+			return 'background job';
+		}
+		if ( wp_doing_ajax() ) {
+			$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+			return 'ajax ' . ( '' !== $action ? substr( $action, 0, 40 ) : '(no action)' );
+		}
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
+			$parts = array_slice( array_values( array_filter( array_map( 'sanitize_key', explode( '/', $route ) ), 'strlen' ) ), 0, 3 );
+			return 'rest ' . ( $parts ? implode( '/', $parts ) : '(no route)' );
+		}
+		if ( is_admin() ) {
+			return 'admin';
+		}
+		if ( '' !== (string) get_query_var( 'om_product_line' ) ) {
+			return 'product page';
+		}
+		$keys = array_map( 'strval', array_keys( $_GET ) );
+		if ( class_exists( 'OM_Ring_Builder' ) && array_intersect( $keys, OM_Ring_Builder::PARAMS ) ) {
+			return 'ring builder';
+		}
+		if ( class_exists( 'OM_Diamonds' ) && array_intersect( $keys, OM_Diamonds::PARAMS ) ) {
+			return 'diamond search';
+		}
+		if ( isset( $_GET['s'] ) ) {
+			return 'search';
+		}
+		// phpcs:enable
+		$path  = trim( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- reduced to its first part.
+		$first = '' === $path ? '' : sanitize_title( (string) strtok( $path, '/' ) );
+		return '' === $first ? 'page (home)' : 'page /' . substr( $first, 0, 40 ) . '/';
 	}
 
 	/**
@@ -872,15 +1056,70 @@ class OM_API_Client {
 		return $alt;
 	}
 
-	/** One price lookup, from memory when OM priced (5 minutes) or couldn't make (10 minutes) the same choice. */
-	private static function quote_once( $product_line, $args ) {
+	/** The memory key of a price lookup (its arguments in a fixed order). */
+	private static function quote_key( $product_line, $args ) {
 		ksort( $args );
-		$cache_key = 'om_quote_' . md5( $product_line . '|' . wp_json_encode( $args ) );
-		$cached    = get_transient( $cache_key );
+		return 'om_quote_' . md5( $product_line . '|' . wp_json_encode( $args ) );
+	}
+
+	/** A lookup OM answered lately for the same choice (a quote, or why it can't make it), or null. */
+	private static function cached_quote( $product_line, $args ) {
+		$cached = get_transient( self::quote_key( $product_line, (array) $args ) );
 		if ( is_array( $cached ) && isset( $cached['om_rejected'] ) ) {
 			return new WP_Error( 'om_api_error', (string) $cached['om_rejected'], array( 'status' => (int) ( $cached['status'] ?? 400 ) ) );
 		}
-		if ( is_array( $cached ) ) {
+		return is_array( $cached ) ? $cached : null;
+	}
+
+	/**
+	 * The price of a design's own default choice: its page's first price and the price in its search
+	 * data. A lookup from the last 5 minutes; else, while thrifty() (a crawler, or a busy minute), the
+	 * Price filter's saved price: under a day old for anyone, older (up to OM_Prices::REFRESH plus
+	 * RETRY) for crawlers, whose page is then kept in page caches 10 minutes at most; else a live
+	 * lookup, which the Price filter's list keeps when its own is over 12 hours old.
+	 *
+	 * @param array $args styleNumber and the design's default metal, color, level and quality.
+	 * @return array|WP_Error A quote ('om_saved' => when, for a saved price).
+	 */
+	public static function get_default_quotation( $product_line, $style_number, $args ) {
+		$args   = (array) $args;
+		$cached = self::cached_quote( $product_line, $args );
+		if ( null !== $cached ) {
+			return $cached;
+		}
+		$prices = class_exists( 'OM_Prices' );
+		$mode   = $prices ? self::thrifty() : '';
+		if ( '' !== $mode ) {
+			$known = OM_Prices::get( $product_line, $style_number );
+			$age   = $known ? time() - (int) $known[1] : PHP_INT_MAX;
+			if ( $known && null !== $known[0] ) {
+				if ( $age < DAY_IN_SECONDS ) {
+					return array( 'price' => (float) $known[0], 'om_saved' => (int) $known[1] );
+				}
+				if ( '' !== self::crawler_name() && $age < OM_Prices::REFRESH + OM_Prices::RETRY ) {
+					if ( function_exists( 'om_cap_page_cache' ) ) {
+						om_cap_page_cache( 10 * MINUTE_IN_SECONDS );
+					}
+					return array( 'price' => (float) $known[0], 'om_saved' => (int) $known[1] );
+				}
+			}
+		}
+		$quote = self::quote_once( $product_line, $args );
+		if ( $prices && ! is_wp_error( $quote ) && isset( $quote['price'] ) ) {
+			$known = OM_Prices::get( $product_line, $style_number );
+			if ( ! $known || time() - (int) $known[1] > OM_Prices::CARD_AGE ) {
+				OM_Prices::record( $product_line, $style_number, (float) $quote['price'] );
+			}
+		}
+		return $quote;
+	}
+
+	/** One price lookup, from memory when OM priced (5 minutes) or couldn't make (10 minutes) the same choice. */
+	private static function quote_once( $product_line, $args ) {
+		ksort( $args );
+		$cache_key = self::quote_key( $product_line, $args );
+		$cached    = self::cached_quote( $product_line, $args );
+		if ( null !== $cached ) {
 			return $cached;
 		}
 
@@ -1084,6 +1323,17 @@ class OM_API_Client {
 				OM_Prices::learn( $product_line, $style_number, $price );
 			}
 			return $price;
+		}
+		if ( $prices && '' !== self::thrifty() ) {
+			// A crawler, or a busy minute: the Price filter's saved answer (under a day old; crawlers older).
+			$known = OM_Prices::get( $product_line, $style_number );
+			$age   = $known ? time() - (int) $known[1] : PHP_INT_MAX;
+			if ( $known && null === $known[0] && $age < OM_Prices::NONE_AGE ) {
+				return null;
+			}
+			if ( $known && null !== $known[0] && ( $age < DAY_IN_SECONDS || ( '' !== self::crawler_name() && $age < OM_Prices::REFRESH + OM_Prices::RETRY ) ) ) {
+				return (float) $known[0];
+			}
 		}
 		$quote = self::request( 'products/' . $product_line . '/quotation', array( 'styleNumber' => $style_number ) );
 		if ( self::skipped( $quote ) ) {

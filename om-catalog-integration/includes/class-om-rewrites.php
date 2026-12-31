@@ -397,8 +397,9 @@ class OM_Rewrites {
 		}
 
 		if ( om_markup_is_configured() ) {
-			$quote = OM_API_Client::get_quotation(
+			$quote = OM_API_Client::get_default_quotation(
 				$this->current_line,
+				$this->current_style,
 				array_filter(
 					array(
 						'styleNumber' => $this->current_style,

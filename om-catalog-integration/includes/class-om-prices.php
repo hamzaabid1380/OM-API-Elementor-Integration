@@ -10,10 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * "From $X" is the quote for its default configuration). Grouping designs by price therefore needs
  * every design's quote in hand before anyone asks, so this keeps one saved list per line (wholesale
  * price and when it was asked). It fills three ways, none of which makes a visitor wait:
- * - every card price the site asks Overnight Mountings for anyway (catalog cards, search, compare);
+ * - every card price the site asks Overnight Mountings for anyway (catalog cards, search, compare),
+ *   and a product page's own first price when the saved one is over 12 hours old (1.55);
  * - card prices saved in the last 12 hours, copied over without a call;
- * - the background refresh: up to PER_RUN quotes a run, GAP_MS apart, this site's calls kept under
- *   CALLS_PER_MINUTE (the login's allowance is shared, and its size unknown), the line with the
+ * - the background refresh: up to PER_RUN quotes a run, GAP_MS apart, its own calls kept under
+ *   CALLS_PER_MINUTE (the login's allowance is shared, and its size unknown) and all of the site's
+ *   under OM_API_Client::BUSY_CALLS, the line with the
  *   fewest missing first so each line's filter can show as soon as that line is complete; after
  *   that, prices older than REFRESH are asked again.
  *
@@ -559,11 +561,14 @@ class OM_Prices {
 		return $styles;
 	}
 
-	/** This site's calls to Overnight Mountings this minute: other requests' (saved) and this one's so far. */
-	private static function calls_this_minute() {
-		$calls = OM_API_Client::calls();
-		$now   = gmdate( 'H:i' ) . ' UTC';
-		return ( isset( $calls[ $now ]['n'] ) ? (int) $calls[ $now ]['n'] : 0 ) + OM_API_Client::made_here();
+	/**
+	 * Quotes the fill may ask this minute: $cap less the site's own calls this minute (background
+	 * jobs, the admin, the REST API), and never past OM_API_Client's busy point for all calls.
+	 */
+	private static function room( $cap ) {
+		$calls = OM_API_Client::this_minute();
+		$busy  = OM_API_Client::budget()['busy'];
+		return max( 0, min( (int) $cap - $calls['own'], $busy - $calls['n'] ) );
 	}
 
 	/** Time for another quote in this run, and Overnight Mountings still answering. */
@@ -585,9 +590,11 @@ class OM_Prices {
 			return $done;
 		}
 		// The login's allowance is shared (and its size unknown): this run stays inside a few calls a
-		// minute, counting what the site has asked this minute already.
+		// minute for the site's own work, and stops where visitors' pages would start using saved
+		// copies (OM_API_Client::BUSY_CALLS). Before 1.55 visitors' calls counted against the few, so
+		// on a busy site the fill hardly ran and the saved prices grew old.
 		$cap  = (int) apply_filters( 'om_price_fill_calls_per_minute', self::CALLS_PER_MINUTE );
-		$max  = min( (int) apply_filters( 'om_price_fill_per_run', $max ), max( 0, $cap - self::calls_this_minute() ) );
+		$max  = min( (int) apply_filters( 'om_price_fill_per_run', $max ), self::room( $cap ) );
 		$now  = time();
 		$work = array();
 		foreach ( array_unique( array_map( 'sanitize_title', (array) $lines ) ) as $line ) {
