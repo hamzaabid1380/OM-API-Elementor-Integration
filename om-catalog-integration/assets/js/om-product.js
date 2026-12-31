@@ -2038,8 +2038,8 @@
 				var $cell = $('<div class="om-card-cell"></div>').addClass('om-hover-' + (cfg.cardHover || 'lift'));
 				var $card = $('<a class="om-card"></a>').attr('href', x.u);
 				var $img = $('<div class="om-card-image"></div>');
-				// The card's title names the piece, so screen readers skip the photo (as on server-built cards).
-				if (x.i) { $img.append($('<img loading="lazy" decoding="async" />').attr({ src: x.i, alt: x.t || '', 'aria-hidden': 'true' })); }
+				// The card's title names the piece, so the photo has an empty alt (as on server-built cards).
+				if (x.i) { $img.append($('<img loading="lazy" decoding="async" alt="" />').attr({ src: x.i, 'aria-hidden': 'true' })); }
 				var $body = $('<div class="om-card-body"></div>').append($('<h3 class="om-card-title"></h3>').text(x.t || x.s));
 				if (x.v) { $body.append($('<p class="om-card-variant"></p>').text(x.v)); }
 				$track.append($cell.append($card.append($img, $body)));

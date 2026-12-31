@@ -1349,8 +1349,8 @@ function om_render_card( $product, $line, $o ) {
 					<span class="om-card-play om-card-play--<?php echo esc_attr( $o['video_badge'] ); ?> om-card-play--<?php echo esc_attr( $o['video_badge_pos'] ); ?>"<?php echo 'icon' === $o['video_badge'] ? ' role="img" aria-label="' . esc_attr( $badge_text ) . '"' : ''; ?>><?php echo 'label' === $o['video_badge'] ? '<span class="om-card-play-text">' . esc_html( $badge_text ) . '</span>' : ''; ?></span>
 				<?php endif; ?>
 				<?php if ( $image ) : ?>
-					<?php // The card's link already says the name (its title below), so screen readers skip the photo; search engines still read its alt. ?>
-					<img src="<?php echo esc_url( $image ); ?>" alt="<?php echo esc_attr( $title ); ?>" aria-hidden="true" loading="lazy" decoding="async" />
+					<?php // The card's link already says the name (its title below), so the photo has an empty alt: a repeated name is a WCAG failure for IBM's checker. Search engines read the name from the product page's own photo. ?>
+					<img src="<?php echo esc_url( $image ); ?>" alt="" aria-hidden="true" loading="lazy" decoding="async" />
 				<?php endif; ?>
 				<?php if ( $hover ) : ?>
 					<img class="om-card-hover" src="<?php echo esc_url( $hover ); ?>" alt="" loading="lazy" decoding="async" aria-hidden="true" />
